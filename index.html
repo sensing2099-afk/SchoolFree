@@ -872,7 +872,8 @@ const PAGES=[
  {id:'f10',cat:'សិស្ស',h:175,ic:'⚖️',t:'វាស់ BMI សិស្ស',d:'គ្រប់គ្រងទិន្នន័យ អាយុ ទម្ងន់ កម្ពស់ និង BMI របស់សិស្ស'},
  {id:'f11',cat:'ឯកសារ & ការងារ',h:225,ic:'🗒️',t:'កំណត់ហេតុប្រជុំ',d:'កំណត់ហេតុប្រជុំប្រចាំខែ និងបញ្ជីវត្តមាន ព្រមទាំងនាំចេញ Word / PDF'},
   {id:'f12',cat:'ការបង្រៀន',h:95,ic:'📖',t:'ស្ដង់ដាអំណាន',d:'កត់ត្រា និងបោះពុម្ពលទ្ធផលស្ដង់ដាអំណានប្រចាំខែ ព្រមទាំងនាំចេញ Word'},
-  {id:'f13',cat:'ឯកសារ & ការងារ',h:350,ic:'📄',t:'កម្មវិធីកែPDF V1',d:'កែ និងបន្ថែមអក្សរខ្មែរ ហត្ថលេខា រូបភាពលើ PDF ព្រមទាំងបម្លែងទៅជា Word មិនដាច់អក្សរ'}
+  {id:'f13',cat:'ឯកសារ & ការងារ',h:350,ic:'📄',t:'កម្មវិធីកែPDF V1',d:'កែ និងបន្ថែមអក្សរខ្មែរ ហត្ថលេខា រូបភាពលើ PDF ព្រមទាំងបម្លែងទៅជា Word មិនដាច់អក្សរ'},
+  {id:'f14',cat:'ការបង្រៀន',h:150,ic:'📝',t:'បំប្លែង PDF → Word',d:'បំប្លែង PDF ទៅជា Word ដោយរក្សាពុម្ពអក្សរ ទំហំ ពណ៌ និងទីតាំង • ដំណើរការក្នុង browser មិនផ្ញើឯកសារទៅណាទេ'}
 ];
 const SITE='ប្រព័ន្ធជំនួយលោកគ្រូ អ្នកគ្រូ';
 const KM='០១២៣៤៥៦៧៨៩',kn=n=>String(n).replace(/\d/g,d=>KM[d]);
@@ -1012,7 +1013,7 @@ function prep(h,id){
   return /<\/head>/i.test(h)?h.replace(/<\/head>/i,tag+'</head>'):tag+h}
 /* cache decoded app pages; warm one on hover/touch so opening is instant */
 const URLS={};
-function blobFor(id){return URLS[id]||(URLS[id]=URL.createObjectURL(new Blob([prep(decode(SRC[id]),id)],{type:'text/html;charset=utf-8'})))}
+function blobFor(id){if(id==='f14')return '/pdf-to-word/';return URLS[id]||(URLS[id]=URL.createObjectURL(new Blob([prep(decode(SRC[id]),id)],{type:'text/html;charset=utf-8'})))}
 ['pointerover','touchstart','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const g=e.target.closest&&e.target.closest('[data-go]');
   if(g&&SRC[g.dataset.go]&&!URLS[g.dataset.go])setTimeout(()=>blobFor(g.dataset.go),0)},{passive:true}));
 /* router */
@@ -1044,7 +1045,7 @@ route();
 const CC={'ការបង្រៀន':0,'សិស្ស':1,'ឯកសារ & ការងារ':2};
 
 const BASE='';
-const COL={"f1": "#2f6fd6", "f2": "#8a5cd0", "f3": "#0e9aa7", "f4": "#ee7a2c", "f5": "#7a9c22", "f6": "#5b4fc4", "f7": "#d94b8a", "f8": "#c8402f", "f9": "#1f7ac4", "f10": "#e2603c", "f11": "#3f7fbf", "f12": "#2e9d6e", "f13": "#c8102e", "folder": "#4b5d7a"};
+const COL={"f1": "#2f6fd6", "f2": "#8a5cd0", "f3": "#0e9aa7", "f4": "#ee7a2c", "f5": "#7a9c22", "f6": "#5b4fc4", "f7": "#d94b8a", "f8": "#c8402f", "f9": "#1f7ac4", "f10": "#e2603c", "f11": "#3f7fbf", "f12": "#2e9d6e", "f13": "#c8102e", "f14": "#1d4ed8", "folder": "#4b5d7a"};
 const ART={
 f1:'<rect class="e-w" x="6" y="3" width="20" height="26" rx="3"/><rect class="e-y" x="6" y="3" width="5" height="26" rx="2.5"/><rect class="e-t" x="14" y="10" width="8" height="2.6" rx="1.3"/><rect class="e-t" x="14" y="15" width="6" height="2.2" rx="1.1"/>',
 f2:'<rect class="e-w" x="3" y="6" width="26" height="20" rx="3.5"/><circle class="e-y" cx="11" cy="13" r="3"/><path class="e-t" d="M3 22l8-7 6 5 4-3 8 5.500a3.500 3.500 0 01-3.500 3.500H6.500A3.500 3.500 0 013 22.500z"/>',
@@ -1058,6 +1059,7 @@ f9:'<rect class="e-w" x="4" y="4" width="18" height="24" rx="3"/><path class="e-
 f10:'<path class="e-w" d="M3 23a13 13 0 0126 0z"/><path class="e-ts" d="M8.500 16.500l1.500 1.200M23.500 16.500l-1.500 1.200M16 11v2M16 23l5-8"/><circle class="e-y" cx="16" cy="23" r="3"/><rect class="e-w" x="6" y="26" width="20" height="3" rx="1.500"/>',
 f11:'<rect class="e-w" x="4" y="6" width="24" height="22" rx="3.500"/><path class="e-y" d="M4 9.500A3.500 3.500 0 017.500 6h17A3.500 3.500 0 0128 9.500V13H4z"/><rect class="e-w" x="9" y="2.500" width="3" height="7" rx="1.500"/><rect class="e-w" x="20" y="2.500" width="3" height="7" rx="1.500"/><path class="e-ts" d="M10 21l3.500 3.500 8-8"/>',
 f12:'<path class="e-w" d="M16 7c-3-2-8-3-13-2v19c5-1 10 0 13 2z"/><path class="e-w" d="M16 7c3-2 8-3 13-2v19c-5-1-10 0-13 2z"/><path class="e-ts" d="M7 19l3-8 3 8M8.200 16h3.600M20 12h5M20 16h5"/>',
+f14:'<path class="e-w" d="M5 3h11l6 6v20H5z"/><path class="e-y" d="M9 15h6M9 19h4"/><path class="e-w" d="M17 22l3 3 6-6"/>',
 f13:'<path class="e-w" d="M7 3h12l7 7v16a3 3 0 01-3 3H7a3 3 0 01-3-3V6a3 3 0 013-3z"/><path class="e-y" d="M19 3v7h7z"/><path class="e-ts" d="M9 15h8M9 19h5"/><path class="e-y" d="M15 26l1.200-4 8-8 2.800 2.800-8 8z"/>'
 };
 function ic(id){var p=PAGES.find(function(x){return x.id==id}),e=id=='f12'?'📗':(id=='folder'||!p)?'📁':p.ic;return '<span class="em" aria-hidden="true">'+e+'</span>'}
@@ -1298,8 +1300,8 @@ up();addEventListener('hashchange',up);addEventListener('storage',up);})();
 </script>
 <script id="ux-tiles">
 /* SVG icon tiles for apps (same icon everywhere it is used) */
-(function(){var C={f1:['#6d97ff','#2f55d4'],f2:['#b196fb','#7c3aed'],f3:['#2bd4f0','#0891b2'],f4:['#ffa45c','#ea580c'],f5:['#9bd62c','#4d7c0f'],f6:['#7b7ff5','#4338ca'],f7:['#f77fb8','#db2777'],f8:['#fb8585','#dc2626'],f9:['#4cc3fb','#0284c7'],f10:['#fcc23a','#d97706'],f11:['#36d9c5','#0d9488'],f12:['#3fdba0','#059669'],f13:['#ff6b6b','#c8102e'],folder:['#a3b1c6','#64748b']};
-var K={f1:'book',f2:'image',f3:'library',f4:'bookopen',f5:'tasks',f6:'notes',f7:'users',f8:'filecheck',f9:'pencil',f10:'scale',f11:'calcheck',f12:'bookmark',f13:'pdfedit',folder:'folder'};
+(function(){var C={f1:['#6d97ff','#2f55d4'],f2:['#b196fb','#7c3aed'],f3:['#2bd4f0','#0891b2'],f4:['#ffa45c','#ea580c'],f5:['#9bd62c','#4d7c0f'],f6:['#7b7ff5','#4338ca'],f7:['#f77fb8','#db2777'],f8:['#fb8585','#dc2626'],f9:['#4cc3fb','#0284c7'],f10:['#fcc23a','#d97706'],f11:['#36d9c5','#0d9488'],f12:['#3fdba0','#059669'],f13:['#ff6b6b','#c8102e'],f14:['#60a5fa','#1d4ed8'],folder:['#a3b1c6','#64748b']};
+var K={f1:'book',f2:'image',f3:'library',f4:'bookopen',f5:'tasks',f6:'notes',f7:'users',f8:'filecheck',f9:'pencil',f10:'scale',f11:'calcheck',f12:'bookmark',f13:'pdfedit',f14:'pdfedit',folder:'folder'};
 UXP.pdfedit='<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m8 18 .8-2.8 5-5 2 2-5 5z"/>';
 window.tile=function(k,c){c=c||C.folder;return '<span class="em" aria-hidden="true" style="--c1:'+c[0]+';--c2:'+c[1]+'">'+UXI(k)+'</span>'};
 ic=function(id){var p=PAGES.find(function(x){return x.id==id});return tile(K[id]||(p?'book':'folder'),C[id]||C.folder)};
