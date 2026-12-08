@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ធ្វើរូបភាពឱ្យច្បាស់</title>
+<meta name="claude:search" content="An offline image enhancer and upscaler with a Khmer interface. Upload photos, enlarge them to 2K, 4K or 8K resolution (or 1x to 4x) with stepwise Lanczos resampling, reduce noise, sharpen, auto-level and adjust colour, then compare before and after with a slider and download as PNG, JPG or WebP. Works like a simple photo upscaler or sharpening tool, entirely in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical darkroom tool for teachers
+   IDEA: a light table — photo laid on a lit surface, loupe to compare
+   PICTURE: the before/after comparison viewer itself, large at top
+   COLOUR+TYPE: slate ground, white panels, one electric-teal accent; Kantumruy Pro
+   LAYOUT: viewer left (wide), control column right; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#e9edf1,#0e1318);--panel:light-dark(#ffffff,#171e26);--ink:light-dark(#152029,#e6edf3);--mute:light-dark(#5b6b78,#93a3b1);--line:light-dark(#d5dde4,#2a3541);--acc:#00a39a;--acc2:light-dark(#007a73,#3fd6cc);--stage:#0b0f13}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Kantumruy Pro","Khmer OS Battambang","Noto Sans Khmer","Leelawadee UI",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px max(4vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+header h1{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:700}
+header p{margin:0;color:var(--mute);font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:12px max(4vw,16px) 32px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+</style>
+<header>
+  <h1>ធ្វើរូបភាពឱ្យច្បាស់ គុណភាពខ្ពស់</h1>
+  <p>ពង្រីកដល់ 2K • 4K • 8K • កាត់សំឡេងរំខាន • ធ្វើឱ្យមុត • ដំណើរការក្នុងកុំព្យូទ័រផ្ទាល់ មិនបញ្ជូនរូបទៅណាទេ</p>
+</header>
+
+<div class="wrap">
+<style>
+.view{display:flex;flex-direction:column;overflow:hidden;align-self:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.bar .sp{flex:1}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;padding:6px 12px;border:0;background:transparent;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.stage{position:relative;background:var(--stage) repeating-conic-gradient(#151b22 0 25%,#0f141a 0 50%) 0 0/24px 24px;min-height:420px;height:min(68vh,720px);overflow:auto}
+.stage.fit .cmp{position:absolute;inset:0;margin:auto;max-width:calc(100% - 24px);max-height:calc(100% - 24px)}
+.cmp{position:relative;user-select:none;touch-action:none;margin:12px}
+.cmp img{display:block;width:100%;height:100%}
+.cmp .before{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 50% 0 0)}
+.cmp .before img{width:100%;height:100%}
+.handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);cursor:ew-resize}
+.handle::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:18px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.tag{position:absolute;top:10px;padding:2px 10px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;pointer-events:none}
+.tag.l{left:10px}.tag.r{right:10px}
+.drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfd8df;padding:24px;cursor:pointer}
+.drop .box{border:2px dashed #3b4856;border-radius:16px;padding:40px 28px;max-width:440px}
+.drop.over .box{border-color:var(--acc);background:rgba(0,163,154,.08)}
+.drop b{display:block;font-size:20px;color:#fff;margin:8px 0}
+.drop svg{width:64px;height:64px}
+.info{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.info b{color:var(--ink);font-weight:600;white-space:nowrap}
+.prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.busy{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,8,11,.55);color:#fff;font-weight:600;font-size:17px}
+.busy.on{display:grid}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-top:1px solid var(--line)}
+.thumbs:empty{display:none}
+.th{flex:none;width:72px;height:72px;border-radius:8px;border:2px solid transparent;overflow:hidden;cursor:pointer;position:relative;background:#000;padding:0}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th[aria-current=true]{border-color:var(--acc)}
+.th .ok{position:absolute;right:3px;bottom:3px;background:var(--acc);color:#fff;border-radius:50%;width:18px;height:18px;font-size:12px;display:grid;place-items:center}
+</style>
+<section class="card view">
+  <div class="bar">
+    <button class="btn" id="openBtn">＋ បើករូបភាព</button>
+    <div class="seg" role="group" aria-label="ទំហំមើល">
+      <button id="zFit" aria-pressed="true">មើលពេញ</button>
+      <button id="z100" aria-pressed="false">១០០% (ពិនិត្យលម្អិត)</button>
+    </div>
+    <span class="sp"></span>
+    <button class="btn" id="clearBtn" disabled>លុបចេញ</button>
+  </div>
+  <div class="stage fit" id="stage">
+    <div class="drop" id="drop">
+      <div class="box">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#00a39a" stroke-width="3"><rect x="6" y="12" width="52" height="40" rx="6"/><circle cx="22" cy="26" r="5"/><path d="M8 48l16-14 10 9 8-6 14 11"/></svg>
+        <b>ទាញរូបភាពមកដាក់ទីនេះ</b>
+        ឬចុចដើម្បីជ្រើសរើស • អាចបិទភ្ជាប់ (Ctrl+V) • ជ្រើសបានច្រើនរូប<br>
+        <small>JPG, PNG, WebP, GIF, BMP</small>
+      </div>
+    </div>
+    <div class="cmp" id="cmp" hidden>
+      <img id="imgAfter" alt="រូបក្រោយកែ">
+      <div class="before" id="beforeWrap"><img id="imgBefore" alt="រូបដើម"></div>
+      <div class="handle" id="handle"></div>
+      <span class="tag l">មុន</span><span class="tag r">ក្រោយ</span>
+    </div>
+    <div class="busy" id="busy"><span id="busyTxt">កំពុងដំណើរការ…</span></div>
+    <div class="prog"><i id="progBar"></i></div>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+  <div class="info" id="info"><span>មិនទាន់មានរូបភាព</span></div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+</section>
+
+<style>
+.ctl{padding:14px 16px;display:flex;flex-direction:column;gap:14px;align-self:start}
+.ctl h2{font-size:17px;margin:0 0 2px}
+.grp{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.grp:last-child{border:0;padding-bottom:0}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.presets button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;padding:6px}
+.presets button[aria-pressed=true]{border-color:var(--acc);background:rgba(0,163,154,.12);color:var(--acc2);font-weight:600}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;font-size:15px}
+.row output{font-variant-numeric:tabular-nums;color:var(--acc2);font-weight:600;min-width:3ch;text-align:right}
+.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.scale button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:700}
+.scale button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.scale.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.scale.k3 button{min-height:58px;font-size:20px;line-height:1.1}
+.scale small{display:block;font-size:12px;font-weight:400;opacity:.8}
+#target{font-size:15px;color:var(--ink)}#target b{color:var(--acc2)}
+.chk{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:6px 10px;width:100%;font-size:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.warn{font-size:14px;color:#c0392b;margin:0}
+.warn:empty{display:none}
+</style>
+<aside class="card ctl">
+  <div class="grp">
+    <h2>១. ជ្រើសប្រភេទរូប</h2>
+    <div class="presets" id="presets">
+      <button data-p="photo" aria-pressed="true">រូបថតទូទៅ</button>
+      <button data-p="face">រូបមនុស្ស</button>
+      <button data-p="doc">ឯកសារ / អក្សរ</button>
+      <button data-p="old">រូបចាស់ / ព្រិល</button>
+    </div>
+  </div>
+  <div class="grp">
+    <h2>២. កម្រិតច្បាស់ (Resolution)</h2>
+    <div class="scale k3" id="scale">
+      <button data-k="2560">2K<small>2560 px</small></button><button data-k="3840" aria-pressed="true">4K<small>3840 px</small></button><button data-k="7680">8K<small>7680 px</small></button>
+    </div>
+    <div class="scale" id="scaleX">
+      <button data-s="1">១x</button><button data-s="2">២x</button><button data-s="3">៣x</button><button data-s="4">៤x</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="sideH"> វាស់តាមកម្ពស់ (ឧ. 4K = កម្ពស់ 2160 px)</label>
+    <p class="note" id="target"></p>
+    <p class="warn" id="warn"></p>
+  </div>
+  <div class="grp">
+    <h2>៣. កែលម្អ</h2>
+    <label class="row">ធ្វើឱ្យមុត (Sharpen)<output id="o_sharp"></output><input type="range" id="sharp" min="0" max="200" step="5"></label>
+    <label class="row">កម្រិតលម្អិត (Radius)<output id="o_rad"></output><input type="range" id="rad" min="0.5" max="4" step="0.1"></label>
+    <label class="row">កាត់សំឡេងរំខាន (Denoise)<output id="o_den"></output><input type="range" id="den" min="0" max="100" step="5"></label>
+    <label class="row">ពន្លឺ<output id="o_bri"></output><input type="range" id="bri" min="-50" max="50" step="1"></label>
+    <label class="row">កម្រិតផ្ទុយ (Contrast)<output id="o_con"></output><input type="range" id="con" min="-50" max="80" step="1"></label>
+    <label class="row">ពណ៌ស្រស់ (Saturation)<output id="o_sat"></output><input type="range" id="sat" min="-100" max="100" step="1"></label>
+    <label class="chk"><input type="checkbox" id="auto"> កែពន្លឺស្វ័យប្រវត្តិ (Auto levels)</label>
+    <label class="chk"><input type="checkbox" id="gray"> ប្តូរជាសខ្មៅ</label>
+    <button class="btn pri" id="runBtn" disabled>✨ ធ្វើឱ្យច្បាស់</button>
+  </div>
+  <div class="grp">
+    <h2>៤. ទាញយក</h2>
+    <div class="two">
+      <select id="fmt" aria-label="ទម្រង់">
+        <option value="image/png">PNG (ល្អបំផុត)</option>
+        <option value="image/jpeg">JPG (តូច)</option>
+        <option value="image/webp">WebP</option>
+      </select>
+      <select id="q" aria-label="គុណភាព">
+        <option value="1">គុណភាព ១០០%</option>
+        <option value="0.95" selected>គុណភាព ៩៥%</option>
+        <option value="0.9">គុណភាព ៩០%</option>
+        <option value="0.8">គុណភាព ៨០%</option>
+      </select>
+    </div>
+    <button class="btn pri" id="dlBtn" disabled>⬇ ទាញយករូបនេះ</button>
+    <button class="btn" id="allBtn" disabled>ដំណើរការ និងទាញយកទាំងអស់</button>
+    <p class="note">ប្រសិនបើប៊ូតុងទាញយកមិនដំណើរការ ចុចកណ្ដុរស្ដាំលើរូប → «Save image as…»។ ល្អបំផុត៖ រក្សាទុកឯកសារ HTML នេះ ហើយបើកក្នុង Chrome។</p>
+  </div>
+</aside>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KH='០១២៣៤៥៦៧៨៩';const kh=n=>String(n).replace(/\d/g,d=>KH[d]);
+const MAX_OUT=40e6; // max output pixels (memory safety)
+
+const PRESETS={
+  photo:{sharp:80,rad:1.2,den:15,bri:0,con:8,sat:8,auto:true,gray:false},
+  face:{sharp:50,rad:1.6,den:35,bri:3,con:5,sat:5,auto:true,gray:false},
+  doc:{sharp:140,rad:1.0,den:20,bri:5,con:35,sat:-20,auto:true,gray:false},
+  old:{sharp:120,rad:2.0,den:45,bri:4,con:15,sat:10,auto:true,gray:false}
+};
+const S={items:[],cur:-1,scale:2,zoom:'fit',busy:false};
+const sliders=['sharp','rad','den','bri','con','sat'];
+
+function fmtOut(id){const v=+$(id).value;$('o_'+id).textContent=id==='rad'?v.toFixed(1):(v>0&&['bri','con','sat'].includes(id)?'+':'')+v}
+sliders.forEach(id=>{$(id).addEventListener('input',()=>{fmtOut(id);clearPreset()})});
+['auto','gray'].forEach(id=>$(id).addEventListener('change',clearPreset));
+function clearPreset(){document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'))}
+function applyPreset(p){const o=PRESETS[p];sliders.forEach(id=>{$(id).value=o[id];fmtOut(id)});$('auto').checked=o.auto;$('gray').checked=o.gray;
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p))}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyPreset(b.dataset.p)});
+applyPreset('photo');
+
+S.mode={k:3840};
+function pickSize(e){const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.k?{k:+b.dataset.k}:{s:+b.dataset.s};
+  document.querySelectorAll('#scale button,#scaleX button').forEach(x=>x.setAttribute('aria-pressed',x===b));checkSize()}
+$('scale').addEventListener('click',pickSize);$('scaleX').addEventListener('click',pickSize);
+$('sideH').addEventListener('change',checkSize);
+// 2560/3840/7680 long edge  ↔  1440/2160/4320 height
+const HMAP={2560:1440,3840:2160,7680:4320};
+function wantScale(it){if(S.mode.s)return S.mode.s;
+  if($('sideH').checked)return HMAP[S.mode.k]/it.h;
+  return S.mode.k/Math.max(it.w,it.h)}
+function effScale(it){const want=wantScale(it);return Math.min(want,Math.sqrt(MAX_OUT/(it.w*it.h)))}
+function checkSize(){const it=S.items[S.cur];if(!it){$('warn').textContent='';$('target').textContent='';return}
+  const want=wantScale(it),s=effScale(it);
+  const w=Math.round(it.w*s),h=Math.round(it.h*s);
+  $('target').innerHTML='';const t=document.createElement('span');t.textContent='លទ្ធផល៖ ';const b=document.createElement('b');b.textContent=`${w} × ${h} px`;
+  const m=document.createElement('span');m.textContent=` (${s>=1?'ពង្រីក':'បង្រួម'} ${s.toFixed(2)}x)`;$('target').append(t,b,m);
+  let msg='';if(s<want-1e-6)msg='រូបធំពេក៖ កំណត់ត្រឹម ៤០ មេហ្គាភិកសែល ដើម្បីកុំឱ្យគាំងកុំព្យូទ័រ';
+  else if(want>6)msg='រូបដើមតូចខ្លាំង៖ នឹងពង្រីកជាជំហានៗ ប៉ុន្តែព័ត៌មានលម្អិតអាចមិនច្បាស់ដូចរូបថតគុណភាពខ្ពស់ពិតៗទេ';
+  $('warn').textContent=msg}
+
+/* ---------- loading ---------- */
+$('openBtn').onclick=()=>$('file').click();
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const stage=$('stage');
+['dragenter','dragover'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
+['dragleave','drop'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('over')}));
+stage.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+window.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length)addFiles(f)});
+
+async function addFiles(list){
+  const files=[...list].filter(f=>f.type.startsWith('image/'));
+  for(const f of files){
+    const url=URL.createObjectURL(f);
+    try{const img=await loadImg(url);
+      S.items.push({name:f.name.replace(/\.[^.]+$/,''),url,img,w:img.naturalWidth,h:img.naturalHeight,out:null,outUrl:null,outW:0,outH:0});
+    }catch(err){URL.revokeObjectURL(url)}
+  }
+  if(S.cur<0&&S.items.length)select(0);else renderThumbs();
+}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+
+function renderThumbs(){
+  $('thumbs').innerHTML=S.items.length>1?S.items.map((it,i)=>`<button class="th" data-i="${i}" aria-current="${i===S.cur}" title=""><img src="${it.url}" alt=""></button>`).join(''):'';
+  [...$('thumbs').querySelectorAll('.th')].forEach((b,i)=>{b.title=S.items[i].name;if(S.items[i].out){const s=document.createElement('span');s.className='ok';s.textContent='✓';b.appendChild(s)}});
+}
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('.th');if(b&&!S.busy)select(+b.dataset.i)});
+
+function select(i){S.cur=i;const it=S.items[i];
+  $('drop').hidden=true;$('cmp').hidden=false;
+  $('imgBefore').src=it.url;$('imgAfter').src=it.outUrl||it.url;
+  ['runBtn','clearBtn'].forEach(id=>$(id).disabled=false);
+  $('allBtn').disabled=S.items.length<2;
+  $('dlBtn').disabled=!it.out;
+  renderThumbs();checkSize();layout();info();
+}
+function info(){const it=S.items[S.cur];if(!it){$('info').innerHTML='<span>មិនទាន់មានរូបភាព</span>';return}
+  const parts=[['ឯកសារ',it.name],['ទំហំដើម',`${kh(it.w)} × ${kh(it.h)} px`]];
+  if(it.out)parts.push(['ទំហំថ្មី',`${kh(it.outW)} × ${kh(it.outH)} px`]);
+  else parts.push(['ស្ថានភាព','ចុច «ធ្វើឱ្យច្បាស់»']);
+  $('info').innerHTML=parts.map(()=>'<span><b></b> <i></i></span>').join('');
+  [...$('info').children].forEach((s,k)=>{s.querySelector('b').textContent=parts[k][0]+':';s.querySelector('i').textContent=parts[k][1];s.querySelector('i').style.fontStyle='normal'});
+}
+$('clearBtn').onclick=()=>{if(S.busy)return;const it=S.items.splice(S.cur,1)[0];URL.revokeObjectURL(it.url);if(it.outUrl)URL.revokeObjectURL(it.outUrl);
+  if(S.items.length)select(Math.min(S.cur,S.items.length-1));else{S.cur=-1;$('cmp').hidden=true;$('drop').hidden=false;['runBtn','clearBtn','dlBtn','allBtn'].forEach(id=>$(id).disabled=true);renderThumbs();info();$('warn').textContent=''}};
+
+/* ---------- viewer ---------- */
+function layout(){const it=S.items[S.cur];if(!it)return;const c=$('cmp');
+  const W=it.out?it.outW:it.w,H=it.out?it.outH:it.h;
+  if(S.zoom==='fit'){stage.classList.add('fit');const sw=stage.clientWidth-24,sh=stage.clientHeight-24;const k=Math.min(sw/W,sh/H,4);c.style.width=W*k+'px';c.style.height=H*k+'px'}
+  else{stage.classList.remove('fit');const dpr=window.devicePixelRatio||1;c.style.width=W/dpr+'px';c.style.height=H/dpr+'px'}
+}
+const ro=new ResizeObserver(layout);ro.observe(stage);
+function setZoom(z){S.zoom=z;$('zFit').setAttribute('aria-pressed',z==='fit');$('z100').setAttribute('aria-pressed',z!=='fit');layout()}
+$('zFit').onclick=()=>setZoom('fit');$('z100').onclick=()=>setZoom('100');
+let pos=50,drag=false;
+function setPos(x){const r=$('cmp').getBoundingClientRect();pos=Math.max(0,Math.min(100,(x-r.left)/r.width*100));$('beforeWrap').style.clipPath=`inset(0 ${100-pos}% 0 0)`;$('handle').style.left=pos+'%'}
+$('cmp').addEventListener('pointerdown',e=>{drag=true;$('cmp').setPointerCapture(e.pointerId);setPos(e.clientX)});
+$('cmp').addEventListener('pointermove',e=>{if(drag)setPos(e.clientX)});
+$('cmp').addEventListener('pointerup',()=>drag=false);
+
+/* ---------- worker (image processing) ---------- */
+const workerSrc=`
+const clamp=v=>v<0?0:v>255?255:v;
+function lanczos(x){if(x===0)return 1;if(x<=-3||x>=3)return 0;const p=Math.PI*x;return 3*Math.sin(p)*Math.sin(p/3)/(p*p)}
+function weights(sn,dn){const sc=dn/sn,f=Math.min(sc,1),sup=3/f,T=Math.ceil(sup)*2+1;
+  const idx=new Int32Array(dn*T),w=new Float32Array(dn*T);
+  for(let d=0;d<dn;d++){const c=(d+0.5)/sc-0.5,s0=Math.floor(c-sup)+1;let sum=0;
+    for(let k=0;k<T;k++){const j=s0+k;const ww=lanczos((c-j)*f);idx[d*T+k]=j<0?0:j>=sn?sn-1:j;w[d*T+k]=ww;sum+=ww}
+    for(let k=0;k<T;k++)w[d*T+k]/=sum}
+  return{idx,w,T}}
+function resize(src,sw,sh,dw,dh,prog,p0,p1){
+  const H=weights(sw,dw),V=weights(sh,dh),tmp=new Float32Array(dw*sh*4),pm=(p0+p1)/2;
+  for(let y=0;y<sh;y++){const ro=y*sw*4,to=y*dw*4,T=H.T;
+    for(let x=0;x<dw;x++){let r=0,g=0,b=0,a=0;const o=x*T;
+      for(let k=0;k<T;k++){const ww=H.w[o+k];if(ww===0)continue;const i=ro+H.idx[o+k]*4;r+=src[i]*ww;g+=src[i+1]*ww;b+=src[i+2]*ww;a+=src[i+3]*ww}
+      const t=to+x*4;tmp[t]=r;tmp[t+1]=g;tmp[t+2]=b;tmp[t+3]=a}
+    if(y%64===0)prog(p0+(pm-p0)*y/sh)}
+  const out=new Uint8ClampedArray(dw*dh*4),n=dw*4,T=V.T,acc=new Float32Array(n);
+  for(let y=0;y<dh;y++){const o=y*T,oo=y*n;acc.fill(0);
+    for(let k=0;k<T;k++){const ww=V.w[o+k];if(ww===0)continue;const ii=V.idx[o+k]*n;for(let x=0;x<n;x++)acc[x]+=tmp[ii+x]*ww}
+    for(let x=0;x<n;x++)out[oo+x]=acc[x];
+    if(y%64===0)prog(pm+(p1-pm)*y/dh)}
+  return out}
+function usm(px,w,h,amt,sigma,th){ // unsharp mask on luminance -> no colour halos
+  const n=w*h,L=new Float32Array(n);for(let i=0,j=0;i<n;i++,j+=4)L[i]=0.299*px[j]+0.587*px[j+1]+0.114*px[j+2];
+  const B=blurLum(L,w,h,sigma);
+  for(let i=0,j=0;i<n;i++,j+=4){let d=L[i]-B[i];if(d>-th&&d<th)continue;d*=amt;px[j]=clamp(px[j]+d);px[j+1]=clamp(px[j+1]+d);px[j+2]=clamp(px[j+2]+d)}}
+function denoise(src,w,h,str,prog){ // edge-preserving bilateral 5x5
+  const out=new Uint8ClampedArray(src.length),sr=4+str*0.45,ir=-1/(2*sr*sr),sw=[];
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)sw.push(Math.exp(-(dx*dx+dy*dy)/(2*2.2)));
+  const lut=new Float32Array(766);for(let i=0;i<766;i++)lut[i]=Math.exp((i/3)*(i/3)*ir);
+  for(let y=0;y<h;y++){for(let x=0;x<w;x++){const c=(y*w+x)*4,cr=src[c],cg=src[c+1],cb=src[c+2];let R=0,G=0,B=0,W=0,k=0;
+    for(let dy=-2;dy<=2;dy++){const yy=y+dy<0?0:y+dy>=h?h-1:y+dy;
+      for(let dx=-2;dx<=2;dx++,k++){const xx=x+dx<0?0:x+dx>=w?w-1:x+dx;const i=(yy*w+xx)*4;
+        const d=Math.abs(src[i]-cr)+Math.abs(src[i+1]-cg)+Math.abs(src[i+2]-cb);const ww=sw[k]*lut[d];
+        R+=src[i]*ww;G+=src[i+1]*ww;B+=src[i+2]*ww;W+=ww}}
+    out[c]=R/W;out[c+1]=G/W;out[c+2]=B/W;out[c+3]=src[c+3]}
+    if(y%64===0)prog(0.2*y/h)}
+  return out}
+function blurLum(L,w,h,sigma){ // separable gaussian on luminance
+  const r=Math.max(1,Math.ceil(sigma*2.5)),k=new Float32Array(2*r+1);let s=0;
+  for(let i=-r;i<=r;i++){k[i+r]=Math.exp(-i*i/(2*sigma*sigma));s+=k[i+r]}for(let i=0;i<k.length;i++)k[i]/=s;
+  const t=new Float32Array(w*h),o=new Float32Array(w*h);
+  for(let y=0;y<h;y++){const ro=y*w;for(let x=0;x<w;x++){let a=0;for(let i=-r;i<=r;i++){const xx=x+i<0?0:x+i>=w?w-1:x+i;a+=L[ro+xx]*k[i+r]}t[ro+x]=a}}
+  for(let y=0;y<h;y++){for(let x=0;x<w;x++){let a=0;for(let i=-r;i<=r;i++){const yy=y+i<0?0:y+i>=h?h-1:y+i;a+=t[yy*w+x]*k[i+r]}o[y*w+x]=a}}
+  return o}
+self.onmessage=e=>{const p=e.data;const prog=v=>self.postMessage({prog:v});
+  let px=new Uint8ClampedArray(p.buf),w=p.w,h=p.h;
+  if(p.den>0)px=denoise(px,w,h,p.den,prog);
+  if(p.dw!==w||p.dh!==h){
+    // big enlargements: go in 2x steps with light edge-sharpening between, crisper than one jump
+    const steps=[];let cw=w,ch=h;
+    while(p.dw/cw>2.2){cw*=2;ch*=2;steps.push([Math.round(cw),Math.round(ch)])}
+    steps.push([p.dw,p.dh]);
+    steps.forEach(([sw2,sh2],i)=>{const a=0.2+0.45*i/steps.length,b=0.2+0.45*(i+1)/steps.length;
+      px=resize(px,w,h,sw2,sh2,prog,a,b);w=sw2;h=sh2;
+      if(i<steps.length-1&&p.sharp>0)usm(px,w,h,0.35,0.9,3)});
+  }
+  prog(0.68);
+  const n=w*h;
+  if(p.sharp>0)usm(px,w,h,p.sharp/100,p.rad*Math.max(1,Math.min(2,p.dw/p.w/2)),2);
+  prog(0.88);
+  let lo=0,hi=255;
+  if(p.auto){const hist=new Uint32Array(256);for(let j=0;j<n*4;j+=4)hist[(0.299*px[j]+0.587*px[j+1]+0.114*px[j+2])|0]++;
+    const cut=n*0.004;let a=0;for(lo=0;lo<255;lo++){a+=hist[lo];if(a>cut)break}a=0;for(hi=255;hi>0;hi--){a+=hist[hi];if(a>cut)break}
+    if(hi-lo<40){lo=0;hi=255}}
+  const lut=new Uint8ClampedArray(256),cf=(259*(p.con*2.55+255))/(255*(259-p.con*2.55));
+  for(let v=0;v<256;v++){let x=(v-lo)*255/(hi-lo);x=cf*(x-128)+128;x+=p.bri*2.55;lut[v]=x}
+  const sat=1+p.sat/100;
+  for(let j=0;j<n*4;j+=4){let r=lut[px[j]],g=lut[px[j+1]],b=lut[px[j+2]];const l=0.299*r+0.587*g+0.114*b;
+    if(p.gray){r=g=b=l}else if(sat!==1){r=l+(r-l)*sat;g=l+(g-l)*sat;b=l+(b-l)*sat}
+    px[j]=r;px[j+1]=g;px[j+2]=b}
+  prog(1);self.postMessage({done:true,buf:px.buffer,w,h},[px.buffer])};
+`;
+let worker=null;
+function getWorker(){if(!worker)worker=new Worker(URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'})));return worker}
+
+function process(it){return new Promise((res,rej)=>{
+  const s=effScale(it),dw=Math.round(it.w*s),dh=Math.round(it.h*s);
+  const c=document.createElement('canvas');c.width=it.w;c.height=it.h;const x=c.getContext('2d');x.drawImage(it.img,0,0);
+  const d=x.getImageData(0,0,it.w,it.h);
+  const p={buf:d.data.buffer,w:it.w,h:it.h,dw,dh};sliders.forEach(id=>p[id]=+$(id).value);p.auto=$('auto').checked;p.gray=$('gray').checked;
+  const wk=getWorker();
+  wk.onmessage=e=>{const m=e.data;if(m.prog!=null)$('progBar').style.width=(m.prog*100)+'%';
+    if(m.done){const oc=document.createElement('canvas');oc.width=m.w;oc.height=m.h;oc.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(m.buf),m.w,m.h),0,0);
+      it.out=oc;it.outW=m.w;it.outH=m.h;
+      oc.toBlob(b=>{if(it.outUrl)URL.revokeObjectURL(it.outUrl);it.outUrl=URL.createObjectURL(b);res()},'image/png')}};
+  wk.onerror=err=>{worker.terminate();worker=null;rej(err)};
+  wk.postMessage(p,[p.buf]);
+})}
+
+function setBusy(on,txt){S.busy=on;$('busy').classList.toggle('on',on);if(txt)$('busyTxt').textContent=txt;
+  ['runBtn','dlBtn','allBtn','clearBtn','openBtn'].forEach(id=>$(id).disabled=on);
+  if(!on){setTimeout(()=>$('progBar').style.width='0',250);const it=S.items[S.cur];$('dlBtn').disabled=!it?.out;$('allBtn').disabled=S.items.length<2;$('runBtn').disabled=!it;$('clearBtn').disabled=!it}}
+
+$('runBtn').onclick=async()=>{const it=S.items[S.cur];if(!it||S.busy)return;setBusy(true,'កំពុងធ្វើឱ្យច្បាស់…');
+  try{await process(it);$('imgAfter').src=it.outUrl;layout();info();renderThumbs()}
+  catch(e){$('warn').textContent='មានបញ្ហា៖ រូបធំពេក ឬអង្គចងចាំមិនគ្រប់ — សាកល្បងកម្រិតពង្រីកតូចជាងនេះ'}
+  setBusy(false)};
+
+function download(it){return new Promise(res=>{const type=$('fmt').value,ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[type];
+  let cv=it.out;
+  if(type==='image/jpeg'){cv=document.createElement('canvas');cv.width=it.outW;cv.height=it.outH;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(it.out,0,0)}
+  cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${it.name}_HD_${it.outW}x${it.outH}.${ext}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);res()},type,+$('q').value)})}
+$('dlBtn').onclick=()=>{const it=S.items[S.cur];if(it?.out)download(it)};
+$('allBtn').onclick=async()=>{if(S.busy)return;
+  for(let i=0;i<S.items.length;i++){setBusy(true,`កំពុងដំណើរការរូប ${kh(i+1)} / ${kh(S.items.length)}…`);
+    try{await process(S.items[i]);await download(S.items[i]);await new Promise(r=>setTimeout(r,400))}catch(e){}}
+  setBusy(false);select(S.cur)};
+}
+</script>
+</body>
+</html>
