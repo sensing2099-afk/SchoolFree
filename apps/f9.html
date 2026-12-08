@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ប្រព័ន្ធរៀបចំកិច្ចតែងការបង្រៀន</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Serif+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --pine:#1f3a2e;
+    --pine-light:#2e5744;
+    --pine-dim:#e7ede9;
+    --gold:#c89b3c;
+    --gold-dim:#f3e6c4;
+    --clay:#b5623a;
+    --clay-dim:#f4e2d8;
+    --cream:#faf6ee;
+    --paper:#fffdf8;
+    --ink:#2b2a25;
+    --ink-soft:#5a5648;
+    --line:#e2d9c6;
+    --shadow: 0 8px 24px rgba(31,58,46,.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Kantumruy Pro','Khmer OS Battambang','Noto Sans Khmer',sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- App shell ---------- */
+  .app{display:flex;min-height:100vh;}
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    background:var(--pine);
+    color:#fff;
+    padding:14px 22px;
+    display:flex;align-items:center;justify-content:space-between;
+    box-shadow:var(--shadow);
+  }
+  .topbar .brand{display:flex;align-items:center;gap:12px;}
+  .topbar .brand .crest{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;color:var(--pine);font-weight:700;
+    flex:none;
+  }
+  .topbar h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.2px;}
+  .topbar .sub{font-size:11.5px;color:var(--gold-dim);opacity:.85;margin-top:2px;}
+  .back-home{
+    font-size:12.5px;color:var(--gold-dim);
+    border:1px solid rgba(255,255,255,.25);
+    padding:6px 12px;border-radius:20px;
+  }
+  .back-home:hover{background:rgba(255,255,255,.08);}
+
+  .layout{display:flex;width:100%;}
+  .sidebar{
+    width:250px;flex:none;
+    background:var(--paper);
+    border-right:1px solid var(--line);
+    padding:18px 14px;
+    min-height:calc(100vh - 66px);
+  }
+  .sidebar h2{
+    font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--ink-soft);margin:4px 6px 10px;
+  }
+  .subject-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
+  .subject-item{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:9px 11px;border-radius:10px;
+    font-size:14px;color:var(--ink);
+  }
+  .subject-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .subject-item .count{
+    font-size:11px;color:var(--ink-soft);background:var(--pine-dim);
+    border-radius:10px;padding:1px 8px;flex:none;
+  }
+  .subject-item:hover{background:var(--pine-dim);cursor:pointer;}
+  .subject-item.active{background:var(--pine);color:#fff;}
+  .subject-item.active .count{background:rgba(255,255,255,.18);color:#fff;}
+  .subject-item .del-subject{
+    display:none;color:var(--clay);font-size:14px;padding:0 4px;
+  }
+  .subject-item:hover .del-subject{display:inline;}
+  .subject-item.active .del-subject{color:#f3d9cb;}
+  .add-subject-row{display:flex;gap:6px;margin-top:12px;}
+  .add-subject-row input{
+    flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;
+    padding:8px 9px;font-size:13px;font-family:inherit;background:var(--paper);
+  }
+  .add-subject-row button{
+    background:var(--pine);color:#fff;border:none;border-radius:8px;
+    padding:0 12px;font-size:16px;line-height:1;
+  }
+  .add-subject-row button:hover{background:var(--pine-light);}
+
+  .main{flex:1;min-width:0;padding:24px 30px 60px;}
+  .main-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
+  .main-head h2{font-size:20px;margin:0 0 4px;}
+  .main-head .count-line{font-size:13px;color:var(--ink-soft);}
+  .btn{
+    border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:600;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn-primary{background:var(--gold);color:var(--pine);}
+  .btn-primary:hover{background:#d8ac4c;}
+  .btn-ghost{background:transparent;color:var(--pine);border:1px solid var(--pine);}
+  .btn-ghost:hover{background:var(--pine-dim);}
+  .btn-clay{background:var(--clay);color:#fff;}
+  .btn-clay:hover{background:#c47249;}
+  .btn-sm{padding:6px 12px;font-size:12.5px;border-radius:8px;}
+
+  .lesson-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+    gap:14px;
+  }
+  .lesson-card{
+    background:var(--paper);border:1px solid var(--line);border-radius:14px;
+    padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;
+    box-shadow:var(--shadow);
+  }
+  .lesson-card .tag{
+    align-self:flex-start;font-size:10.5px;color:var(--pine);background:var(--pine-dim);
+    border-radius:20px;padding:2px 10px;font-weight:600;
+  }
+  .lesson-card h3{font-size:15.5px;margin:2px 0 0;line-height:1.4;}
+  .lesson-card .meta{font-size:12px;color:var(--ink-soft);line-height:1.6;}
+  .lesson-card .actions{
+    margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;
+    border-top:1px dashed var(--line);padding-top:10px;
+  }
+  .icon-btn{
+    background:var(--pine-dim);color:var(--pine);border:none;border-radius:8px;
+    padding:6px 10px;font-size:12px;
+  }
+  .icon-btn:hover{background:var(--gold-dim);}
+  .icon-btn.danger{background:var(--clay-dim);color:var(--clay);}
+  .icon-btn.danger:hover{background:#f2cbb8;}
+
+  .empty-state{
+    background:var(--paper);border:1px dashed var(--line);border-radius:14px;
+    padding:40px 20px;text-align:center;color:var(--ink-soft);font-size:14px;
+  }
+
+  /* ---------- Editor ---------- */
+  .editor-overlay{
+    position:fixed;inset:0;background:rgba(31,58,46,.45);
+    display:none;align-items:flex-start;justify-content:center;
+    padding:26px 14px;overflow-y:auto;z-index:50;
+  }
+  .editor-overlay.open{display:flex;}
+  .editor-panel{
+    background:var(--paper);width:100%;max-width:900px;border-radius:16px;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden;
+  }
+  .editor-head{
+    background:var(--pine);color:#fff;padding:16px 22px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .editor-head h2{font-size:16px;margin:0;}
+  .editor-head .close-x{
+    background:rgba(255,255,255,.12);border:none;color:#fff;
+    width:30px;height:30px;border-radius:8px;font-size:16px;
+  }
+  .editor-head .close-x:hover{background:rgba(255,255,255,.25);}
+  .editor-body{padding:22px 26px 10px;max-height:72vh;overflow-y:auto;}
+  .editor-foot{
+    padding:14px 26px;border-top:1px solid var(--line);
+    display:flex;justify-content:flex-end;gap:10px;background:var(--cream);
+  }
+
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .field-row.full{grid-template-columns:1fr;}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:12.5px;font-weight:600;color:var(--pine);}
+  .field input, .field select, .field textarea{
+    border:1px solid var(--line);border-radius:9px;padding:9px 11px;
+    font-family:inherit;font-size:13.5px;background:var(--paper);color:var(--ink);
+    resize:vertical;
+  }
+  .field textarea{min-height:56px;}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim);
+  }
+  .section-title{
+    font-size:13.5px;font-weight:700;color:var(--pine);
+    margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--gold-dim);
+    display:flex;align-items:center;gap:8px;
+  }
+  .section-title .n{
+    width:20px;height:20px;border-radius:50%;background:var(--gold);color:var(--pine);
+    font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  }
+
+  .step-card{
+    border:1px solid var(--line);border-radius:12px;padding:14px 14px 6px;margin-bottom:12px;
+    background:var(--cream);
+  }
+  .step-card .step-title{
+    font-size:13px;font-weight:700;color:var(--clay);margin-bottom:8px;
+  }
+  .step-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .step-cols .field label{color:var(--ink-soft);font-weight:600;font-size:11.5px;}
+
+  .hint{font-size:12px;color:var(--ink-soft);margin:-6px 0 14px;}
+
+  /* ---------- Preview / print ---------- */
+  .preview-overlay{
+    position:fixed;inset:0;background:rgba(31,58,46,.55);
+    display:none;align-items:flex-start;justify-content:center;
+    padding:26px 14px;overflow-y:auto;z-index:60;
+  }
+  .preview-overlay.open{display:flex;}
+  .preview-shell{background:#666;padding:0;border-radius:10px;max-width:840px;width:100%;}
+  .preview-toolbar{
+    background:var(--pine);color:#fff;padding:10px 18px;border-radius:10px 10px 0 0;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .preview-toolbar .close-x{
+    background:rgba(255,255,255,.12);border:none;color:#fff;
+    width:30px;height:30px;border-radius:8px;font-size:16px;
+  }
+  .doc-page{
+    background:#fff;width:100%;min-height:297mm;box-sizing:border-box;
+    padding:20mm 20mm 16mm;
+    font-family:'Noto Serif Khmer','Khmer OS Battambang','Kantumruy Pro',serif;
+    color:#111;font-size:13px;line-height:1.65;
+    display:flex;flex-direction:column;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+  }
+  .doc-page .doc-runhead{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    font-size:11px;color:#444;border-bottom:1px solid #999;
+    padding-bottom:4px;margin-bottom:16px;font-weight:600;
+  }
+  .doc-page .doc-header{text-align:center;margin-bottom:6px;}
+  .doc-page .doc-header .kingdom{font-weight:700;font-size:16px;font-family:'Noto Serif Khmer','Khmer OS Muol Light',serif;}
+  .doc-page .doc-header .motto{font-size:13px;margin:2px 0 14px;font-family:'Noto Serif Khmer','Khmer OS Muol Light',serif;}
+  .doc-page .doc-title{font-weight:700;font-size:18px;margin:10px 0 2px;font-family:'Noto Serif Khmer','Khmer OS Muol Light',serif;}
+  .doc-page .doc-grade{font-size:15px;margin-bottom:16px;font-family:'Noto Serif Khmer','Khmer OS Muol Light',serif;}
+  .doc-meta{margin:0 0 14px 26px;}
+  .doc-meta div{margin-bottom:4px;}
+  .doc-meta b{font-family:'Noto Serif Khmer','Khmer OS Muol Light',serif;font-weight:600;}
+  .doc-section-label{
+    font-weight:700;margin:16px 0 6px;font-size:14.5px;
+    font-family:'Noto Serif Khmer','Khmer OS Muol Light',serif;
+  }
+  .doc-page table{width:100%;border-collapse:collapse;margin-top:8px;}
+  .doc-page table th, .doc-page table td{
+    border:1px solid #333;padding:7px 9px;vertical-align:top;font-size:12.3px;
+  }
+  .doc-page table th{
+    background:#f0ede4;font-weight:700;text-align:center;
+    font-family:'Noto Serif Khmer','Khmer OS Muol Light',serif;font-size:13px;
+  }
+  .doc-page .step-label{font-weight:700;text-decoration:underline;display:block;margin-bottom:4px;}
+  .doc-signoff{margin-top:34px;display:flex;justify-content:space-between;font-size:13px;}
+  .doc-signoff .col{width:46%;text-align:center;}
+  .doc-signoff .col b{font-family:'Noto Serif Khmer','Khmer OS Muol Light',serif;font-weight:600;}
+  .doc-page .doc-runfoot{
+    margin-top:auto;display:flex;justify-content:space-between;align-items:center;
+    font-size:11px;color:#444;border-top:1px solid #999;padding-top:4px;
+  }
+
+  @page{
+    size: A4;
+    margin: 0;
+  }
+  @media print{
+    html, body{width:210mm;height:297mm;background:#fff;}
+    body *{visibility:hidden;}
+    .doc-page, .doc-page *{visibility:visible;}
+    .doc-page{
+      position:absolute;top:0;left:0;
+      width:210mm;min-height:297mm;margin:0;
+      padding:14mm 16mm;box-shadow:none;
+    }
+    .preview-overlay, .preview-shell, .preview-toolbar{position:static;background:none;padding:0;}
+  }
+
+  @media (max-width:760px){
+    .layout{flex-direction:column;}
+    .sidebar{width:100%;min-height:auto;border-right:none;border-bottom:1px solid var(--line);}
+    .field-row{grid-template-columns:1fr;}
+    .step-cols{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="layout" style="flex-direction:column;width:100%;">
+    <div class="topbar">
+      <div class="brand">
+        <div class="crest">✎</div>
+        <div>
+          <h1>ប្រព័ន្ធរៀបចំកិច្ចតែងការបង្រៀន</h1>
+          <div class="sub">រៀបចំ រក្សាទុក និងចម្លងកិច្ចតែងការបង្រៀន តាមមុខវិជ្ជា</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="back-home" id="gdriveSettingsBtn" type="button" style="background:transparent;">☁ Google Drive</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="sidebar">
+        <h2>មុខវិជ្ជា</h2>
+        <ul class="subject-list" id="subjectList"></ul>
+        <div class="add-subject-row">
+          <input type="text" id="newSubjectInput" placeholder="បន្ថែមមុខវិជ្ជាថ្មី...">
+          <button id="addSubjectBtn" title="បន្ថែម">＋</button>
+        </div>
+      </div>
+
+      <div class="main">
+        <div class="main-head">
+          <div>
+            <h2 id="currentSubjectTitle">មុខវិជ្ជាទាំងអស់</h2>
+            <div class="count-line" id="lessonCountLine"></div>
+          </div>
+          <button class="btn btn-primary" id="newLessonBtn">＋ កិច្ចតែងការថ្មី</button>
+        </div>
+        <div id="lessonGridWrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div class="editor-overlay" id="editorOverlay">
+  <div class="editor-panel">
+    <div class="editor-head">
+      <h2 id="editorTitle">កិច្ចតែងការបង្រៀនថ្មី</h2>
+      <button class="close-x" id="editorCloseBtn">✕</button>
+    </div>
+    <div class="editor-body">
+
+      <div class="section-title"><span class="n">✦</span> ជំនួយ AI (ស្រេចចិត្ត)</div>
+      <div class="hint">អាប់ឡូតរូបភាព ឬថតអេក្រង់ពីសៀវភៅគោល រួចឱ្យ AI សរសេរកិច្ចតែងការបង្រៀនអោយស្វ័យប្រវត្តិ តាមថ្នាក់ និងមុខវិជ្ជាដែលបានជ្រើសរើសខាងក្រោម។ លទ្ធផលអាចកែសម្រួលបន្ថែមបានគ្រប់ចំណុច។</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Gemini API Key</label>
+          <input type="password" id="f_apiKey" placeholder="បិទភ្ជាប់ API key របស់អ្នក">
+        </div>
+        <div class="field">
+          <label>រូបភាពសៀវភៅគោល (អាចជ្រើសច្រើន)</label>
+          <input type="file" id="f_textbookImages" accept="image/*" multiple>
+        </div>
+      </div>
+      <div class="field-row full">
+        <div class="field">
+          <label>ខ្លឹមសារបន្ថែម (ស្រេចចិត្ត)</label>
+          <textarea id="f_extraNotes" placeholder="ឧ. ចំណុចដែលចង់ឱ្យសង្កត់ធ្ងន់ ឬព័ត៌មានបន្ថែមផ្សេងទៀត..."></textarea>
+        </div>
+      </div>
+      <div class="field-row full" style="align-items:center;">
+        <button class="btn btn-clay" id="aiGenerateBtn" type="button">✦ បង្កើតដោយ AI</button>
+        <span id="aiStatus" style="font-size:12.5px;color:var(--ink-soft);margin-inline-start:12px;"></span>
+      </div>
+
+      <div class="section-title"><span class="n">1</span> ព័ត៌មានទូទៅ</div>
+      <div class="field-row">
+        <div class="field">
+          <label>មុខវិជ្ជា</label>
+          <select id="f_subject"></select>
+        </div>
+        <div class="field">
+          <label>ថ្នាក់ទី</label>
+          <select id="f_grade">
+            <option value="១">១</option>
+            <option value="២">២</option>
+            <option value="៣">៣</option>
+            <option value="៤">៤</option>
+            <option value="៥">៥</option>
+            <option value="៦">៦</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>កាលបរិច្ឆេទ</label>
+          <input type="text" id="f_date" placeholder="ថ្ងៃទី​ ខែ ឆ្នាំ">
+        </div>
+        <div class="field">
+          <label>រយៈពេល</label>
+          <input type="text" id="f_duration" placeholder="ឧ. ២ម៉ោង">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>មេរៀនទី (ចំណងជើងមេរៀន)</label>
+          <input type="text" id="f_title" placeholder="ចំណងជើងមេរៀន">
+        </div>
+        <div class="field">
+          <label>ចំណុចមេរៀនបន្ត</label>
+          <input type="text" id="f_continuation" placeholder="ចំណុច/មេរៀនរង">
+        </div>
+      </div>
+      <div class="field-row full">
+        <div class="field">
+          <label>ដកស្រង់ពី</label>
+          <input type="text" id="f_source" placeholder="សៀវភៅសិក្សាគោល ទំព័រ...">
+        </div>
+      </div>
+      <div class="field-row full">
+        <div class="field">
+          <label>ឈ្មោះសាលា (សម្រាប់ header ឯកសារ Word)</label>
+          <input type="text" id="f_schoolName" placeholder="ឧ. សាលាបឋមសិក្សា ព្រៃអារ">
+        </div>
+      </div>
+      <div class="field-row full">
+        <div class="field">
+          <label>រូបភាពភ្ជាប់ (ស្រេចចិត្ត — នឹងបញ្ចូលនៅចុងឯកសារ Word)</label>
+          <input type="file" id="f_photo" accept="image/*">
+          <div id="photoPreviewWrap" style="margin-top:6px;display:none;align-items:center;gap:10px;">
+            <img id="photoPreviewImg" style="max-width:110px;max-height:80px;border-radius:8px;border:1px solid var(--line);object-fit:cover;">
+            <button type="button" class="icon-btn danger" id="removePhotoBtn">✕ លុបរូបភាព</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title"><span class="n">2</span> វត្ថុបំណង</div>
+      <div class="field-row full">
+        <div class="field"><label>វិជ្ជាសម្បទា (ចំណេះដឹង)</label><textarea id="f_obj_knowledge"></textarea></div>
+      </div>
+      <div class="field-row full">
+        <div class="field"><label>បំណិនសម្បទា (ជំនាញ)</label><textarea id="f_obj_skill"></textarea></div>
+      </div>
+      <div class="field-row full">
+        <div class="field"><label>ចរិយាសម្បទា (អាកប្បកិរិយា)</label><textarea id="f_obj_attitude"></textarea></div>
+      </div>
+
+      <div class="section-title"><span class="n">3</span> សម្ភារឧបទេស</div>
+      <div class="field-row">
+        <div class="field"><label>ចំពោះគ្រូ</label><textarea id="f_mat_teacher"></textarea></div>
+        <div class="field"><label>ចំពោះសិស្ស</label><textarea id="f_mat_student"></textarea></div>
+      </div>
+      <div class="field-row full">
+        <div class="field"><label>គោលវិធី</label><input type="text" id="f_mat_method" placeholder="ឧ. សិស្សមជ្ឈមណ្ឌល"></div>
+      </div>
+
+      <div class="section-title"><span class="n">4</span> ដំណើរការបង្រៀន និងរៀន (៥ជំហាន)</div>
+      <div class="hint">រចនាសម្ព័ន្ធ ៥ជំហានតាមគំរូបទដ្ឋាន — គ្រាន់តែបំពេញខ្លឹមសារជាក់លាក់របស់មេរៀននេះ</div>
+      <div id="stepsWrap"></div>
+
+      <div class="section-title"><span class="n">5</span> ហត្ថលេខា</div>
+      <div class="field-row">
+        <div class="field"><label>ឋានៈគ្រូ</label>
+          <select id="f_honorific">
+            <option value="លោកគ្រូ">លោកគ្រូ</option>
+            <option value="អ្នកគ្រូ">អ្នកគ្រូ</option>
+          </select>
+        </div>
+        <div class="field"><label>ឈ្មោះគ្រូបង្រៀន</label><input type="text" id="f_teacherName"></div>
+        <div class="field"><label>ថ្ងៃខែឆ្នាំបញ្ជាក់</label><input type="text" id="f_signDate" placeholder="ថ្ងៃទី ខែ ឆ្នាំ"></div>
+      </div>
+
+    </div>
+    <div class="editor-foot">
+      <button class="btn btn-ghost" id="cancelEditBtn">បោះបង់</button>
+      <button class="btn btn-primary" id="saveLessonBtn">រក្សាទុក</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PREVIEW / PRINT ================= -->
+<div class="preview-overlay" id="previewOverlay">
+  <div class="preview-shell">
+    <div class="preview-toolbar">
+      <div>មើលជាឯកសារ / បោះពុម្ព</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-sm btn-ghost" id="exportWordBtn" style="background:#fff;">⬇ ទាញយកជា Word</button>
+        <button class="btn btn-sm btn-ghost" id="saveDriveBtn" style="background:#fff;">☁ រក្សាទុកទៅ Drive</button>
+        <button class="btn btn-sm btn-primary" id="printBtn">បោះពុម្ព / រក្សាទុកជា PDF</button>
+        <button class="close-x" id="previewCloseBtn">✕</button>
+      </div>
+    </div>
+    <div class="doc-page" id="docPage"></div>
+  </div>
+</div>
+
+<!-- ================= GOOGLE DRIVE SETTINGS ================= -->
+<div class="editor-overlay" id="gdriveOverlay">
+  <div class="editor-panel" style="max-width:520px;">
+    <div class="editor-head">
+      <h2>ការកំណត់ Google Drive</h2>
+      <button class="close-x" id="gdriveCloseBtn">✕</button>
+    </div>
+    <div class="editor-body">
+      <div class="hint">
+        ដើម្បីរក្សាទុកឯកសារ Word ទៅ Google Drive ដោយផ្ទាល់ អ្នកត្រូវបង្កើត <b>OAuth Client ID</b> (ប្រភេទ Web application) ពី
+        <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color:var(--pine);text-decoration:underline;">Google Cloud Console</a>
+        រួចដាក់ URL របស់ទំព័រនេះនៅក្នុង "Authorized JavaScript origins"។ Client ID ត្រូវបានរក្សាទុកនៅលើកុំព្យូទ័ររបស់អ្នកតែប៉ុណ្ណោះ។
+      </div>
+      <div class="field-row full">
+        <div class="field">
+          <label>Google OAuth Client ID</label>
+          <input type="text" id="gdriveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com">
+        </div>
+      </div>
+      <div class="field-row full" style="align-items:center;">
+        <button class="btn btn-clay" id="gdriveConnectBtn" type="button">ភ្ជាប់គណនី Google</button>
+        <span id="gdriveStatus" style="font-size:12.5px;color:var(--ink-soft);margin-inline-start:12px;"></span>
+      </div>
+
+      <div class="section-title"><span class="n">⇅</span> ទិន្នន័យ (មុខវិជ្ជា + កិច្ចតែងការទាំងអស់)</div>
+      <div class="hint">
+        ទិន្នន័យទាំងអស់ (មុខវិជ្ជា + កិច្ចតែងការ) នឹងរក្សាទុកជាឯកសារមួយឈ្មោះ <b>ktkp_lesson_data.json</b> នៅក្នុង Google Drive របស់អ្នក ដើម្បីអាចប្រើពីកុំព្យូទ័រ ឬឧបករណ៍ផ្សេងទៀតបាន។
+      </div>
+      <div class="field-row full" style="align-items:center;gap:10px;">
+        <button class="btn btn-primary btn-sm" id="gdrivePushBtn" type="button">⬆ ផ្ទុកទិន្នន័យទៅ Drive</button>
+        <button class="btn btn-ghost btn-sm" id="gdrivePullBtn" type="button">⬇ ទាញយកទិន្នន័យពី Drive</button>
+      </div>
+      <div class="hint" style="margin-top:6px;">
+        "ផ្ទុកទៅ Drive" នឹងសរសេរជាន់ពីលើទិន្នន័យនៅលើ Drive ដោយទិន្នន័យលើម៉ាស៊ីននេះ។ "ទាញយកពី Drive" នឹងជំនួសទិន្នន័យលើម៉ាស៊ីននេះទាំងស្រុងដោយទិន្នន័យលើ Drive — សូមប្រុងប្រយ័ត្ន។
+      </div>
+      <div id="gdriveSyncStatus" style="font-size:12.5px;color:var(--ink-soft);margin-top:6px;"></div>
+    </div>
+    <div class="editor-foot">
+      <button class="btn btn-ghost" id="gdriveCloseBtn2">បិទ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STEP_LABELS = [
+  "ជំហានទី១ — លំនឹងថ្នាក់",
+  "ជំហានទី២ — កែកិច្ចការចាស់ / រំឭកមេរៀនចាស់ / ទំនាក់ទំនងមេរៀនថ្មី",
+  "ជំហានទី៣ — មេរៀនថ្មី",
+  "ជំហានទី៤ — ពង្រឹងចំណេះដឹង",
+  "ជំហានទី៥ — កិច្ចការផ្ទះ"
+];
+
+const DEFAULT_STEP_SEED = [
+  { teacher:"-ពិនិត្យវត្តមាន+អវត្តមាន\n-ពិនិត្យអនាម័យ\n-ពង្រឹងវិន័យ+សណ្ដាប់ធ្នាប់", content:"-វត្តមាន+អវត្តមាន\n-អនាម័យ\n-វិន័យ+សណ្ដាប់ធ្នាប់", student:"-ប្រធានថ្នាក់រាយការណ៍\n-អង្គុយដាក់ដៃលើតុ\n-អង្គុយស្ងៀមស្ងាត់" },
+  { teacher:"", content:"", student:"" },
+  { teacher:"", content:"", student:"" },
+  { teacher:"", content:"", student:"" },
+  { teacher:"-ឱ្យសិស្សចម្លងកិច្ចការផ្ទះដាក់ក្នុងសៀវភៅ\n-ប្រាប់ដំបូន្មានល្អៗ ដល់សិស្ស", content:"", student:"-ចម្លងកិច្ចការចូលក្នុងសៀវភៅសរសេរ\n-បាទ/ចាស" }
+];
+
+const STORE_SUBJECTS = "ktkp_subjects";
+const STORE_LESSONS = "ktkp_lessons";
+
+function loadSubjects(){
+  const raw = localStorage.getItem(STORE_SUBJECTS);
+  if(raw) return JSON.parse(raw);
+  const def = ["ភាសាខ្មែរ","គណិតវិទ្យា","វិទ្យាសាស្ត្រ","សិក្សាសង្គម"];
+  localStorage.setItem(STORE_SUBJECTS, JSON.stringify(def));
+  return def;
+}
+function saveSubjects(list){ localStorage.setItem(STORE_SUBJECTS, JSON.stringify(list)); }
+
+function loadLessons(){
+  const raw = localStorage.getItem(STORE_LESSONS);
+  return raw ? JSON.parse(raw) : [];
+}
+function saveLessons(list){ localStorage.setItem(STORE_LESSONS, JSON.stringify(list)); }
+
+let subjects = loadSubjects();
+let lessons = loadLessons();
+let activeSubject = "ALL";
+let editingId = null;
+
+function uid(){ return 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
+
+function emptyLesson(){
+  return {
+    id: uid(),
+    subject: subjects[0] || "",
+    grade: "៥",
+    date: "",
+    duration: "",
+    title: "",
+    continuation: "",
+    source: "",
+    schoolName: localStorage.getItem('ktkp_school_name') || "",
+    photoDataUrl: null,
+    objectives: { knowledge:"", skill:"", attitude:"" },
+    materials: { teacher:"", student:"", method:"សិស្សមជ្ឈមណ្ឌល" },
+    steps: DEFAULT_STEP_SEED.map(s => ({...s})),
+    teacherName: "",
+    honorific: "លោកគ្រូ",
+    signDate: "",
+    createdAt: Date.now()
+  };
+}
+
+/* ---------- Sidebar ---------- */
+function renderSidebar(){
+  const ul = document.getElementById('subjectList');
+  ul.innerHTML = "";
+
+  const allLi = document.createElement('li');
+  allLi.className = 'subject-item' + (activeSubject==='ALL' ? ' active':'');
+  allLi.innerHTML = `<span class="name">មុខវិជ្ជាទាំងអស់</span><span class="count">${lessons.length}</span>`;
+  allLi.onclick = () => { activeSubject='ALL'; render(); };
+  ul.appendChild(allLi);
+
+  subjects.forEach(subj => {
+    const count = lessons.filter(l => l.subject===subj).length;
+    const li = document.createElement('li');
+    li.className = 'subject-item' + (activeSubject===subj ? ' active':'');
+    li.innerHTML = `<span class="name">${escapeHtml(subj)}</span><span class="count">${count}</span><span class="del-subject" title="លុបមុខវិជ្ជា">✕</span>`;
+    li.querySelector('.name').onclick = () => { activeSubject=subj; render(); };
+    li.querySelector('.count').onclick = () => { activeSubject=subj; render(); };
+    li.querySelector('.del-subject').onclick = (e) => {
+      e.stopPropagation();
+      if(lessons.some(l=>l.subject===subj)){
+        alert('មិនអាចលុបបានទេ ព្រោះមុខវិជ្ជានេះមានកិច្ចតែងការរួចហើយ។');
+        return;
+      }
+      if(confirm(`លុបមុខវិជ្ជា "${subj}" ?`)){
+        subjects = subjects.filter(s=>s!==subj);
+        saveSubjects(subjects);
+        if(activeSubject===subj) activeSubject='ALL';
+        render();
+      }
+    };
+    ul.appendChild(li);
+  });
+}
+
+document.getElementById('addSubjectBtn').onclick = () => {
+  const input = document.getElementById('newSubjectInput');
+  const val = input.value.trim();
+  if(!val) return;
+  if(subjects.includes(val)){ input.value=''; return; }
+  subjects.push(val);
+  saveSubjects(subjects);
+  input.value = '';
+  render();
+};
+document.getElementById('newSubjectInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ document.getElementById('addSubjectBtn').click(); }
+});
+
+/* ---------- Lesson grid ---------- */
+function renderGrid(){
+  document.getElementById('currentSubjectTitle').textContent = activeSubject==='ALL' ? 'មុខវិជ្ជាទាំងអស់' : activeSubject;
+  const list = activeSubject==='ALL' ? lessons : lessons.filter(l=>l.subject===activeSubject);
+  document.getElementById('lessonCountLine').textContent = `មានកិច្ចតែងការចំនួន ${list.length}`;
+
+  const wrap = document.getElementById('lessonGridWrap');
+  if(list.length === 0){
+    wrap.innerHTML = `<div class="empty-state">មិនទាន់មានកិច្ចតែងការបង្រៀននៅឡើយទេ។<br>ចុច "＋ កិច្ចតែងការថ្មី" ដើម្បីចាប់ផ្ដើម។</div>`;
+    return;
+  }
+  const sorted = [...list].sort((a,b)=>b.createdAt-a.createdAt);
+  wrap.innerHTML = `<div class="lesson-grid">${sorted.map(l => `
+    <div class="lesson-card" data-id="${l.id}">
+      <span class="tag">${escapeHtml(l.subject)}</span>
+      <h3>${escapeHtml(l.title || 'គ្មានចំណងជើង')}</h3>
+      <div class="meta">
+        ${l.grade ? `ថ្នាក់ទី ${escapeHtml(l.grade)}<br>` : ''}
+        ${l.date ? escapeHtml(l.date)+'<br>' : ''}
+        ${l.continuation ? escapeHtml(l.continuation) : ''}
+      </div>
+      <div class="actions">
+        <button class="icon-btn" onclick="openEditor('${l.id}')">✎ កែសម្រួល</button>
+        <button class="icon-btn" onclick="duplicateLesson('${l.id}')">⧉ ចម្លង</button>
+        <button class="icon-btn" onclick="openPreview('${l.id}')">🖨 មើល/បោះពុម្ព</button>
+        <button class="icon-btn danger" onclick="deleteLesson('${l.id}')">✕ លុប</button>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function render(){
+  renderSidebar();
+  renderGrid();
+}
+
+/* ---------- Editor ---------- */
+function populateSubjectSelect(selected){
+  const sel = document.getElementById('f_subject');
+  sel.innerHTML = subjects.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  if(selected) sel.value = selected;
+}
+
+function renderStepsEditor(steps){
+  const wrap = document.getElementById('stepsWrap');
+  wrap.innerHTML = STEP_LABELS.map((label, i) => `
+    <div class="step-card">
+      <div class="step-title">${label}</div>
+      <div class="step-cols">
+        <div class="field"><label>សកម្មភាពគ្រូ</label><textarea data-step="${i}" data-col="teacher">${escapeHtml(steps[i].teacher)}</textarea></div>
+        <div class="field"><label>ខ្លឹមសារមេរៀន</label><textarea data-step="${i}" data-col="content">${escapeHtml(steps[i].content)}</textarea></div>
+        <div class="field"><label>សកម្មភាពសិស្ស</label><textarea data-step="${i}" data-col="student">${escapeHtml(steps[i].student)}</textarea></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openEditor(id){
+  if(subjects.length===0){
+    alert('សូមបន្ថែមមុខវិជ្ជាមុនសិន។');
+    return;
+  }
+  const lesson = id ? lessons.find(l=>l.id===id) : emptyLesson();
+  editingId = id || null;
+  document.getElementById('editorTitle').textContent = id ? 'កែសម្រួលកិច្ចតែងការបង្រៀន' : 'កិច្ចតែងការបង្រៀនថ្មី';
+
+  populateSubjectSelect(lesson.subject);
+  document.getElementById('f_grade').value = lesson.grade || '៥';
+  document.getElementById('f_apiKey').value = localStorage.getItem('ktkp_gemini_key') || '';
+  document.getElementById('f_textbookImages').value = '';
+  document.getElementById('f_extraNotes').value = '';
+  document.getElementById('aiStatus').textContent = '';
+  document.getElementById('f_date').value = lesson.date || '';
+  document.getElementById('f_duration').value = lesson.duration || '';
+  document.getElementById('f_title').value = lesson.title || '';
+  document.getElementById('f_continuation').value = lesson.continuation || '';
+  document.getElementById('f_source').value = lesson.source || '';
+  document.getElementById('f_schoolName').value = lesson.schoolName || localStorage.getItem('ktkp_school_name') || '';
+
+  window._currentPhoto = lesson.photoDataUrl || null;
+  document.getElementById('f_photo').value = '';
+  if(lesson.photoDataUrl){
+    document.getElementById('photoPreviewImg').src = lesson.photoDataUrl;
+    document.getElementById('photoPreviewWrap').style.display = 'flex';
+  } else {
+    document.getElementById('photoPreviewImg').src = '';
+    document.getElementById('photoPreviewWrap').style.display = 'none';
+  }
+
+  document.getElementById('f_obj_knowledge').value = lesson.objectives.knowledge || '';
+  document.getElementById('f_obj_skill').value = lesson.objectives.skill || '';
+  document.getElementById('f_obj_attitude').value = lesson.objectives.attitude || '';
+  document.getElementById('f_mat_teacher').value = lesson.materials.teacher || '';
+  document.getElementById('f_mat_student').value = lesson.materials.student || '';
+  document.getElementById('f_mat_method').value = lesson.materials.method || '';
+  document.getElementById('f_teacherName').value = lesson.teacherName || '';
+  document.getElementById('f_honorific').value = lesson.honorific || 'លោកគ្រូ';
+  document.getElementById('f_signDate').value = lesson.signDate || '';
+  renderStepsEditor(lesson.steps);
+
+  window._editingSnapshot = lesson;
+  document.getElementById('editorOverlay').classList.add('open');
+}
+
+function closeEditor(){
+  document.getElementById('editorOverlay').classList.remove('open');
+  editingId = null;
+}
+
+document.getElementById('editorCloseBtn').onclick = closeEditor;
+document.getElementById('cancelEditBtn').onclick = closeEditor;
+document.getElementById('newLessonBtn').onclick = () => openEditor(null);
+
+document.getElementById('saveLessonBtn').onclick = () => {
+  const base = window._editingSnapshot || emptyLesson();
+  const steps = STEP_LABELS.map((_, i) => ({
+    teacher: document.querySelector(`textarea[data-step="${i}"][data-col="teacher"]`).value,
+    content: document.querySelector(`textarea[data-step="${i}"][data-col="content"]`).value,
+    student: document.querySelector(`textarea[data-step="${i}"][data-col="student"]`).value,
+  }));
+
+  const updated = {
+    ...base,
+    subject: document.getElementById('f_subject').value,
+    grade: document.getElementById('f_grade').value.trim(),
+    date: document.getElementById('f_date').value.trim(),
+    duration: document.getElementById('f_duration').value.trim(),
+    title: document.getElementById('f_title').value.trim(),
+    continuation: document.getElementById('f_continuation').value.trim(),
+    source: document.getElementById('f_source').value.trim(),
+    schoolName: document.getElementById('f_schoolName').value.trim(),
+    photoDataUrl: window._currentPhoto || null,
+    objectives: {
+      knowledge: document.getElementById('f_obj_knowledge').value.trim(),
+      skill: document.getElementById('f_obj_skill').value.trim(),
+      attitude: document.getElementById('f_obj_attitude').value.trim(),
+    },
+    materials: {
+      teacher: document.getElementById('f_mat_teacher').value.trim(),
+      student: document.getElementById('f_mat_student').value.trim(),
+      method: document.getElementById('f_mat_method').value.trim(),
+    },
+    steps,
+    teacherName: document.getElementById('f_teacherName').value.trim(),
+    honorific: document.getElementById('f_honorific').value,
+    signDate: document.getElementById('f_signDate').value.trim(),
+  };
+
+  if(!updated.title){
+    alert('សូមបញ្ចូលចំណងជើងមេរៀន។');
+    return;
+  }
+
+  if(updated.schoolName){
+    localStorage.setItem('ktkp_school_name', updated.schoolName);
+  }
+
+  if(editingId){
+    lessons = lessons.map(l => l.id===editingId ? updated : l);
+  } else {
+    lessons.push(updated);
+    activeSubject = updated.subject;
+  }
+  saveLessons(lessons);
+  closeEditor();
+  render();
+};
+
+/* ---------- Duplicate / Delete ---------- */
+function duplicateLesson(id){
+  const src = lessons.find(l=>l.id===id);
+  if(!src) return;
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = uid();
+  copy.title = src.title + " (ថ្មី)";
+  copy.createdAt = Date.now();
+  lessons.push(copy);
+  saveLessons(lessons);
+  render();
+  openEditor(copy.id);
+}
+
+function deleteLesson(id){
+  if(!confirm('លុបកិច្ចតែងការនេះ?')) return;
+  lessons = lessons.filter(l=>l.id!==id);
+  saveLessons(lessons);
+  render();
+}
+
+/* ---------- Preview / Print ---------- */
+function nl2br(str){
+  return escapeHtml(str||'').split('\n').map(l=>l.trim()?`<div>${l}</div>`:'').join('');
+}
+
+let currentPreviewId = null;
+
+function openPreview(id){
+  const l = lessons.find(x=>x.id===id);
+  if(!l) return;
+  currentPreviewId = id;
+  const doc = document.getElementById('docPage');
+  doc.innerHTML = `
+    <div class="doc-runhead">
+      <div>កិច្ចតែងការបង្រៀន ថ្នាក់ទី${escapeHtml(l.grade||'..........')} មុខវិជ្ជា${escapeHtml(l.subject||'..........')}</div>
+      <div>សាលាបឋមសិក្សា ៖ ${escapeHtml(l.schoolName || '..........................')}</div>
+    </div>
+
+    <div class="doc-header">
+      <div class="kingdom">ព្រះរាជាណាចក្រកម្ពុជា</div>
+      <div class="motto">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+      <div class="doc-title">កិច្ចតែងការបង្រៀន</div>
+      <div class="doc-grade">${l.grade ? 'ថ្នាក់ទី'+escapeHtml(l.grade) : ''}</div>
+    </div>
+    <div class="doc-meta">
+      <div><b>កាលបរិច្ឆេទ</b> ៖ ${escapeHtml(l.date)}</div>
+      <div><b>មុខវិជ្ជា</b> ៖ ${escapeHtml(l.subject)}</div>
+      <div><b>មេរៀនទី</b> ៖ ${escapeHtml(l.title)}</div>
+      <div><b>ចំណុចមេរៀនបន្ត</b> ៖ ${escapeHtml(l.continuation)}</div>
+      <div><b>រយៈពេល</b> ៖ ${escapeHtml(l.duration)}</div>
+      <div><b>ដកស្រង់ពី</b> ៖ ${escapeHtml(l.source)}</div>
+    </div>
+
+    <div class="doc-section-label">១. វត្ថុបំណងៈ</div>
+    <div>-វិជ្ជាសម្បទា ៖ ${escapeHtml(l.objectives.knowledge)}</div>
+    <div>-បំណិនសម្បទា ៖ ${escapeHtml(l.objectives.skill)}</div>
+    <div>-ចរិយាសម្បទា ៖ ${escapeHtml(l.objectives.attitude)}</div>
+
+    <div class="doc-section-label">២. សម្ភារឧបទេស</div>
+    <div>-ចំពោះគ្រូ ៖ ${escapeHtml(l.materials.teacher)}</div>
+    <div>-ចំពោះសិស្ស ៖ ${escapeHtml(l.materials.student)}</div>
+    <div>-គោលវិធី ៖ ${escapeHtml(l.materials.method)}</div>
+
+    <div class="doc-section-label">៣. ដំណើរការបង្រៀន និងរៀន</div>
+    <table>
+      <thead><tr><th style="width:34%;">សកម្មភាពគ្រូ</th><th style="width:32%;">ខ្លឹមសារមេរៀន</th><th style="width:34%;">សកម្មភាពសិស្ស</th></tr></thead>
+      <tbody>
+        ${l.steps.map((s,i)=>`
+          <tr>
+            <td>${nl2br(s.teacher)}</td>
+            <td><span class="step-label">${STEP_LABELS[i]}</span>${nl2br(s.content)}</td>
+            <td>${nl2br(s.student)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+
+    ${l.photoDataUrl ? `
+    <div class="doc-section-label">រូបភាពភ្ជាប់</div>
+    <div style="text-align:center;margin:10px 0;">
+      <img src="${l.photoDataUrl}" style="max-width:70%;max-height:260px;border:1px solid #ccc;">
+    </div>` : ''}
+
+    <div class="doc-signoff">
+      <div class="col">
+        <div>${escapeHtml(l.signDate)}</div>
+        <div style="margin-top:34px;"><b>ហត្ថលេខាគ្រូបង្រៀន</b></div>
+        <div>${escapeHtml(l.teacherName)}</div>
+      </div>
+      <div class="col">
+        <div><b>បានឃើញ និងពិនិត្យ</b></div>
+        <div style="margin-top:34px;"><b>នាយក/នាយិកាសាលា</b></div>
+      </div>
+    </div>
+
+    <div class="doc-runfoot">
+      <div>រៀបរៀងដោយ៖ ${escapeHtml(l.honorific||'លោកគ្រូ')} ${escapeHtml(l.teacherName || '..........................')}</div>
+      <div>ទំព័រទី ១</div>
+    </div>
+  `;
+  document.getElementById('previewOverlay').classList.add('open');
+}
+
+/* ---------- Export to Word (.docx) ---------- */
+function splitLines(str){
+  return String(str||'').split('\n').map(s=>s.trim()).filter(Boolean);
+}
+
+function dataUrlToUint8(dataUrl){
+  const base64 = dataUrl.split(',')[1];
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function getImageNaturalSize(dataUrl){
+  return new Promise((resolve,reject)=>{
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+}
+
+async function buildDocxDocument(l){
+  const {
+    Document, Paragraph, TextRun, Table, TableRow, TableCell, ImageRun,
+    Header, Footer, PageNumber, AlignmentType, WidthType, BorderStyle, VerticalAlign
+  } = docx;
+
+  const KFONT = 'Khmer OS Battambang';
+  const KFONT_TITLE = 'Khmer OS Muol Light';
+  const borderAll = {
+    top:{style:BorderStyle.SINGLE,size:4,color:"333333"},
+    bottom:{style:BorderStyle.SINGLE,size:4,color:"333333"},
+    left:{style:BorderStyle.SINGLE,size:4,color:"333333"},
+    right:{style:BorderStyle.SINGLE,size:4,color:"333333"},
+  };
+  const noBorder = { top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE} };
+
+  const runOpts = (text, opts={}) => new TextRun({ text: String(text||''), font: KFONT, size: 22, ...opts });
+  const para = (text, opts={}) => new Paragraph({
+    alignment: opts.align || AlignmentType.LEFT,
+    spacing: { after: opts.after ?? 80 },
+    children: [ runOpts(text, opts.run || {}) ]
+  });
+  const multiPara = (text, opts={}) => {
+    const lines = splitLines(text);
+    if(lines.length === 0) return [ para('', opts) ];
+    return lines.map(line => para(line, opts));
+  };
+  const cell = (children, opts={}) => new TableCell({
+    borders: borderAll,
+    width: opts.width ? { size: opts.width, type: WidthType.PERCENTAGE } : undefined,
+    verticalAlign: VerticalAlign.TOP,
+    shading: opts.shade ? { fill: opts.shade } : undefined,
+    children: Array.isArray(children) ? children : [children],
+  });
+
+  /* Header (repeats on every page): left = lesson title + grade + subject, right = school name (fillable) */
+  const header = new Header({
+    children: [
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: { ...noBorder, insideHorizontal:{style:BorderStyle.NONE}, insideVertical:{style:BorderStyle.NONE} },
+        rows: [
+          new TableRow({
+            children: [
+              new TableCell({
+                borders: noBorder,
+                width: { size: 55, type: WidthType.PERCENTAGE },
+                children: [ new Paragraph({
+                  alignment: AlignmentType.LEFT,
+                  children: [ new TextRun({
+                    text: `កិច្ចតែងការបង្រៀន ថ្នាក់ទី${l.grade || '..........'} មុខវិជ្ជា${l.subject || '..........'}`,
+                    font: KFONT, size: 18, bold: true
+                  }) ]
+                }) ]
+              }),
+              new TableCell({
+                borders: noBorder,
+                width: { size: 45, type: WidthType.PERCENTAGE },
+                children: [ new Paragraph({
+                  alignment: AlignmentType.RIGHT,
+                  children: [ new TextRun({
+                    text: `សាលាបឋមសិក្សា ៖ ${l.schoolName || '..........................'}`,
+                    font: KFONT, size: 18
+                  }) ]
+                }) ]
+              }),
+            ]
+          })
+        ]
+      }),
+    ]
+  });
+
+  /* Footer (repeats on every page): left = prepared-by, right = auto page number */
+  const footer = new Footer({
+    children: [
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: { ...noBorder, insideHorizontal:{style:BorderStyle.NONE}, insideVertical:{style:BorderStyle.NONE} },
+        rows: [
+          new TableRow({
+            children: [
+              new TableCell({
+                borders: noBorder,
+                width: { size: 55, type: WidthType.PERCENTAGE },
+                children: [ new Paragraph({
+                  alignment: AlignmentType.LEFT,
+                  children: [ new TextRun({
+                    text: `រៀបរៀងដោយ៖ ${l.honorific || 'លោកគ្រូ'} ${l.teacherName || '..........................'}`,
+                    font: KFONT, size: 18
+                  }) ]
+                }) ]
+              }),
+              new TableCell({
+                borders: noBorder,
+                width: { size: 45, type: WidthType.PERCENTAGE },
+                children: [ new Paragraph({
+                  alignment: AlignmentType.RIGHT,
+                  children: [
+                    new TextRun({ text: 'ទំព័រទី ', font: KFONT, size: 18 }),
+                    new TextRun({ children: [PageNumber.CURRENT], font: KFONT, size: 18 }),
+                  ]
+                }) ]
+              }),
+            ]
+          })
+        ]
+      }),
+    ]
+  });
+
+  /* Title block */
+  const titleBlock = [
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing:{after:20}, children:[ new TextRun({text:'ព្រះរាជាណាចក្រកម្ពុជា', font:KFONT_TITLE, size:28}) ] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing:{after:200}, children:[ new TextRun({text:'ជាតិ សាសនា ព្រះមហាក្សត្រ', font:KFONT_TITLE, size:24}) ] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing:{after:20}, children:[ new TextRun({text:'កិច្ចតែងការបង្រៀន', font:KFONT_TITLE, size:32}) ] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing:{after:200}, children:[ new TextRun({text: l.grade ? 'ថ្នាក់ទី'+l.grade : '', font:KFONT_TITLE, size:28}) ] }),
+  ];
+
+  /* Meta lines */
+  const fieldLine = (label, value, after) => new Paragraph({
+    indent: { left: 720, firstLine: 360 },
+    spacing: { after: after ?? 40 },
+    children: [
+      new TextRun({ text: label, font: KFONT_TITLE, size: 22 }),
+      new TextRun({ text: ' ៖ ', font: KFONT, size: 22 }),
+      new TextRun({ text: String(value||''), font: KFONT, size: 22 }),
+    ]
+  });
+  const metaBlock = [
+    fieldLine('កាលបរិច្ឆេទ', l.date),
+    fieldLine('មុខវិជ្ជា', l.subject),
+    fieldLine('មេរៀនទី', l.title),
+    fieldLine('ចំណុចមេរៀនបន្ត', l.continuation),
+    fieldLine('រយៈពេល', l.duration),
+    fieldLine('ដកស្រង់ពី', l.source, 200),
+  ];
+
+  /* Objectives */
+  const objBlock = [
+    new Paragraph({ spacing:{before:100, after:60}, children:[ new TextRun({text:'១. វត្ថុបំណងៈ', font:KFONT_TITLE, size:26}) ] }),
+    para(`-វិជ្ជាសម្បទា ៖ ${l.objectives.knowledge}`),
+    para(`-បំណិនសម្បទា ៖ ${l.objectives.skill}`),
+    para(`-ចរិយាសម្បទា ៖ ${l.objectives.attitude}`, { after: 200 }),
+  ];
+
+  /* Materials */
+  const matBlock = [
+    new Paragraph({ spacing:{before:100, after:60}, children:[ new TextRun({text:'២. សម្ភារឧបទេស', font:KFONT_TITLE, size:26}) ] }),
+    para(`-ចំពោះគ្រូ ៖ ${l.materials.teacher}`),
+    para(`-ចំពោះសិស្ស ៖ ${l.materials.student}`),
+    para(`-គោលវិធី ៖ ${l.materials.method}`, { after: 200 }),
+  ];
+
+  /* Steps table */
+  const headerRow = new TableRow({
+    tableHeader: true,
+    children: [
+      cell([ new Paragraph({ alignment:AlignmentType.CENTER, children:[ new TextRun({text:'សកម្មភាពគ្រូ', font:KFONT_TITLE, size:22}) ] }) ], { width: 33, shade:'F0EDE4' }),
+      cell([ new Paragraph({ alignment:AlignmentType.CENTER, children:[ new TextRun({text:'ខ្លឹមសារមេរៀន', font:KFONT_TITLE, size:22}) ] }) ], { width: 38, shade:'F0EDE4' }),
+      cell([ new Paragraph({ alignment:AlignmentType.CENTER, children:[ new TextRun({text:'សកម្មភាពសិស្ស', font:KFONT_TITLE, size:22}) ] }) ], { width: 29, shade:'F0EDE4' }),
+    ]
+  });
+
+  const dataRows = l.steps.map((s,i) => new TableRow({
+    children: [
+      cell(multiPara(s.teacher), { width: 33 }),
+      cell([
+        new Paragraph({ spacing:{after:60}, children:[ new TextRun({text:STEP_LABELS[i], font:KFONT, size:20, bold:true, underline:{}}) ] }),
+        ...multiPara(s.content)
+      ], { width: 38 }),
+      cell(multiPara(s.student), { width: 29 }),
+    ]
+  }));
+
+  const stepsTable = new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [headerRow, ...dataRows],
+  });
+
+  const stepsBlock = [
+    new Paragraph({ spacing:{before:100, after:60}, children:[ new TextRun({text:'៣. ដំណើរការបង្រៀន និងរៀន', font:KFONT_TITLE, size:26}) ] }),
+    stepsTable,
+  ];
+
+  /* Attached photo (optional) */
+  let photoBlock = [];
+  if(l.photoDataUrl){
+    try{
+      const natural = await getImageNaturalSize(l.photoDataUrl);
+      const maxW = 420;
+      let w = natural.width, h = natural.height;
+      if(w > maxW){ h = Math.round(h * (maxW / w)); w = maxW; }
+      const bytes = dataUrlToUint8(l.photoDataUrl);
+      photoBlock = [
+        new Paragraph({ spacing:{before:300, after:80}, children:[ new TextRun({text:'រូបភាពភ្ជាប់', font:KFONT, size:24, bold:true}) ] }),
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [ new ImageRun({ data: bytes, transformation: { width: w, height: h } }) ]
+        })
+      ];
+    }catch(e){ /* skip image on failure */ }
+  }
+
+  /* Signoff — plain paragraphs, matching the official template's layout */
+  const signoffTable = [
+    new Paragraph({
+      alignment: AlignmentType.LEFT,
+      spacing: { before: 300, after: 100 },
+      children: [ new TextRun({ text: l.signDate || '', font: KFONT, size: 22 }) ]
+    }),
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      spacing: { after: 300 },
+      children: [ new TextRun({ text: 'ហត្ថលេខាគ្រូបង្រៀន', font: KFONT_TITLE, size: 22 }) ]
+    }),
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      spacing: { after: 300 },
+      children: [ new TextRun({ text: l.teacherName || '', font: KFONT, size: 22 }) ]
+    }),
+    new Paragraph({
+      alignment: AlignmentType.LEFT,
+      spacing: { after: 40 },
+      children: [ new TextRun({ text: 'បានឃើញ និងពិនិត្យ', font: KFONT_TITLE, size: 22 }) ]
+    }),
+    new Paragraph({
+      alignment: AlignmentType.LEFT,
+      children: [ new TextRun({ text: 'នាយក/នាយិកាសាលា', font: KFONT_TITLE, size: 22 }) ]
+    }),
+  ];
+
+  return new Document({
+    sections: [{
+      headers: { default: header },
+      footers: { default: footer },
+      properties: {
+        page: { margin: { top: 1600, bottom: 1000, left: 1100, right: 1100 } }
+      },
+      children: [
+        ...titleBlock,
+        ...metaBlock,
+        ...objBlock,
+        ...matBlock,
+        ...stepsBlock,
+        ...photoBlock,
+        new Paragraph({ spacing:{before:400}, children:[] }),
+        ...signoffTable,
+      ]
+    }]
+  });
+}
+
+async function buildDocxBlob(l){
+  const doc = await buildDocxDocument(l);
+  return docx.Packer.toBlob(doc);
+}
+
+async function exportToWord(id){
+  const l = lessons.find(x=>x.id===id);
+  if(!l) return;
+  if(typeof docx === 'undefined'){
+    alert('មិនអាចផ្ទុកបណ្ណាល័យ Word បានទេ។ សូមពិនិត្យការភ្ជាប់អ៊ីនធឺណិត រួចសាកល្បងម្ដងទៀត។');
+    return;
+  }
+  const btn = document.getElementById('exportWordBtn');
+  const oldLabel = btn.textContent;
+  btn.textContent = 'កំពុងបង្កើត...';
+  btn.disabled = true;
+
+  try{
+    const blob = await buildDocxBlob(l);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const safeTitle = (l.title || 'កិច្ចតែងការបង្រៀន').replace(/[\\/:*?"<>|]/g, ' ').trim();
+    a.download = `កិច្ចតែងការបង្រៀន-${safeTitle}.docx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }catch(err){
+    alert('មានបញ្ហាក្នុងការបង្កើតឯកសារ Word ៖ ' + err.message);
+  }finally{
+    btn.textContent = oldLabel;
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('exportWordBtn').onclick = () => {
+  if(!currentPreviewId) return;
+  exportToWord(currentPreviewId);
+};
+
+function closePreview(){
+  document.getElementById('previewOverlay').classList.remove('open');
+  currentPreviewId = null;
+}
+document.getElementById('previewCloseBtn').onclick = closePreview;
+document.getElementById('previewOverlay').addEventListener('click', (e) => {
+  if(e.target.id === 'previewOverlay') closePreview();
+});
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape' && document.getElementById('previewOverlay').classList.contains('open')){
+    closePreview();
+  }
+});
+document.getElementById('printBtn').onclick = () => {
+  window.print();
+};
+
+/* ---------- Photo attachment (editor) ---------- */
+window._currentPhoto = null;
+
+document.getElementById('f_photo').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    window._currentPhoto = reader.result;
+    document.getElementById('photoPreviewImg').src = reader.result;
+    document.getElementById('photoPreviewWrap').style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('removePhotoBtn').onclick = () => {
+  window._currentPhoto = null;
+  document.getElementById('f_photo').value = '';
+  document.getElementById('photoPreviewWrap').style.display = 'none';
+  document.getElementById('photoPreviewImg').src = '';
+};
+
+/* ---------- Google Drive integration ---------- */
+let gdriveTokenClient = null;
+let gdriveAccessToken = null;
+let gdriveTokenExpiry = 0;
+
+function refreshGdriveStatus(){
+  const statusEl = document.getElementById('gdriveStatus');
+  const connected = gdriveAccessToken && Date.now() < gdriveTokenExpiry;
+  statusEl.textContent = connected ? '✓ បានភ្ជាប់គណនី Google រួចរាល់' : 'មិនទាន់ភ្ជាប់គណនី Google ទេ';
+}
+
+document.getElementById('gdriveSettingsBtn').onclick = () => {
+  document.getElementById('gdriveClientId').value = localStorage.getItem('ktkp_gdrive_client_id') || '';
+  refreshGdriveStatus();
+  document.getElementById('gdriveOverlay').classList.add('open');
+};
+document.getElementById('gdriveCloseBtn').onclick = () => document.getElementById('gdriveOverlay').classList.remove('open');
+document.getElementById('gdriveCloseBtn2').onclick = () => document.getElementById('gdriveOverlay').classList.remove('open');
+
+document.getElementById('gdriveConnectBtn').onclick = () => {
+  const clientId = document.getElementById('gdriveClientId').value.trim();
+  if(!clientId){ alert('សូមបញ្ចូល Google OAuth Client ID សិន។'); return; }
+  if(typeof google === 'undefined' || !google.accounts){
+    alert('បណ្ណាល័យ Google មិនទាន់ផ្ទុករួចទេ។ សូមរង់ចាំបន្តិច រួចសាកល្បងម្ដងទៀត។');
+    return;
+  }
+  localStorage.setItem('ktkp_gdrive_client_id', clientId);
+  gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: 'https://www.googleapis.com/auth/drive.file',
+    callback: (resp) => {
+      if(resp.error){
+        alert('ការភ្ជាប់គណនី Google បរាជ័យ៖ ' + resp.error);
+        return;
+      }
+      gdriveAccessToken = resp.access_token;
+      gdriveTokenExpiry = Date.now() + (Number(resp.expires_in || 3500) * 1000);
+      refreshGdriveStatus();
+    }
+  });
+  gdriveTokenClient.requestAccessToken({ prompt: 'select_account consent' });
+};
+
+function ensureGdriveToken(){
+  return new Promise((resolve, reject) => {
+    if(gdriveAccessToken && Date.now() < gdriveTokenExpiry){
+      resolve(gdriveAccessToken);
+      return;
+    }
+    const clientId = localStorage.getItem('ktkp_gdrive_client_id');
+    if(!clientId || typeof google === 'undefined' || !google.accounts){
+      reject(new Error('សូមភ្ជាប់គណនី Google ជាមុនសិន (ចុច ☁ Google Drive នៅខាងលើ)។'));
+      return;
+    }
+    gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: (resp) => {
+        if(resp.error){ reject(new Error(resp.error)); return; }
+        gdriveAccessToken = resp.access_token;
+        gdriveTokenExpiry = Date.now() + (Number(resp.expires_in || 3500) * 1000);
+        refreshGdriveStatus();
+        resolve(gdriveAccessToken);
+      }
+    });
+    gdriveTokenClient.requestAccessToken({ prompt: '' });
+  });
+}
+
+async function uploadBlobToDrive(blob, filename){
+  const token = await ensureGdriveToken();
+  const metadata = { name: filename, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+  form.append('file', blob);
+
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token },
+    body: form
+  });
+  if(!res.ok){
+    const errText = await res.text().catch(()=>res.statusText);
+    throw new Error(`Drive API ${res.status}: ${errText.slice(0,200)}`);
+  }
+  return res.json();
+}
+
+async function saveToDrive(id){
+  const l = lessons.find(x=>x.id===id);
+  if(!l) return;
+  if(typeof docx === 'undefined'){
+    alert('មិនអាចផ្ទុកបណ្ណាល័យ Word បានទេ។ សូមពិនិត្យការភ្ជាប់អ៊ីនធឺណិត។');
+    return;
+  }
+  const btn = document.getElementById('saveDriveBtn');
+  const oldLabel = btn.textContent;
+  btn.textContent = 'កំពុងផ្ញើទៅ Drive...';
+  btn.disabled = true;
+
+  try{
+    const blob = await buildDocxBlob(l);
+    const safeTitle = (l.title || 'កិច្ចតែងការបង្រៀន').replace(/[\\/:*?"<>|]/g, ' ').trim();
+    const filename = `កិច្ចតែងការបង្រៀន-${safeTitle}.docx`;
+    const result = await uploadBlobToDrive(blob, filename);
+    if(result.webViewLink){
+      if(confirm('បានរក្សាទុកទៅ Google Drive ជោគជ័យ! ចុច OK ដើម្បីបើកឯកសារ')){
+        window.open(result.webViewLink, '_blank');
+      }
+    } else {
+      alert('បានរក្សាទុកទៅ Google Drive ជោគជ័យ!');
+    }
+  }catch(err){
+    alert('មិនអាចរក្សាទុកទៅ Google Drive បានទេ៖ ' + err.message);
+  }finally{
+    btn.textContent = oldLabel;
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('saveDriveBtn').onclick = () => {
+  if(!currentPreviewId) return;
+  saveToDrive(currentPreviewId);
+};
+
+/* ---------- Drive-backed data store (subjects + lessons JSON) ---------- */
+const DRIVE_DATA_FILENAME = 'ktkp_lesson_data.json';
+
+async function driveApiFetch(url, options={}){
+  const token = await ensureGdriveToken();
+  const headers = Object.assign({ Authorization: 'Bearer ' + token }, options.headers || {});
+  const res = await fetch(url, Object.assign({}, options, { headers }));
+  if(!res.ok){
+    const t = await res.text().catch(()=>res.statusText);
+    throw new Error(`Drive API ${res.status}: ${t.slice(0,200)}`);
+  }
+  return res;
+}
+
+async function findDriveDataFileId(){
+  const cached = localStorage.getItem('ktkp_gdrive_file_id');
+  if(cached) return cached;
+  const q = encodeURIComponent(`name='${DRIVE_DATA_FILENAME}' and trashed=false`);
+  const res = await driveApiFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)`);
+  const data = await res.json();
+  if(data.files && data.files.length > 0){
+    localStorage.setItem('ktkp_gdrive_file_id', data.files[0].id);
+    return data.files[0].id;
+  }
+  return null;
+}
+
+async function createDriveDataFile(initialObj){
+  const token = await ensureGdriveToken();
+  const metadata = { name: DRIVE_DATA_FILENAME, mimeType: 'application/json' };
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+  form.append('file', new Blob([JSON.stringify(initialObj)], { type: 'application/json' }));
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token },
+    body: form
+  });
+  if(!res.ok){
+    const t = await res.text().catch(()=>res.statusText);
+    throw new Error(`Drive API ${res.status}: ${t.slice(0,200)}`);
+  }
+  const data = await res.json();
+  localStorage.setItem('ktkp_gdrive_file_id', data.id);
+  return data.id;
+}
+
+async function pushLocalDataToDrive(){
+  const payload = { subjects, lessons, syncedAt: Date.now() };
+  let fileId = await findDriveDataFileId();
+  if(!fileId){
+    fileId = await createDriveDataFile(payload);
+  } else {
+    await driveApiFetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  }
+}
+
+async function pullDriveDataToLocal(){
+  const fileId = await findDriveDataFileId();
+  if(!fileId){
+    throw new Error('រកមិនឃើញទិន្នន័យនៅលើ Drive ទេ (ប្រហែលមិនទាន់ធ្លាប់ផ្ទុកឡើងសោះ)។ សូមចុច "ផ្ទុកទិន្នន័យទៅ Drive" សិន។');
+  }
+  const res = await driveApiFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
+  const data = await res.json();
+  if(Array.isArray(data.subjects)){ subjects = data.subjects; saveSubjects(subjects); }
+  if(Array.isArray(data.lessons)){ lessons = data.lessons; saveLessons(lessons); }
+  activeSubject = 'ALL';
+  render();
+}
+
+document.getElementById('gdrivePushBtn').onclick = async () => {
+  const btn = document.getElementById('gdrivePushBtn');
+  const statusEl = document.getElementById('gdriveSyncStatus');
+  const oldLabel = btn.textContent;
+  btn.disabled = true; btn.textContent = 'កំពុងផ្ទុក...';
+  statusEl.textContent = '';
+  try{
+    await pushLocalDataToDrive();
+    statusEl.textContent = '✓ បានផ្ទុកទិន្នន័យទៅ Drive ជោគជ័យ';
+  }catch(err){
+    statusEl.textContent = 'មានបញ្ហា៖ ' + err.message;
+  }finally{
+    btn.disabled = false; btn.textContent = oldLabel;
+  }
+};
+
+document.getElementById('gdrivePullBtn').onclick = async () => {
+  if(!confirm('ការទាញយកទិន្នន័យពី Drive នឹងជំនួសទិន្នន័យទាំងអស់លើម៉ាស៊ីននេះ។ ចង់បន្តទេ?')) return;
+  const btn = document.getElementById('gdrivePullBtn');
+  const statusEl = document.getElementById('gdriveSyncStatus');
+  const oldLabel = btn.textContent;
+  btn.disabled = true; btn.textContent = 'កំពុងទាញយក...';
+  statusEl.textContent = '';
+  try{
+    await pullDriveDataToLocal();
+    statusEl.textContent = '✓ បានទាញយកទិន្នន័យពី Drive ជោគជ័យ';
+  }catch(err){
+    statusEl.textContent = 'មានបញ្ហា៖ ' + err.message;
+  }finally{
+    btn.disabled = false; btn.textContent = oldLabel;
+  }
+};
+
+
+/* ---------- AI assist (Gemini) ---------- */
+function fileToBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function buildAiPrompt(grade, subject, extraNotes){
+  return `អ្នកគឺជាគ្រូជំនាញខាងរៀបចំកិច្ចតែងការបង្រៀន (lesson plan) សម្រាប់សាលាបឋមសិក្សានៅកម្ពុជា តាមគំរូស្តង់ដារ MOEYS។
+ខ្ញុំបានភ្ជាប់រូបភាពទំព័រពីសៀវភៅសិក្សាគោល។ សូមអាន និងវិភាគខ្លឹមសារនៅក្នុងរូបភាព រួចរៀបចំកិច្ចតែងការបង្រៀនពេញលេញជាភាសាខ្មែរ សម្រាប់ថ្នាក់ទី${grade} មុខវិជ្ជា${subject}។
+${extraNotes ? 'ចំណុចបន្ថែមពីគ្រូ៖ ' + extraNotes : ''}
+
+រចនាសម្ព័ន្ធកិច្ចតែងការត្រូវមាន ៥ជំហានស្តង់ដារតាមលំដាប់នេះ៖
+១) លំនឹងថ្នាក់ ២) កែកិច្ចការចាស់/រំឭកមេរៀនចាស់/ទំនាក់ទំនងមេរៀនថ្មី ៣) មេរៀនថ្មី ៤) ពង្រឹងចំណេះដឹង ៥) កិច្ចការផ្ទះ
+រាល់ជំហានត្រូវបំបែកជា ៣ជួរឈរ៖ សកម្មភាពគ្រូ / ខ្លឹមសារមេរៀន / សកម្មភាពសិស្ស (ជំហានទី៣ ត្រូវមានខ្លឹមសារលម្អិតបំផុត ព្រោះជាខ្លឹមសារមេរៀនថ្មី)។
+
+សូមឆ្លើយតបជា JSON តែមួយគត់ (គ្មានអក្សរផ្សេងក្រៅពី JSON) តាមទម្រង់ខាងក្រោមឲ្យបានត្រឹមត្រូវ៖
+{
+  "title": "ចំណងជើងមេរៀន",
+  "continuation": "ចំណុចមេរៀនបន្ត",
+  "source": "ដកស្រង់ពី (ឈ្មោះសៀវភៅ ទំព័រ)",
+  "duration": "រយៈពេល ឧ. ២ម៉ោង",
+  "objectives": {"knowledge":"វិជ្ជាសម្បទា","skill":"បំណិនសម្បទា","attitude":"ចរិយាសម្បទា"},
+  "materials": {"teacher":"សម្ភារៈសម្រាប់គ្រូ","student":"សម្ភារៈសម្រាប់សិស្ស","method":"គោលវិធីបង្រៀន"},
+  "steps": [
+    {"teacher":"...", "content":"...", "student":"..."},
+    {"teacher":"...", "content":"...", "student":"..."},
+    {"teacher":"...", "content":"...", "student":"..."},
+    {"teacher":"...", "content":"...", "student":"..."},
+    {"teacher":"...", "content":"...", "student":"..."}
+  ]
+}
+ក្នុងអត្ថបទនីមួយៗ អាចប្រើសញ្ញា "-" នៅដើមបន្ទាត់ ដើម្បីញែកចំណុចនីមួយៗ ដូចគំរូឯកសារផ្លូវការ។`;
+}
+
+async function callGeminiForLesson(apiKey, images, grade, subject, extraNotes){
+  const parts = [{ text: buildAiPrompt(grade, subject, extraNotes) }];
+  for(const img of images){
+    parts.push({ inline_data: { mime_type: img.mimeType, data: img.base64 } });
+  }
+  const body = JSON.stringify({
+    contents: [{ role: 'user', parts }],
+    generationConfig: { responseMimeType: 'application/json' }
+  });
+
+  const models = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+  let lastErr;
+  for(const model of models){
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    try{
+      const res = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body });
+      if(!res.ok){
+        const errText = await res.text().catch(()=>res.statusText);
+        lastErr = new Error(`(${model}) ${res.status}: ${errText.slice(0,200)}`);
+        if(res.status === 404){ continue; } // try next model
+        throw lastErr;
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('') || '';
+      const cleaned = text.replace(/```json|```/g, '').trim();
+      try{
+        return JSON.parse(cleaned);
+      }catch(e){
+        throw new Error('AI បានឆ្លើយតបមិនត្រឹមត្រូវជា JSON។ សូមព្យាយាមម្ដងទៀត។');
+      }
+    }catch(e){
+      lastErr = e;
+      if(!/404/.test(e.message)) throw e;
+    }
+  }
+  throw lastErr || new Error('គ្មានម៉ូដែលណាមួយឆ្លើយតបបានទេ។');
+}
+
+function applyAiResultToForm(result){
+  if(result.title) document.getElementById('f_title').value = result.title;
+  if(result.continuation) document.getElementById('f_continuation').value = result.continuation;
+  if(result.source) document.getElementById('f_source').value = result.source;
+  if(result.duration) document.getElementById('f_duration').value = result.duration;
+  if(result.objectives){
+    document.getElementById('f_obj_knowledge').value = result.objectives.knowledge || '';
+    document.getElementById('f_obj_skill').value = result.objectives.skill || '';
+    document.getElementById('f_obj_attitude').value = result.objectives.attitude || '';
+  }
+  if(result.materials){
+    document.getElementById('f_mat_teacher').value = result.materials.teacher || '';
+    document.getElementById('f_mat_student').value = result.materials.student || '';
+    document.getElementById('f_mat_method').value = result.materials.method || '';
+  }
+  if(Array.isArray(result.steps)){
+    result.steps.forEach((s, i) => {
+      if(i>4) return;
+      const t = document.querySelector(`textarea[data-step="${i}"][data-col="teacher"]`);
+      const c = document.querySelector(`textarea[data-step="${i}"][data-col="content"]`);
+      const st = document.querySelector(`textarea[data-step="${i}"][data-col="student"]`);
+      if(t && s.teacher) t.value = s.teacher;
+      if(c && s.content) c.value = s.content;
+      if(st && s.student) st.value = s.student;
+    });
+  }
+}
+
+document.getElementById('aiGenerateBtn').onclick = async () => {
+  const statusEl = document.getElementById('aiStatus');
+  const apiKey = document.getElementById('f_apiKey').value.trim();
+  const fileInput = document.getElementById('f_textbookImages');
+  const files = Array.from(fileInput.files || []);
+  const extraNotes = document.getElementById('f_extraNotes').value.trim();
+  const grade = document.getElementById('f_grade').value;
+  const subject = document.getElementById('f_subject').value;
+
+  if(!apiKey){ statusEl.textContent = 'សូមបញ្ចូល API key សិន។'; return; }
+  if(files.length === 0){ statusEl.textContent = 'សូមជ្រើសរើសរូបភាពសៀវភៅគោលយ៉ាងតិចមួយសន្លឹក។'; return; }
+
+  localStorage.setItem('ktkp_gemini_key', apiKey);
+  const btn = document.getElementById('aiGenerateBtn');
+  btn.disabled = true;
+  statusEl.textContent = 'កំពុងបង្កើត... សូមរង់ចាំបន្តិច';
+
+  try{
+    const images = await Promise.all(files.map(async f => ({
+      mimeType: f.type || 'image/jpeg',
+      base64: await fileToBase64(f)
+    })));
+    const result = await callGeminiForLesson(apiKey, images, grade, subject, extraNotes);
+    applyAiResultToForm(result);
+    statusEl.textContent = '✓ បានបំពេញទម្រង់ដោយ AI ជោគជ័យ — សូមពិនិត្យ និងកែសម្រួលបន្ថែម';
+  }catch(err){
+    statusEl.textContent = 'មានបញ្ហា៖ ' + err.message;
+  }finally{
+    btn.disabled = false;
+  }
+};
+
+/* ---------- utils ---------- */
+function escapeHtml(str){
+  return String(str||'').replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+
+render();
+</script>
+</body>
+</html>

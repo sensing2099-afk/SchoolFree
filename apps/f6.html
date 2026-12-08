@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>សិស្សរៀនយឺត - បញ្ជី និងលទ្ធផលជំនួយ</title>
+<link href="https://fonts.googleapis.com/css2?family=Moul&family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f4f6;--card:#fff;--tx:#111827;--mu:#6b7280;--ac:#1d4ed8;--bd:#d1d5db}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111827;--card:#1f2937;--tx:#f3f4f6;--mu:#9ca3af;--ac:#60a5fa;--bd:#374151}}
+:root[data-theme="dark"]{--bg:#111827;--card:#1f2937;--tx:#f3f4f6;--mu:#9ca3af;--ac:#60a5fa;--bd:#374151}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Khmer OS Siemreap','Noto Sans Khmer',sans-serif;font-size:15px}
+header{padding:10px 14px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header h1{font:16px 'Moul','Khmer OS Muol Light',serif;margin:0 8px 0 0}
+input,select,button,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:5px 8px}
+button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.d{color:#b91c1c}
+nav{display:flex;gap:6px;padding:10px 14px 0;flex-wrap:wrap}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{padding:14px;max-width:1100px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.row label{color:var(--mu);font-size:13px}
+table.t{width:100%;border-collapse:collapse}
+table.t th,table.t td{border:1px solid var(--bd);padding:4px 6px;text-align:center}
+table.t td.l{text-align:left}
+table.t input[type=text]{width:100%}
+.scroll{overflow-x:auto}
+.paper{background:#fff;color:#000;padding:22px 26px;border:1px solid var(--bd);border-radius:6px;overflow-x:auto;font-family:'Khmer OS Siemreap','Noto Sans Khmer',sans-serif}
+.paper h2{font:20px 'Moul','Khmer OS Muol Light',serif;text-align:center;text-decoration:underline;margin:6px 0 18px;font-weight:400}
+.paper table{width:100%;border-collapse:collapse;color:#000}
+.paper th,.paper td{border:1px solid #000;padding:6px 8px;text-align:center}
+.paper td.l{text-align:left}
+.paper th{font-weight:700}
+.paper [contenteditable]{outline:none}
+.sign{display:flex;justify-content:space-between;margin-top:18px;line-height:1.9}
+.sign div{text-align:center;min-width:200px}
+.rt{margin-left:auto}
+.rp{color:#000;font-family:'Khmer OS Siemreap','Noto Sans Khmer',sans-serif;line-height:1.8}.rp .rk{text-align:center;font:14px/1.9 'Moul','Khmer OS Muol Light',serif}.rp .rl{font:14px/1.9 'Moul','Khmer OS Muol Light',serif;margin:2px 0 8px}.rp h3{font:15px/2 'Moul','Khmer OS Muol Light',serif;text-align:center;font-weight:400;margin:6px 0 12px}.rp .sg{margin:20px 0 0 auto;width:50%;text-align:center;line-height:1.9;break-inside:avoid}.rp th{font-family:'Moul','Khmer OS Muol Light',serif;font-weight:400}
+.hidden{display:none}
+#pr{display:none}body.pa>*:not(#pr){display:none!important}body.pa #pr{display:block}#pr h2{font:20px 'Moul',serif;text-align:center;text-decoration:underline;font-weight:400}#pr table{width:100%;border-collapse:collapse;color:#000}#pr th,#pr td{border:1px solid #000;padding:5px;text-align:center}#pr td.l{text-align:left}#pr{background:#fff;color:#000}
+.pg{break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}#pr tr{break-inside:avoid}
+@media print{body{background:#fff}header,nav,.card,.noprint,.del{display:none!important}main{padding:0;max-width:none}.paper{border:0;padding:0}.view:not(.on){display:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>សិស្សរៀនយឺត</h1>
+<label>ឆ្នាំសិក្សា <input id="sy" size="9"></label>
+<label>ចាប់ផ្តើមពីខែ <select id="bm"></select></label>
+<label>ក្រដាស <select id="ori"><option value="p">A4 បញ្ឈរ</option><option value="l">A4 ផ្តេក</option></select></label>
+<label>ខែ <select id="mo"></select></label>
+<button class="p rt" id="hp">បោះពុម្ពខែនេះ</button>
+</header>
+<nav id="nav">
+<button data-v="v1" class="on">១. សិស្ស និងផែនការរំលោះ</button>
+<button data-v="v2">២. បញ្ជីប្រចាំខែ</button>
+<button data-v="v3">៣. លទ្ធផលជំនួយ</button>
+<button data-v="v4">៤. របាយការណ៍គ្រូ</button>
+</nav>
+<main>
+<section id="v1" class="view on"></section>
+<section id="v2" class="view"></section>
+<section id="v3" class="view"></section>
+<section id="v4" class="view"></section>
+</main>
+<div id="pr"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>/* momentkh 3.0.3 (MIT) */
+!function(e,a){if("function"==typeof define&&define.amd)define([],a);else if("object"==typeof module&&module.exports)module.exports=a();else{var n=a();e.momentkh=n,e.MoonPhase=n.MoonPhase,e.MonthIndex=n.MonthIndex,e.AnimalYear=n.AnimalYear,e.AnimalYearEmojis=n.AnimalYearEmojis,e.Sak=n.Sak,e.DayOfWeek=n.DayOfWeek}}("undefined"!=typeof self?self:this,function(){var e,a,n,t,r,o={},i=o;
+/**
+ * MomentKH - Standalone Khmer Calendar Library (TypeScript)
+ *
+ * A simplified, standalone library for Khmer calendar conversion
+ * No dependencies required
+ *
+ * Based on:
+ * - khmer_calendar.cpp implementation
+ * - Original momentkh library
+ *
+ * @version 2.0.0
+ * @license MIT
+ */
+Object.defineProperty(i,"__esModule",{value:!0}),i.constants=i.DayOfWeek=i.Sak=i.AnimalYear=i.MonthIndex=i.MoonPhase=void 0,i.fromGregorian=z,i.fromKhmer=Q,i.getNewYear=U,i.format=X,i.fromDate=Z,i.toDate=ee,function(e){e[e.Waxing=0]="Waxing",e[e.Waning=1]="Waning"}(e||(i.MoonPhase=e={})),function(e){e[e.Migasir=0]="Migasir",e[e.Boss=1]="Boss",e[e.Meak=2]="Meak",e[e.Phalkun=3]="Phalkun",e[e.Cheit=4]="Cheit",e[e.Pisakh=5]="Pisakh",e[e.Jesth=6]="Jesth",e[e.Asadh=7]="Asadh",e[e.Srap=8]="Srap",e[e.Phatrabot=9]="Phatrabot",e[e.Assoch=10]="Assoch",e[e.Kadeuk=11]="Kadeuk",e[e.Pathamasadh=12]="Pathamasadh",e[e.Tutiyasadh=13]="Tutiyasadh"}(a||(i.MonthIndex=a={})),function(e){e[e.Chhut=0]="Chhut",e[e.Chlov=1]="Chlov",e[e.Khal=2]="Khal",e[e.Thos=3]="Thos",e[e.Rong=4]="Rong",e[e.Masagn=5]="Masagn",e[e.Momee=6]="Momee",e[e.Momae=7]="Momae",e[e.Vok=8]="Vok",e[e.Roka=9]="Roka",e[e.Cho=10]="Cho",e[e.Kor=11]="Kor"}(n||(i.AnimalYear=n={})),function(e){e[e.SamridhiSak=0]="SamridhiSak",e[e.AekSak=1]="AekSak",e[e.ToSak=2]="ToSak",e[e.TreiSak=3]="TreiSak",e[e.ChattvaSak=4]="ChattvaSak",e[e.PanchaSak=5]="PanchaSak",e[e.ChhaSak=6]="ChhaSak",e[e.SappaSak=7]="SappaSak",e[e.AtthaSak=8]="AtthaSak",e[e.NappaSak=9]="NappaSak"}(t||(i.Sak=t={})),function(e){e[e.Sunday=0]="Sunday",e[e.Monday=1]="Monday",e[e.Tuesday=2]="Tuesday",e[e.Wednesday=3]="Wednesday",e[e.Thursday=4]="Thursday",e[e.Friday=5]="Friday",e[e.Saturday=6]="Saturday"}(r||(i.DayOfWeek=r={}));const h=["មិគសិរ","បុស្ស","មាឃ","ផល្គុន","ចេត្រ","ពិសាខ","ជេស្ឋ","អាសាឍ","ស្រាពណ៍","ភទ្របទ","អស្សុជ","កត្ដិក","បឋមាសាឍ","ទុតិយាសាឍ"],s=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"],m=["មក","កម","មន","មស","ឧស","មថ","កដ","សហ","កញ","តល","វក","ធន"],u=["មិ","បុ","មា","ផល","ចេ","ពិ","ជេ","អា","ស្រ","ភ","អ","ក","បឋ","ទុតិ"],f=["ជូត","ឆ្លូវ","ខាល","ថោះ","រោង","ម្សាញ់","មមី","មមែ","វក","រកា","ច","កុរ"],d=["🐀","🐂","🐅","🐇","🐉","🐍","🐎","🐐","🐒","🐓","🐕","🐖"],c=["សំរឹទ្ធិស័ក","ឯកស័ក","ទោស័ក","ត្រីស័ក","ចត្វាស័ក","បញ្ចស័ក","ឆស័ក","សប្តស័ក","អដ្ឋស័ក","នព្វស័ក"],l=["អាទិត្យ","ចន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"],y=["អា","ច","អ","ព","ព្រ","សុ","ស"],b=["កើត","រោច"],k=["ក","រ"],g=["᧡","᧢","᧣","᧤","᧥","᧦","᧧","᧨","᧩","᧪","᧫","᧬","᧭","᧮","᧯","᧱","᧲","᧳","᧴","᧵","᧶","᧷","᧸","᧹","᧺","᧻","᧼","᧽","᧾","᧿"],w={0:"០",1:"១",2:"២",3:"៣",4:"៤",5:"៥",6:"៦",7:"៧",8:"៨",9:"៩"},M={1879:"12-04-1879 11:36",1897:"13-04-1897 02:00",2011:"14-04-2011 13:12",2012:"14-04-2012 19:11",2013:"14-04-2013 02:12",2014:"14-04-2014 08:07",2015:"14-04-2015 14:02",2024:"13-04-2024 22:17"};function N(e){return String(e).replace(/\d/g,e=>w[e])}function Y(e,a){return 2===a&&function(e){return e%4==0&&e%100!=0||e%400==0}(e)?29:[31,28,31,30,31,30,31,31,30,31,30,31][a-1]}function P(e,a,n){const t=Math.floor((14-a)/12),r=e+4800-t,o=a+12*t-3;return n+Math.floor((153*o+2)/5)+365*r+Math.floor(r/4)-Math.floor(r/100)+Math.floor(r/400)-32045}function I(e){const a=e+32044,n=Math.floor((4*a+3)/146097),t=a-Math.floor(146097*n/4),r=Math.floor((4*t+3)/1461),o=t-Math.floor(1461*r/4),i=Math.floor((5*o+2)/153),h=o-Math.floor((153*i+2)/5)+1,s=i+3-12*Math.floor(i/10);return{year:100*n+r-4800+Math.floor(i/10),month:s,day:h}}function p(e){return Math.floor((292207*e+499)/800)+4}function D(e){return(11*p(e)+25)%692}function S(e){const a=p(e);return(Math.floor((11*a+25)/692)+a+29)%30}function v(e){const a=D(e),n=function(e){return function(e){return 800-function(e){return(292207*e+499)%800}(e)}(e)<=207}(e);return 0===a&&137===D(e-1)||(n?a<127:(137!==a||0!==D(e+1))&&a<138)}function x(e){const a=S(e),n=S(e+1);return(25!==a||5!==n)&&(24===a&&6===n||a>=25||a<6)}function $(e){if(x(e))return 1;if(v(e))return 2;if(x(e-1)){let a=e-1;for(;;){if(v(a))return 2;if(a-=1,!x(a))return 0}}return 0}function W(e,n){const t=$(n),r=e;return r===a.Jesth&&2===t?30:r===a.Pathamasadh||r===a.Tutiyasadh?1===t?30:0:r%2==0?29:30}function E(e){const a=$(e);return 1===a?384:2===a?355:354}function O(e,n){const t=$(n),r=e;return r===a.Jesth&&1===t?a.Pathamasadh:r===a.Kadeuk?a.Migasir:r===a.Pathamasadh?a.Tutiyasadh:r===a.Tutiyasadh?a.Srap:r+1}function T(e,n){const t=$(n),r=e;return r===a.Migasir?a.Kadeuk:r===a.Srap&&1===t?a.Tutiyasadh:r===a.Tutiyasadh?a.Pathamasadh:r===a.Pathamasadh?a.Jesth:r-1}function A(e){const a=292207*e+373;return Math.floor(a/800)+1}function j(e){return(11*A(e)+650)%692}function C(e){return 800-(292207*e+373)%800}function K(e){const a=A(e),n=11*a+650;return(a+Math.floor(n/692))%30}function J(e){const a=function(e){return C(e)<=207}(e-1)?[363,364,365,366]:[362,363,364,365],n=a.map(a=>function(e,a){const n=800*a+C(e-1),t=n%24350,r=t%811,o=1800*Math.floor(n/24350)+60*Math.floor(t/811)+(Math.floor(r/14)-3);let i=o-4800;o<4800&&(i+=21600);const h=Math.floor(i/1800);let s=-1;[0,1,2].includes(h)?s=h:[3,4,5].includes(h)?s=10800-i:[6,7,8].includes(h)?s=i-10800:[9,10,11].includes(h)&&(s=21600-i);const m=Math.floor(s/1800),u=Math.floor(s%1800/60),f=s%60;let d,c;u>=15?(d=2*m+1,c=60*(u-15)+f):(d=2*m,c=60*u+f);const l=d<=5?[{multiplicity:35,chhaya:0},{multiplicity:32,chhaya:35},{multiplicity:27,chhaya:67},{multiplicity:22,chhaya:94},{multiplicity:13,chhaya:116},{multiplicity:5,chhaya:129}][d]:{multiplicity:0,chhaya:134},y=Math.floor(c*l.multiplicity/900)+l.chhaya,b=h<=5?o-y:o+y;return{sunInaugurationAsLibda:b,reasey:Math.floor(b/1800),angsar:Math.floor(b%1800/60),libda:b%60}}(e,a));let t={hour:0,minute:0};for(const e of n)if(0===e.angsar){const a=1440-24*e.libda;t={hour:Math.floor(a/60)%24,minute:a%60};break}return{timeOfNewYear:t,numberOfVanabatDays:0===n[0].angsar?2:1,newYearsDaySotins:n}}class _{constructor(e,a,n,t){this.day=e,this.moonPhase=a,this.monthIndex=n,this.beYear=t}getDayNumber(){return this.moonPhase===e.Waxing?this.day-1:this.day-1+15}static fromDayNumber(a){return a<15?{day:a+1,moonPhase:e.Waxing}:{day:a-15+1,moonPhase:e.Waning}}addDays(n){if(0===n)return this;if(n<0)return this.subtractDays(-n);let t=new _(this.day,this.moonPhase,this.monthIndex,this.beYear),r=n;for(;r>0;){const n=W(t.monthIndex,t.beYear),o=t.getDayNumber(),i=n-1-o;if(r<=i){const n=o+r,i=_.fromDayNumber(n);let h=t.beYear;t.monthIndex===a.Pisakh&&t.moonPhase===e.Waxing&&i.moonPhase===e.Waning&&h++,t=new _(i.day,i.moonPhase,t.monthIndex,h),r=0}else{r-=i+1;const n=O(t.monthIndex,t.beYear),o=t.monthIndex===a.Cheit?t.beYear+1:t.beYear;t=new _(1,e.Waxing,n,o)}}return t}subtractDays(n){if(0===n)return this;let t=new _(this.day,this.moonPhase,this.monthIndex,this.beYear),r=n;for(;r>0;){const n=t.getDayNumber();if(r<=n){const o=n-r,i=_.fromDayNumber(o);let h=t.beYear;t.monthIndex===a.Pisakh&&t.moonPhase===e.Waning&&i.moonPhase===e.Waxing&&h--,t=new _(i.day,i.moonPhase,t.monthIndex,h),r=0}else{r-=n+1;const e=T(t.monthIndex,t.beYear),o=t.monthIndex===a.Pisakh?t.beYear-1:t.beYear,i=W(e,o),h=_.fromDayNumber(i-1);t=new _(h.day,h.moonPhase,e,o)}}return t}toString(){return`${this.day}${b[this.moonPhase]} ខែ${h[this.monthIndex]} ព.ស.${this.beYear}`}}function L(e,a){return a<=4?e+543:e+544}const R={},F={};function B(e,n=!1){if(R[e])return R[e];for(let n=4;n<=6;n++){const t=new Date(e,n,0).getDate();for(let r=1;r<=t;r++){const t=G(e,n,r,12,0,0,!0);if(t.khmer.monthIndex===a.Pisakh&&15===t._khmerDateObj.getDayNumber()){const a=new Date(e,n-1,r,0,0,0,0).getTime();return R[e]=a,a}}}const t=new Date(e,3,15,0,0,0,0).getTime();return R[e]=t,t}function G(e,a,n,t=0,r=0,o=0,i=!1){let s=P(1900,1,1);let m=1,u=0,d=P(e,a,n)-s;if(d>0)for(;;){const e=I(s),a=E(L(e.year+1,e.month));if(!(d>a))break;d-=a,s+=a}else if(d<0)for(;d<0;){const e=I(s),a=E(L(e.year,e.month));d+=a,s-=a}for(;d>0;){const e=I(s),a=L(e.year,e.month),n=W(m,a);if(!(d>n))break;d-=n,s+=n,m=O(m,a)}u=d;const y=L(e,a),k=W(m,y);u>=k&&(u%=k,m=O(m,y));const g=_.fromDayNumber(u);let w;if(i)w=a<=4?e+543:e+544;else{w=new Date(e,a-1,n,t,r,o).getTime()>=B(e)?e+544:e+543}let M=function(e){return e-1182}(w),N=((w+4)%12+12)%12;if(!i){const i=V(e),h=new Date(e,a-1,n,t,r,o).getTime(),s=B(e);h>=i.newYearMoment.getTime()&&h<=s&&(N=(N+1)%12),h>=i.lerngSakMoment.getTime()&&h<=s&&M++}const Y=(M%10+10)%10,p=function(e,a,n){return(P(e,a,n)+1)%7}(e,a,n),D=new _(g.day,g.moonPhase,m,w);return{gregorian:{year:e,month:a,day:n,hour:t,minute:r,second:o,dayOfWeek:p},khmer:{day:g.day,moonPhase:g.moonPhase,moonPhaseName:b[g.moonPhase],monthIndex:m,monthName:h[m],beYear:w,jsYear:M,animalYear:N,animalYearName:f[N],sak:Y,sakName:c[Y],dayOfWeek:p,dayOfWeekName:l[p]},_khmerDateObj:D}}function H(n,t,r,o){!function(e,a,n,t){if("number"!=typeof e||isNaN(e))throw new Error(`Invalid day: ${e}. Day must be a valid number.`);if("number"!=typeof a||isNaN(a))throw new Error(`Invalid moonPhase: ${a}. moonPhase must be a valid number.`);if("number"!=typeof n||isNaN(n))throw new Error(`Invalid monthIndex: ${n}. monthIndex must be a valid number.`);if("number"!=typeof t||isNaN(t))throw new Error(`Invalid beYear: ${t}. beYear must be a valid number.`);if(e<1||e>15)throw new Error(`Invalid day: ${e}. Lunar day must be between 1 and 15.`);if(0!==a&&1!==a)throw new Error(`Invalid moonPhase: ${a}. moonPhase must be 0 (Waxing/កើត) or 1 (Waning/រោច).`);if(n<0||n>13)throw new Error(`Invalid monthIndex: ${n}. monthIndex must be between 0 and 13.`);if(t<2e3||t>3e3)throw new Error(`Invalid beYear: ${t}. beYear must be between 2000 and 3000.`)}(n,t,r,o);const i=t,h=r,s=o-544,m=s+2;let u=[];for(let t=s-2;t<=m;t++)for(let r=1;r<=12;r++){const s=Y(t,r);for(let m=1;m<=s;m++){const s=h===a.Pisakh&&(15===n&&i===e.Waxing||1===n&&i===e.Waning)?[0,6,12,18,23]:[0];for(const e of s){const a=G(t,r,m,e,0,0,!1);if(a.khmer.beYear===o&&a.khmer.monthIndex===h&&a.khmer.day===n&&a.khmer.moonPhase===i){u.push({year:t,month:r,day:m});break}}}}if(0===u.length)throw new Error(`Could not find Gregorian date for Khmer date: ${n} ${i===e.Waxing?"កើត":"រោច"} month ${h} BE ${o}`);if(u.length>1){const e=Math.min(...u.map(e=>Math.abs(e.year-s))),a=u.filter(a=>Math.abs(a.year-s)===e);if(1===a.length)return a[0];const t=a.filter(e=>{const a=G(e.year,e.month,e.day,12,0,0,!1);return a.khmer.beYear===o&&a.khmer.monthIndex===h&&a.khmer.day===n&&a.khmer.moonPhase===i});return t.length>0?t[0]:a[0]}return u[0]}function V(e){if(F[e])return F[e];const a=e-638;let n=J(a),t=K(a);const r=function(e){const a=K(e),n=K(e+1);return 24===a&&6===n||(25!==a||5!==n)&&(a>24||a<6)}(a-1),o=function(e){const a=j(e),n=j(e+1),t=j(e-1),r=C(e)<=207;return 0===a&&137===t||(r?a<127:(137!==a||0!==n)&&(!r&&a<138||137===t&&0===a))}(a-1);r&&o&&(t=(t+1)%30);const i=t>=6?t-1:t,h=t>=6?4:5,s=0===n.newYearsDaySotins[0].angsar?4:3,m={year:e,month:4,day:17},u=G(e,4,17,12,0,0,!0)._khmerDateObj,f=29*(u.monthIndex-4)+u.getDayNumber()-(29*(h-4)+i)+s-1;let d=P(m.year,m.month,m.day)-f;if(M[e]){const[a,t]=M[e].split(" "),[r,o,i]=a.split("-").map(Number),[h,s]=t.split(":").map(Number);n.timeOfNewYear={hour:h,minute:s},d=P(i,o,r)}const c=I(d),l=new Date(c.year,c.month-1,c.day,n.timeOfNewYear.hour,n.timeOfNewYear.minute),y=I(d+s-1),b={newYearMoment:l,lerngSakMoment:new Date(y.year,y.month-1,y.day,0,0,0),newYearInfo:{year:c.year,month:c.month,day:c.day,hour:n.timeOfNewYear.hour,minute:n.timeOfNewYear.minute}};return F[e]=b,b}function q(e,a,n,t=0,r=0,o=0){return function(e,a,n,t=0,r=0,o=0){if("number"!=typeof e||isNaN(e))throw new Error(`Invalid year: ${e}. Year must be a valid number.`);if("number"!=typeof a||isNaN(a))throw new Error(`Invalid month: ${a}. Month must be a valid number.`);if("number"!=typeof n||isNaN(n))throw new Error(`Invalid day: ${n}. Day must be a valid number.`);if("number"!=typeof t||isNaN(t))throw new Error(`Invalid hour: ${t}. Hour must be a valid number.`);if("number"!=typeof r||isNaN(r))throw new Error(`Invalid minute: ${r}. Minute must be a valid number.`);if("number"!=typeof o||isNaN(o))throw new Error(`Invalid second: ${o}. Second must be a valid number.`);if(a<1||a>12)throw new Error(`Invalid month: ${a}. Month must be between 1 and 12.`);const i=Y(e,a);if(n<1||n>i)throw new Error(`Invalid day: ${n}. ${["January","February","March","April","May","June","July","August","September","October","November","December"][a-1]} ${e} has ${i} days.`);if(t<0||t>23)throw new Error(`Invalid hour: ${t}. Hour must be between 0 and 23.`);if(r<0||r>59)throw new Error(`Invalid minute: ${r}. Minute must be between 0 and 59.`);if(o<0||o>59)throw new Error(`Invalid second: ${o}. Second must be between 0 and 59.`)}(e,a,n,t,r,o),G(e,a,n,t,r,o,!1)}function z(e,a,n,t=0,r=0,o=0){return q(e,a,n,t,r,o)}function Q(e,a,n,t){return H(e,a,n,t)}function U(e){return function(e){return V(e).newYearInfo}(e)}function X(e,a){return function(e,a){if(!a){const{khmer:a}=e,n=`${a.day}${a.moonPhaseName}`;return N(`ថ្ងៃ${a.dayOfWeekName} ${n} ខែ${a.monthName} ឆ្នាំ${a.animalYearName} ${a.sakName} ពុទ្ធសករាជ ${a.beYear}`)}const n={W:()=>e.khmer.dayOfWeekName,w:()=>y[e.gregorian.dayOfWeek],d:()=>N(e.khmer.day),D:()=>N((e.khmer.day<10?"0":"")+e.khmer.day),dr:()=>e.khmer.day,Dr:()=>(e.khmer.day<10?"0":"")+e.khmer.day,ds:()=>N(e.gregorian.day),Ds:()=>N((e.gregorian.day<10?"0":"")+e.gregorian.day),dsr:()=>e.gregorian.day,Dsr:()=>(e.gregorian.day<10?"0":"")+e.gregorian.day,n:()=>k[e.khmer.moonPhase],N:()=>e.khmer.moonPhaseName,o:()=>g[e._khmerDateObj.getDayNumber()],m:()=>e.khmer.monthName,M:()=>s[e.gregorian.month-1],a:()=>e.khmer.animalYearName,as:()=>d[e.khmer.animalYear],e:()=>e.khmer.sakName,b:()=>N(e.khmer.beYear),br:()=>e.khmer.beYear,c:()=>N(e.gregorian.year),cr:()=>e.gregorian.year,j:()=>N(e.khmer.jsYear),jr:()=>e.khmer.jsYear,Ms:()=>m[e.gregorian.month-1],ms:()=>u[e.khmer.monthIndex]},t=Object.keys(n).sort((e,a)=>a.length-e.length),r=new RegExp(`\\[([^\\]]+)\\]|(${t.join("|")})`,"g");return a.replace(r,(e,a,t)=>{if(a)return a;const r=n[t]();return String(r)})}(e,a)}function Z(e){return function(e){if(!(e instanceof Date))throw new Error("Invalid input: Expected a Date object.");if(isNaN(e.getTime()))throw new Error("Invalid Date object: Date is not a valid date.")}(e),q(e.getFullYear(),e.getMonth()+1,e.getDate(),e.getHours(),e.getMinutes(),e.getSeconds())}function ee(e,a,n,t){const r=H(e,a,n,t);return new Date(r.year,r.month-1,r.day)}return i.constants={LunarMonths:{"មិគសិរ":0,"បុស្ស":1,"មាឃ":2,"ផល្គុន":3,"ចេត្រ":4,"ពិសាខ":5,"ជេស្ឋ":6,"អាសាឍ":7,"ស្រាពណ៍":8,"ភទ្របទ":9,"អស្សុជ":10,"កត្ដិក":11,"បឋមាសាឍ":12,"ទុតិយាសាឍ":13},LunarMonthNames:h,SolarMonthNames:s,SolarMonthAbbreviationNames:m,LunarMonthAbbreviationNames:u,AnimalYearNames:f,AnimalYearEmojis:d,SakNames:c,WeekdayNames:l,MoonPhaseNames:b},i.default={fromGregorian:z,fromKhmer:Q,getNewYear:U,format:X,fromDate:Z,toDate:ee,constants:i.constants,MoonPhase:e,MonthIndex:a,AnimalYear:n,Sak:t,DayOfWeek:r},o});
+</script>
+<script>
+const KM='០១២៣៤៥៦៧៨៩',kn=n=>String(n).replace(/\d/g,d=>KM[d]);
+const MN=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+let SO=[];const setSO=()=>{const b=D.b||9;SO=Array.from({length:12},(_,i)=>(b-1+i)%12+1)},pos=m=>m>12?12:SO.indexOf(m);
+const WD=['អាទិត្យ','ច័ន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍'];
+const base=[['ចយ ជានន់','ប្រុស'],['លី ស៊ីង','ប្រុស'],['ខុម សីហា','ប្រុស'],['ផង់ សុហេង','ស្រី'],['យ៉ុម សក្ខិណា','ស្រី'],['ណន ធារាក់','ប្រុស'],['មាស ជាឧត្តម','ប្រុស'],['ផន ដាឡែន','ស្រី'],['ឃុន សៀវឡេង','ប្រុស'],['គង់ រតនា','ប្រុស'],['ភឿន សុធន','ប្រុស']];
+const D0=()=>({sy:'2025-2026',month:12,school:'សាលាបឋមសិក្សា ព្រៃអារ',place:'ព្រៃអារ',teacher:'ថែម ស្រីនិច',s:9,e:8,sess:3,grp:4,nid:12,
+ st:base.map((b,i)=>({id:i+1,n:b[0],sx:b[1],kh:1,ma:1,kx:13,mx:13})),help:{},notes:{}});
+let D;try{D=JSON.parse(localStorage.getItem('slow_v1'))}catch(e){}D=D||D0();D.b=D.b||9;D.ori=D.ori||'p';D.cu=D.cu||{};D.cl=D.cl||{};D.ord=D.ord||{};setSO();
+const save=()=>{try{localStorage.setItem('slow_v1',JSON.stringify(D))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const yr=m=>{const y=parseInt(D.sy)||new Date().getFullYear();return m>=(D.b||9)?y:y+1};
+const mlab=m=>MN[m-1]+' '+kn(yr(m));
+const inK=(s,m)=>s.kh&&pos(m)<pos(s.kx), inM=(s,m)=>s.ma&&pos(m)<pos(s.mx);
+const isCl=m=>!!D.cl[D.sy+'|'+m];
+const present=m=>isCl(m)?[]:D.st.filter(s=>inK(s,m)||inM(s,m));
+const mopts=()=>SO.map(m=>`<option value="${m}">${kn(m)} - ${MN[m-1]} ${kn(yr(m))}</option>`).join('');
+const lun=(y,m,d,w)=>{try{const k=momentkh.fromGregorian(y,m,d).khmer;return 'ថ្ងៃ'+(w?k.dayOfWeekName+' ':'')+kn(k.day)+k.moonPhaseName+' ខែ'+k.monthName+' ឆ្នាំ'+k.animalYearName+' '+k.sakName+' ព.ស. '+kn(k.beYear)}catch(e){return ''}};
+const sol=(y,m,d)=>'ថ្ងៃទី'+kn(d)+' ខែ'+MN[m-1]+' ឆ្នាំ'+kn(y);
+
+function apply(shuffle){
+ /* រំលោះម្តងទាំងពីរមុខវិជ្ជា៖ សិស្សម្នាក់ៗចេញពីទាំងភាសាខ្មែរ និងគណិតក្នុងខែតែមួយ */
+ const a=Math.min(pos(D.s),pos(D.e)),b=Math.max(pos(D.s),pos(D.e));
+ const cur=D.st.filter(s=>s.kh||s.ma);
+ let o=(D.ord.all||[]).filter(id=>cur.some(s=>s.id==id));
+ const miss=cur.filter(s=>!o.includes(s.id)).map(s=>s.id);
+ o=shuffle?shuf(cur.map(s=>s.id)):o.concat(shuf(miss));D.ord.all=o;
+ const N=o.length,r=[];
+ for(let k=0;k<12;k++){
+  let v=k>b?0:k<=a?N:Math.ceil(N*(b-k+1)/(b-a+1));
+  const c=(D.cu.all||{})[SO[k]];
+  if(k>=a&&k<=b&&c!=null&&c!=='')v=Math.max(0,Math.min(N,Math.floor(+c)||0));
+  if(k>b)v=0;
+  if(k)v=Math.min(v,r[k-1]);
+  r.push(v)}
+ D.st.forEach(s=>{s.kx=13;s.mx=13});
+ o.forEach((id,i)=>{const s=D.st.find(t=>t.id==id);let x=13;for(let k=0;k<12;k++)if(i>=r[k]){x=SO[k];break}s.kx=x;s.mx=x});
+ D.pl=1;save();render()}
+function resetPlan(){D.st.forEach(s=>{s.kx=13;s.mx=13});D.cu={};D.ord={};D.pl=0;save();render()}
+function stat(){const B=Math.max(pos(D.s),pos(D.e));
+ return D.pl?`<span style="color:#15803d">✔ រំលោះអស់ចុងខែ <b>${mlab(SO[B])}</b> (ខែចុងក្រោយ) — បន្ទាប់ពីនោះសល់ ០ នាក់</span>`
+ :`<span style="color:#b91c1c">⚠ មិនទាន់គណនារំលោះ — ចុច «គណនារំលោះ» ដើម្បីឱ្យអស់នៅខែ ${mlab(SO[B])}</span>`}
+function v1(){
+ let h=`<div class="card"><b>ព័ត៌មានសាលា</b><div class="row">
+ <label>សាលា</label><input data-k="school" value="${esc(D.school)}">
+ <label>ទីកន្លែង</label><input data-k="place" size="10" value="${esc(D.place)}">
+ <label>គ្រូប្រចាំថ្នាក់</label><input data-k="teacher" value="${esc(D.teacher)}"></div></div>
+ <div class="card"><b>បញ្ជីសិស្សរៀនយឺត (សរុប)</b>
+ <div class="scroll"><table class="t"><tr><th>ល.រ</th><th>គោត្តនាម និងនាម</th><th>ភេទ</th><th>ភាសាខ្មែរ</th><th>គណិតវិទ្យា</th><th></th></tr>`;
+ D.st.forEach((s,i)=>{h+=`<tr><td>${kn(i+1)}</td><td><input type="text" data-i="${i}" data-f="n" value="${esc(s.n)}"></td>
+ <td><select data-i="${i}" data-f="sx"><option${s.sx=='ប្រុស'?' selected':''}>ប្រុស</option><option${s.sx=='ស្រី'?' selected':''}>ស្រី</option></select></td>
+ <td><input type="checkbox" data-i="${i}" data-f="kh"${s.kh?' checked':''}></td>
+ <td><input type="checkbox" data-i="${i}" data-f="ma"${s.ma?' checked':''}></td>
+ <td><button class="d" data-del="${i}">×</button></td></tr>`});
+ h+=`</table></div><div class="row"><button id="add">+ បន្ថែមសិស្ស</button></div></div>
+ <div class="card"><b>នាំសិស្សចូល</b>
+ <div class="row"><label>មួយបន្ទាត់ម្នាក់៖ ឈ្មោះ, ភេទ (ប្រុស/ស្រី), ភាសាខ្មែរ, គណិត (១ ឬ ០) — អាចចម្លងពី Excel/Word មកបិទភ្ជាប់ ឬមានតែឈ្មោះក៏បាន</label></div>
+ <textarea id="imp" rows="5" style="width:100%" placeholder="ចយ ជានន់, ប្រុស"></textarea>
+ <div class="row"><button class="p" id="impadd">បន្ថែមចូលបញ្ជី</button><button id="imprep">ជំនួសបញ្ជីចាស់</button><label>ឬជ្រើសឯកសារ .csv / .txt</label><input type="file" id="impf" accept=".csv,.txt,.tsv"></div></div>
+ <div class="card"><b>ផែនការរំលោះសិស្ស (ម្នាក់ៗចេញទាំងពីរមុខវិជ្ជាក្នុងខែតែមួយ)</b>
+ <div class="row"><label>ចាប់ផ្តើមរំលោះខែ</label><select id="ps">${mopts()}</select>
+ <label>ខែចុងក្រោយ (រំលោះអស់ក្រោយខែនេះ)</label><select id="pe">${mopts()}</select>
+ <button class="p" id="calc">គណនារំលោះ</button><button id="rst">កំណត់ឡើងវិញ</button><button id="clcu">លុប custom</button></div>
+ <div class="row">${stat()}</div>
+ <div class="row"><label>Custom៖ កែចំនួនសិស្សដែលនៅសល់ (រំលោះម្តងទាំងភាសាខ្មែរ និងគណិត) ក្នុងខែណាមួយ (ក្នុងចន្លោះខែរំលោះ) រួចប្រព័ន្ធតម្រឹមខែបន្ទាប់ឱ្យចុះតាម</label></div>
+ <div class="row"><b>នាំចេញទាំងអស់</b><label>ពី <b>${mlab(SO[Math.min(pos(D.s),pos(D.e))])}</b> ដល់ <b>${mlab(SO[Math.max(pos(D.s),pos(D.e))])}</b> (បញ្ជីប្រចាំខែ + លទ្ធផលជំនួយ ជាប់គ្នា)</label>
+ <button class="p" id="xw">Word (.docx)</button><button class="p" id="xp">PDF</button><button id="xh">HTML</button></div>
+ <div class="scroll"><table class="t"><tr><th>ខែ</th><th>សរុប</th><th>ភាសាខ្មែរ (custom)</th><th>គណិត (custom)</th><th>ប្រុស</th><th>ស្រី</th><th>បិទខែ</th></tr>`;
+ const A=Math.min(pos(D.s),pos(D.e)),B=Math.max(pos(D.s),pos(D.e));
+ for(const m of SO){const p=present(m),k=pos(m),inr=k>=A&&k<=B;
+  const ci=(f,c)=>`<input type="number" min="0" style="width:64px" data-cu="${f}" data-m="${m}" value="${c}"${inr?'':' disabled'}>`;
+  h+=`<tr data-go="${m}" style="cursor:pointer${k==B?';font-weight:700':''}"><td>${mlab(m)}${k==B?' (ចុងក្រោយ)':''}</td><td>${kn(p.length)}</td><td>${ci('kh',D.st.filter(s=>inK(s,m)).length)}</td><td>${ci('ma',D.st.filter(s=>inM(s,m)).length)}</td><td>${kn(p.filter(s=>s.sx=='ប្រុស').length)}</td><td>${kn(p.filter(s=>s.sx=='ស្រី').length)}</td><td><input type="checkbox" data-cl="${m}"${isCl(m)?' checked':''}>${isCl(m)?' <span style="color:#b91c1c">បានបិទ</span>':''}</td></tr>`}
+ h+=`</table></div></div>`;
+ $('v1').innerHTML=h;$('ps').value=D.s;$('pe').value=D.e;
+}
+
+const dl2=(m,l)=>[lun(yr(m),m,l),D.place+', '+sol(yr(m),m,l)];
+const sigHtml=(m,day)=>{const L=dl2(m,day||new Date(yr(m),m,0).getDate());return `<div class="sign"><div><br><br>បានឃើញ និងឯកភាព<br>នាយកសាលា</div>
+ <div>${esc(L[0])}<br>${esc(L[1])}<br>គ្រូប្រចាំថ្នាក់<br><br><br>${esc(D.teacher)}</div></div>`};
+
+function v2(){
+ const m=D.month,p=present(m);
+ let h=`<div class="paper"><h2>${T1(m)}</h2>
+ <table><tr><th>ល.រ</th><th>គោត្តនាម និងនាម</th><th>ភេទ</th><th>ភាសាខ្មែរ</th><th>គណិតវិទ្យា</th><th>ផ្សេងៗ</th></tr>`;
+ p.forEach((s,i)=>{const k=D.sy+'|'+m+'|'+s.id;
+  h+=`<tr><td>${kn(i+1)}</td><td class="l">${esc(s.n)}</td><td>${s.sx}</td><td>${inK(s,m)?'√':''}</td><td>${inM(s,m)?'√':''}</td>
+  <td contenteditable data-nk="${k}">${esc(D.notes[k]||'')}</td></tr>`});
+ if(!p.length)h+=`<tr><td colspan="6">${isCl(m)?'ខែនេះត្រូវបានបិទដោយដៃ':'គ្មានសិស្សរៀនយឺតក្នុងខែនេះ'}</td></tr>`;
+ h+=`</table>${sigHtml(m,1)}</div>`;
+ $('v2').innerHTML=h;
+}
+
+function hkey(){return D.sy+'|'+D.month}
+function v3(){
+ const m=D.month,rows=D.help[hkey()]||[];
+ let h=`<div class="card noprint"><div class="row"><label>ចំនួនលើក/ខែ</label><input type="number" min="1" max="12" id="sess" value="${D.sess}" style="width:70px">
+ <label>សិស្សក្នុងមួយលើក</label><input type="number" min="1" max="10" id="grp" value="${D.grp}" style="width:70px">
+ <button class="p" id="gen">បង្កើតពីតារាង</button><button id="addrow">+ ជួរ</button></div>
+ <div class="row" style="font-size:13px">${cover(m,rows)}</div></div>
+ <div class="paper"><h2>${T2(m)}</h2>
+ <table><tr><th style="width:35%">កាលបរិច្ឆេទ</th><th>សកម្មភាព</th></tr>`;
+ rows.forEach((r,i)=>{h+=`<tr><td contenteditable="plaintext-only" style="white-space:pre-line" data-hi="${i}" data-hf="d">${esc(r.d)}</td><td class="l" contenteditable data-hi="${i}" data-hf="t">${esc(rowT(r,m))} <button class="del" data-rm="${i}">×</button></td></tr>`});
+ if(!rows.length)h+=`<tr><td colspan="2">${isCl(m)?'ខែនេះត្រូវបានបិទដោយដៃ':'ចុច «បង្កើតពីតារាង»'}</td></tr>`;
+ h+=`</table>${sigHtml(m)}</div>`;
+ $('v3').innerHTML=h;
+}
+
+function gen(){D.sess=Math.max(1,+$('sess').value||3);D.grp=Math.max(1,+$('grp').value||4);genMonth(D.month);save();v3()}
+const TXT={kh:'មកអានអត្ថបទខ្លី និងសរសេរពាក្យលើក្តារឆ្នួន ម៉ោងចេញលេងលើកទី២',ma:'មកអានចំនួន និងធ្វើលំហាត់លើក្តារឆ្នួន ម៉ោងចេញលេងលើកទី២'};
+/* មុខវិជ្ជាដែលមានសិស្សក្នុងខែនេះ (យកពីតារាង) */
+const subsOf=m=>{const p=present(m),o=[];if(p.some(s=>inK(s,m)))o.push('kh');if(p.some(s=>inM(s,m)))o.push('ma');return o};
+/* បញ្ជីសិស្សតាមមុខវិជ្ជា ដោយរក្សាលំដាប់ដូចក្នុងតារាង */
+const poolOf=(m,sub)=>{const seen=new Set();return present(m).filter(s=>sub=='kh'?inK(s,m):inM(s,m)).filter(s=>{if(seen.has(s.n))return false;seen.add(s.n);return true})};
+/* ឈ្មោះសិស្សក្នុងមួយលើក — គណនាពីតារាងបច្ចុប្បន្នជានិច្ច មិនចៃដន្យ */
+function rowNames(r,m){if(r.m||!r.sub)return[];const pool=poolOf(m,r.sub),N=pool.length;if(!N)return[];
+ const lim=Math.min(D.grp,N),off=(pos(m)*r.ns*lim+r.si*lim)%N,o=[];
+ for(let k=0;k<lim;k++)o.push(pool[(off+k)%N].n);return o}
+function rowT(r,m){if(r.m||!r.sub)return r.t||'';const n=rowNames(r,m);return n.length?`ហៅសិស្សឈ្មោះ ${n.join(', ')} ${TXT[r.sub]}`:''}
+function genMonth(m,keep,sy){
+ const key=(sy||D.sy)+'|'+m;
+ if(isCl(m)){D.help[key]=[];save();return}
+ const subs=subsOf(m),dim=new Date(yr(m),m,0).getDate(),c=[];
+ for(let d=1;d<=dim;d++)if(new Date(yr(m),m-1,d).getDay()!=0)c.push(d);
+ const dt=d=>lun(yr(m),m,d,1)+'\nត្រូវនឹង'+sol(yr(m),m,d);
+ const need=Math.max(D.sess,subs.length);   /* យ៉ាងតិច ១ លើក ក្នុងមួយមុខវិជ្ជា */
+ let ds=keep&&keep.length?keep.slice():[];
+ if(ds.length<need)ds=ds.concat(shuf(c).slice(0,need-ds.length).sort((a,b)=>a-b).map(dt));
+ const S=ds.length;
+ if(!subs.length){D.help[key]=ds.map(d=>({d,sub:'',m:1,t:''}));save();return}
+ const w={kh:poolOf(m,'kh').length,ma:poolOf(m,'ma').length},tot=subs.reduce((a,x)=>a+w[x],0),cnt={},seq=[];
+ subs.forEach(x=>cnt[x]=0);
+ const nd={};subs.forEach(x=>nd[x]=Math.max(1,Math.ceil(w[x]/D.grp)));
+ if(S>=subs.reduce((a,x)=>a+nd[x],0)){/* លើកគ្រប់គ្រាន់ → មុខវិជ្ជានីមួយៗបានលើកគ្រប់ឱ្យជួយសិស្សអស់ */
+  const tg={};subs.forEach(x=>tg[x]=nd[x]);let ex=S-subs.reduce((a,x)=>a+nd[x],0);
+  while(ex-->0){let b=subs[0],bv=-1;subs.forEach(x=>{const v=w[x]/tg[x];if(v>bv){bv=v;b=x}});tg[b]++}
+  const rem={};subs.forEach(x=>rem[x]=tg[x]);
+  for(let i=0;i<S;i++){let b=null,bv=-1;subs.forEach(x=>{const v=rem[x]/tg[x];if(rem[x]>0&&v>bv){bv=v;b=x}});rem[b]--;cnt[b]++;seq.push(b)}
+ }else
+ for(let i=0;i<S;i++){let best=null,bd=-1e12;
+  subs.forEach(x=>{const def=cnt[x]>0?S*w[x]/tot-cnt[x]:1e6+w[x];if(def>bd){bd=def;best=x}});
+  cnt[best]++;seq.push(best)}
+ const used={kh:0,ma:0};
+ D.help[key]=ds.map((d,i)=>{const sub=seq[i];return{d,sub,si:used[sub]++,ns:cnt[sub]}});
+ save();
+}
+function cover(m,rows){return subsOf(m).map(x=>{const pool=poolOf(m,x),got=new Set();
+ rows.forEach(r=>{if(r.sub==x)rowNames(r,m).forEach(n=>got.add(n))});
+ const ok=got.size>=pool.length;
+ return `<span style="color:${ok?'#15803d':'#b45309'}">${x=='kh'?'ភាសាខ្មែរ':'គណិតវិទ្យា'}៖ ជួយ ${kn(got.size)}/${kn(pool.length)} នាក់${ok?' ✔':' (សិស្សច្រើនជាងចំនួនលើក — ខែក្រោយបន្តវេន ឬបង្កើនចំនួនសិស្ស/លើក)'}</span>`}).join(' &nbsp;|&nbsp; ')}
+
+function parseImp(t){const T=x=>/^(1|√|✓|x|yes|បាទ|មាន)$/i.test(x.trim()),out=[];
+ t.split(/\r?\n/).forEach(l=>{if(!l.trim())return;const c=l.split(/\t|,|;/).map(x=>x.trim());
+  if(c.length>1&&/^[\d០-៩]+$/.test(c[0]))c.shift();
+  const n=c[0];if(!n||/^(ឈ្មោះ|គោត្តនាម|ល\.រ|name|no)/i.test(n))return;
+  const g=(c[1]||'').toLowerCase(),sx=['ស្រី','ស','f','female'].includes(g)?'ស្រី':'ប្រុស',h=c.length>=4;
+  out.push({n,sx,kh:h?+T(c[2]):1,ma:h?+T(c[3]):1})});return out}
+function doImp(txt,rep){let a=parseImp(txt);if(!a.length){alert('មិនមានឈ្មោះសិស្សក្នុងអត្ថបទ');return}
+ if(rep){if(!confirm('ជំនួសបញ្ជីសិស្សចាស់ទាំងអស់?'))return;D.st=[]}else a=a.filter(x=>!D.st.some(y=>y.n==x.n));
+ a.forEach(x=>D.st.push({id:D.nid++,n:x.n,sx:x.sx,kh:x.kh,ma:x.ma,kx:13,mx:13}));D.pl=0;save();render();
+ alert('បានបន្ថែមសិស្ស '+kn(a.length)+' នាក់ សូមចុច «គណនារំលោះ» ម្តងទៀត')}
+document.addEventListener('change',e=>{const f=e.target.id=='impf'&&e.target.files[0];if(f){const r=new FileReader();r.onload=()=>{$('imp').value=r.result};r.readAsText(f,'utf-8')}});
+/* ===== Tab ៤៖ របាយការណ៍របស់គ្រូ (តាមគំរូ Word) — គណនាពីតារាងប្រចាំខែ និងលទ្ធផលជំនួយ ===== */
+D.rg=D.rg||'';D.org=D.org==null?'កម្រងបទុមសុរិយា':D.org;D.resp=D.resp||'- គ្រូប្រចាំថ្នាក់\n- កុមារប្រធានសាខា';D.role=D.role||'គ្រូបន្ទុកថ្នាក់';
+const rmon=()=>{if(!SO.includes(+D.rm))D.rm=D.month;return +D.rm};
+const rlist=()=>SO.slice(0,pos(rmon())+1).filter(m=>!isCl(m)&&present(m).length);
+const fem=a=>a.filter(s=>s.sx=='ស្រី').length;
+/* យកពីតារាង «ផែនការរំលោះសិស្ស»៖ ត្រូវជួយ = សិស្សនៅក្នុងខែនោះ; ជួយបាន (រំលោះ) = សិស្សដែលចេញពីបញ្ជីនៅចុងខែនោះ (ចេញទាំងពីរមុខវិជ្ជាក្នុងខែតែមួយ) */
+const inPlan=(s,m)=>inK(s,m)||inM(s,m);
+function rstat(m){const p=present(m),k=pos(m),n=k<11?SO[k+1]:null,h=p.filter(s=>!n||!inPlan(s,n));
+ return{m,t:p.length,tg:fem(p),h:h.length,hg:fem(h),left:p.length-h.length}}
+const ryears=()=>(String(D.sy).match(/\d{4}/g)||[D.sy]).map(kn).join('~');
+function rdate(){const m=rmon(),last=new Date(yr(m),m,0).getDate(),d=Math.min(last,Math.max(1,+D.rday||last));return[lun(yr(m),m,d,1),D.place+' ត្រូវនឹង'+sol(yr(m),m,d)]}
+const rcell=(t,g)=>['- សរុប : '+kn(t)+' នាក់','- ស្រី : '+kn(g)+' នាក់'];
+const rresp=()=>String(D.resp).split('\n').filter(x=>x.trim());
+function rptHtml(){const S=rlist().map(rstat),dt=rdate(),c=(t,g)=>rcell(t,g).join('<br>'),rs=rresp().map(X).join('<br>');
+ return `<div class="rp"><div class="rk">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+ <div class="rl">${X(D.org)}<br>${X(D.school)}<br>………………..</div>
+ <h3>របាយការណ៍របស់គ្រូ ថ្នាក់ទី ${X(D.rg)}<br>ប្រចាំឆ្នាំ${ryears()}</h3>
+ <table><tr><th rowspan="2" style="width:9%">ល.រ</th><th rowspan="2" style="width:18%">ខែ</th><th colspan="2">ចំនួនសិស្ស<br>(បញ្ជីសិស្សជូនភ្ជាប់)</th><th rowspan="2" style="width:26%">អ្នកទទួលខុសត្រូវ</th></tr>
+ <tr><th>សិស្សត្រូវជួយ</th><th>សិស្សជួយបាន</th></tr>`+
+ S.map((s,i)=>`<tr><td>${kn(i+1)}</td><td>${MN[s.m-1]}</td><td class="l">${c(s.t,s.tg)}</td><td class="l">${c(s.h,s.hg)}</td><td class="l">${rs}</td></tr>`).join('')+
+ `</table><div class="sg">${X(dt[0])}<br>${X(dt[1])}<br>${X(D.role)}<br><br><br><br>${X(D.teacher)}</div></div>`}
+function v4(){const S=rlist().map(rstat);
+ const inp=(k,sz)=>`<input data-r="${k}" size="${sz}" value="${esc(D[k]||'')}">`;
+ let h=`<div class="card noprint"><b>ព័ត៌មានរបាយការណ៍របស់គ្រូ</b><div class="row">
+ <label>ថ្នាក់ទី</label>${inp('rg',5)}<label>កម្រង/សាខា</label>${inp('org',16)}<label>តួនាទីអ្នកចុះហត្ថលេខា</label>${inp('role',14)}</div>
+ <div class="row"><label>របាយការណ៍ពីខែដំបូង ដល់ខែ</label><select id="rm">${mopts()}</select>
+ <label>ចុះហត្ថលេខាថ្ងៃទី</label><input type="number" id="rday" min="1" max="31" style="width:70px" placeholder="ចុងខែ" value="${D.rday||''}">
+ <label>អ្នកទទួលខុសត្រូវ (មួយបន្ទាត់ម្នាក់)</label><textarea data-r="resp" rows="2" cols="26">${esc(D.resp)}</textarea></div>
+ <div class="row"><button class="p" id="rw">Word (.docx)</button><button class="p" id="rpdf">PDF / បោះពុម្ព</button>
+ <span style="color:var(--mu);font-size:13px">គណនាស្វ័យប្រវត្តិពី «១. ផែនការរំលោះសិស្ស»</span></div></div>
+ <div class="card noprint"><b>តារាងគណនា (ពី «១. ផែនការរំលោះសិស្ស»)</b> — ${D.pl?'<span style="color:#15803d">បានគណនារំលោះ ✔</span>':'<span style="color:#b91c1c">⚠ មិនទាន់ចុច «គណនារំលោះ» ក្នុង Tab ១</span>'}
+ <div class="scroll"><table class="t"><tr><th>ខែ</th><th>សិស្សត្រូវជួយ</th><th>សិស្សជួយបាន (រំលោះចុងខែ)</th><th>នៅសល់ខែបន្ទាប់</th></tr>`+
+ S.map(s=>`<tr><td>${mlab(s.m)}</td><td>${kn(s.t)} (ស្រី ${kn(s.tg)})</td><td>${kn(s.h)} (ស្រី ${kn(s.hg)})</td><td>${kn(s.left)}</td></tr>`).join('')+
+ `</table></div></div>
+ <div class="paper" id="rpaper">${rptHtml()}</div>`;
+ $('v4').innerHTML=h;$('rm').value=rmon()}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.r){D[t.dataset.r]=t.value;save();const p=$('rpaper');if(p)p.innerHTML=rptHtml()}
+ if(t.id=='rday'){D.rday=t.value;save();const p=$('rpaper');if(p)p.innerHTML=rptHtml()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='rm'){D.rm=+t.value;save();v4()}});
+document.addEventListener('click',e=>{const i=e.target.id;
+ if(i=='rw')rptWord();
+ else if(i=='rpdf'){if(!rlist().length){alert('គ្មានសិស្សរៀនយឺតក្នុងចន្លោះខែនេះ');return}
+  const o=D.ori;D.ori='p';applyPage();$('pr').innerHTML='<div class="pg">'+rptHtml()+'</div>';document.body.classList.add('pa');
+  const end=()=>{document.body.classList.remove('pa');$('pr').innerHTML='';D.ori=o;applyPage()};window.addEventListener('afterprint',end,{once:true});
+  try{window.print()}catch(_){end();alert('បោះពុម្ពមិនបាន')}}});
+async function rptWord(){if(!rlist().length){alert('គ្មានសិស្សរៀនយឺតក្នុងចន្លោះខែនេះ');return}
+ if(typeof JSZip=='undefined'){alert('JSZip មិនបានផ្ទុក');return}
+ const S=rlist().map(rstat),dt=rdate(),W=[900,1800,2500,2500,2766],TW=W.reduce((a,b)=>a+b);
+ const M='Khmer OS Muol Light',B='Khmer OS Siemreap';
+ const P=(t,o={})=>`<w:p><w:pPr><w:spacing w:before="0" w:after="${o.af||0}" w:line="276" w:lineRule="auto"/>${o.ind?`<w:ind w:left="${o.ind}"/>`:''}<w:jc w:val="${o.l?'left':'center'}"/></w:pPr>${t===''?'':`<w:r>${rp(o.f||B,0,0,o.z||20)}<w:t xml:space="preserve">${X(t)}</w:t></w:r>`}</w:p>`;
+ const C=(w,ps,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.sp?`<w:gridSpan w:val="${o.sp}"/>`:''}${o.vm?`<w:vMerge${o.vm=='r'?' w:val="restart"':''}/>`:''}<w:vAlign w:val="center"/></w:tcPr>${ps||'<w:p/>'}</w:tc>`;
+ const hd=t=>P(t,{f:M,z:20}),R=(cs,h)=>`<w:tr><w:trPr><w:cantSplit/>${h?`<w:trHeight w:val="${h}"/>`:''}</w:trPr>${cs}</w:tr>`;
+ let rows=R(C(W[0],hd('ល.រ'),{vm:'r'})+C(W[1],hd('ខែ'),{vm:'r'})+C(W[2]+W[3],P('ចំនួនសិស្ស',{f:M})+P('(បញ្ជីសិស្សជូនភ្ជាប់)',{f:M}),{sp:2})+C(W[4],hd('អ្នកទទួលខុសត្រូវ'),{vm:'r'}),624)+
+  R(C(W[0],'',{vm:'c'})+C(W[1],'',{vm:'c'})+C(W[2],hd('សិស្សត្រូវជួយ'))+C(W[3],hd('សិស្សជួយបាន'))+C(W[4],'',{vm:'c'}));
+ const L=a=>a.map(t=>P(t,{l:1})).join(''),rs=rresp();
+ S.forEach((s,i)=>{rows+=R(C(W[0],P(kn(i+1)))+C(W[1],P(MN[s.m-1]))+C(W[2],L(rcell(s.t,s.tg)))+C(W[3],L(rcell(s.h,s.hg)))+C(W[4],L(rs)),480)});
+ const bd=['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('');
+ const tbl=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
+ const body=P('ព្រះរាជាណាចក្រកម្ពុជា',{f:M,z:24})+P('ជាតិ សាសនា ព្រះមហាក្សត្រ',{f:M,z:24})+
+  P(D.org,{f:M,z:24,l:1})+P(D.school,{f:M,z:24,l:1})+P('………………..',{f:M,z:24,l:1})+
+  P('របាយការណ៍របស់គ្រូ ថ្នាក់ទី '+D.rg,{f:M,z:24})+P('ប្រចាំឆ្នាំ'+ryears(),{f:M,z:24,af:160})+tbl+P('')+
+  P(dt[0],{ind:5000,z:22})+P(dt[1],{ind:5000,z:22})+P(D.role,{ind:5000,z:22,f:M})+P('')+P('')+P('')+P(D.teacher,{ind:5000,z:22,f:M});
+ const z=new JSZip(),N='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${N}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="720" w:bottom="1134" w:left="720" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+ saveF(`របាយការណ៍គ្រូ_${D.sy}.docx`,await z.generateAsync({type:'blob'}))}
+
+let cur='v1';
+function show(v){cur=v;if(v=='v4')v4();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==v));
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('hidden',e.id!=v));}
+function render(){v1();v2();v3();show(cur)}
+
+const applyPage=()=>{let st=$('pgst');if(!st){st=document.createElement('style');st.id='pgst';document.head.appendChild(st)}st.textContent='@page{size:A4 '+(D.ori=='l'?'landscape':'portrait')+';margin:12mm}'};
+$('ori').value=D.ori;applyPage();$('ori').onchange=e=>{D.ori=e.target.value;save();applyPage()};
+$('bm').innerHTML=MN.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');$('bm').value=D.b;
+$('bm').onchange=e=>{D.b=+e.target.value;setSO();D.s=D.b;D.e=SO[11];D.month=D.b;D.help={};D.cu={};D.ord={};D.pl=0;D.st.forEach(s=>{s.kx=13;s.mx=13});save();$('mo').innerHTML=mopts();$('mo').value=D.month;render()};
+$('mo').innerHTML=mopts();$('mo').value=D.month;$('sy').value=D.sy;
+$('mo').onchange=e=>{D.month=+e.target.value;save();v2();v3()};
+$('sy').oninput=e=>{D.sy=e.target.value;save();$('mo').innerHTML=mopts();$('mo').value=D.month;v1();v2();v3()};
+$('nav').onclick=e=>{if(e.target.dataset.v)show(e.target.dataset.v)};
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){D[t.dataset.k]=t.value}
+ else if(t.dataset.f){const s=D.st[+t.dataset.i];s[t.dataset.f]=t.type=='checkbox'?(t.checked?1:0):t.value}
+ else if(t.dataset.nk){D.notes[t.dataset.nk]=t.textContent}
+ else if(t.dataset.hi!==undefined){const r=D.help[hkey()][+t.dataset.hi];r[t.dataset.hf]=t.dataset.hf=='t'?t.textContent.replace(/\s*×$/,'').trim():t.textContent;if(t.dataset.hf=='t')r.m=1}
+ save()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.cl){const k=D.sy+'|'+t.dataset.cl;if(t.checked)D.cl[k]=1;else delete D.cl[k];save();render();return}
+if(t.id=='ps'){D.s=+t.value;D.pl=0;save();v1()}if(t.id=='pe'){D.e=+t.value;D.pl=0;save();v1()}
+ if(t.dataset.cu){(D.cu.all=D.cu.all||{})[t.dataset.m]=t.value===''?null:+t.value;apply(false)}
+ if(t.dataset.f){D.pl=0;save();v1();v2();v3();show(cur)}});
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.id=='add'){D.st.push({id:D.nid++,n:'',sx:'ប្រុស',kh:1,ma:1,kx:13,mx:13});D.pl=0;save();render()}
+ else if(t.dataset.del!==undefined){D.st.splice(+t.dataset.del,1);D.pl=0;save();render()}
+ else if(t.id=='calc')apply(true);
+ else if(t.id=='clcu'){D.cu={};apply(false)}
+ else if(t.id=='rst')resetPlan();
+ else if(t.id=='gen')gen();
+ else if(t.id=='addrow'){(D.help[hkey()]=D.help[hkey()]||[]).push({d:'',t:'',m:1});save();v3()}
+ else if(t.dataset.rm!==undefined){D.help[hkey()].splice(+t.dataset.rm,1);save();v3()}
+ else if(t.tagName!='INPUT'){const tr=t.closest('tr[data-go]');if(tr){D.month=+tr.dataset.go;$('mo').value=D.month;save();v2();v3();show('v2')}}});
+
+const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function range(){const a=Math.min(pos(D.s),pos(D.e)),b=Math.max(pos(D.s),pos(D.e)),r=[];for(let k=a;k<=b;k++)if(!isCl(SO[k]))r.push(SO[k]);return r}
+function prep(m){const k=D.sy+'|'+m;if(!(D.help[k]||[]).length)genMonth(m);return{p:present(m),rows:D.help[k]||[],last:new Date(yr(m),m,0).getDate()}}
+const T1=m=>'បញ្ជីឈ្មោះសិស្សរៀនយឺតតាមមុខវិជ្ជា ប្រចាំខែ'+MN[m-1]+' ឆ្នាំ'+kn(yr(m)),T2=m=>'លទ្ធផលការជួយសិស្សរៀនយឺតប្រចាំខែ'+MN[m-1]+' ឆ្នាំ'+kn(yr(m));
+const BR='<br clear="all" style="page-break-before:always;mso-break-type:page-break">';
+function pagesHtml(){const out=[];range().forEach(m=>{const{p,rows,last}=prep(m);
+ const sg=d=>`<table style="margin-top:16px"><tr><td style="border:none;width:50%"><br><br>បានឃើញ និងឯកភាព<br>នាយកសាលា</td><td style="border:none">${dl2(m,d).map(X).join('<br>')}<br>គ្រូប្រចាំថ្នាក់<br><br><br>${X(D.teacher)}</td></tr></table>`;
+ out.push(`<h2>${T1(m)}</h2><table><tr><th>ល.រ</th><th>គោត្តនាម និងនាម</th><th>ភេទ</th><th>ភាសាខ្មែរ</th><th>គណិតវិទ្យា</th><th>ផ្សេងៗ</th></tr>`+
+  p.map((s,i)=>`<tr><td>${kn(i+1)}</td><td class="l">${X(s.n)}</td><td>${s.sx}</td><td>${inK(s,m)?'√':''}</td><td>${inM(s,m)?'√':''}</td><td>${X(D.notes[D.sy+'|'+m+'|'+s.id]||'')}</td></tr>`).join('')+`</table>${sg(1)}`);
+ out.push(`<h2>${T2(m)}</h2><table><tr><th style="width:35%">កាលបរិច្ឆេទ</th><th>សកម្មភាព</th></tr>`+rows.map(r=>`<tr><td style="white-space:pre-line">${X(r.d)}</td><td class="l">${X(rowT(r,m))}</td></tr>`).join('')+`</table>${sg(last)}`)});
+ return out.map(x=>'<div class="pg">'+x+'</div>').join('')}
+const STY="h2{font-family:'Khmer OS Muol Light','Moul',serif;font-size:16pt;text-align:center;text-decoration:underline;font-weight:normal}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:5px;text-align:center}td.l{text-align:left}body{font-family:'Khmer OS Siemreap','Noto Sans Khmer',sans-serif;font-size:12pt}.pg{break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}tr{break-inside:avoid}@page{size:A4 landscape;margin:12mm}";
+async function saveF(name,data){let d;try{d=await claude.use('downloads')}catch(e){}
+ if(!d){const b=data instanceof Blob?data:new Blob([data],{type:'text/html;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
+ try{await d.save({filename:name,data})}catch(e){if(e&&e.code!='declined')alert('ទាញយកមិនបាន: '+(e.code||e))}}
+function noData(){if(range().some(m=>present(m).length))return false;alert('គ្មានសិស្សរៀនយឺតក្នុងចន្លោះខែដែលបានកំណត់');return true}
+function xHtml(){if(noData())return;saveF(`សិស្សរៀនយឺត_${D.sy}.html`,`<!DOCTYPE html><html lang="km"><head><meta charset="utf-8"><style>${STY.replace('landscape',D.ori=='l'?'landscape':'portrait')}</style></head><body>${pagesHtml()}</body></html>`)}
+function xPdf(){if(noData())return;$('pr').innerHTML=pagesHtml();document.body.classList.add('pa');
+ const end=()=>{document.body.classList.remove('pa');$('pr').innerHTML=''};window.addEventListener('afterprint',end,{once:true});
+ try{window.print()}catch(e){end();alert('បោះពុម្ពមិនបាន សូមប្រើប៊ូតុង HTML ហើយបើកក្នុងកម្មវិធីរុករកដើម្បីរក្សាទុកជា PDF')}}
+const rp=(f,b,u,z)=>`<w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:cs="${f}"/>${b?'<w:b/><w:bCs/>':''}${u?'<w:u w:val="single"/>':''}<w:sz w:val="${z}"/><w:szCs w:val="${z}"/></w:rPr>`;
+const wp=(t,o={})=>`<w:p><w:pPr>${o.pb?'<w:pageBreakBefore/>':''}<w:spacing w:before="0" w:after="${o.af||0}"/><w:jc w:val="${o.l?'left':'center'}"/></w:pPr>${t===''?'':`<w:r>${rp(o.f||'Khmer OS Siemreap',o.b,o.u,o.z||24)}<w:t xml:space="preserve">${X(t)}</w:t></w:r>`}</w:p>`;
+const wt=(ws,rows,nb)=>`<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a,b)=>a+b)}" w:type="dxa"/>${nb?'':'<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('')+'</w:tblBorders>'}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map(r=>`<w:tr>${r.map((c,i)=>`<w:tc><w:tcPr><w:tcW w:w="${ws[i]}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${c||wp('')}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
+async function xWord(){if(noData())return;if(typeof JSZip=='undefined'){alert('JSZip មិនបានផ្ទុក');return}
+ let b='',first=true;
+ range().forEach(m=>{const{p,rows,last}=prep(m);
+  const W=D.ori=='l'?15398:10466,sc=a=>{const t=a.reduce((x,y)=>x+y);return a.map(v=>Math.round(v*W/t))};
+  const sg=d=>wt(sc([7000,8398]),[[wp('')+wp('')+wp('បានឃើញ និងឯកភាព')+wp('នាយកសាលា'),dl2(m,d).map(t=>wp(t)).join('')+wp('គ្រូប្រចាំថ្នាក់')+wp('')+wp('')+wp(D.teacher)]],1);
+  const ttl=(t)=>{const r=wp(t,{f:'Khmer OS Muol Light',u:1,z:28,af:200,pb:!first});first=false;return r};
+  b+=ttl(T1(m))+wt(sc([900,5600,1500,2400,2400,2598]),[['ល.រ','គោត្តនាម និងនាម','ភេទ','ភាសាខ្មែរ','គណិតវិទ្យា','ផ្សេងៗ'].map(t=>wp(t,{b:1})),...p.map((s,i)=>[wp(kn(i+1)),wp(s.n,{l:1}),wp(s.sx),wp(inK(s,m)?'√':''),wp(inM(s,m)?'√':''),wp(D.notes[D.sy+'|'+m+'|'+s.id]||'')])])+wp('')+sg(1)+
+   ttl(T2(m))+wt(sc([5000,10398]),[[wp('កាលបរិច្ឆេទ',{b:1}),wp('សកម្មភាព',{b:1})],...rows.map(r=>[r.d.split('\n').map(t=>wp(t)).join(''),wp(rowT(r,m),{l:1})])])+wp('')+sg(last)});
+ const z=new JSZip(),N='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${N}><w:body>${b}<w:sectPr>${D.ori=='l'?'<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>':'<w:pgSz w:w="11906" w:h="16838"/>'}<w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+ saveF(`សិស្សរៀនយឺត_${D.sy}.docx`,await z.generateAsync({type:'blob'}))}
+$('hp').onclick=()=>{const m=D.month;if(!present(m).length){alert('គ្មានសិស្សក្នុងខែនេះ');return}
+ $('pr').innerHTML=pagesHtmlOne(m);document.body.classList.add('pa');const end=()=>{document.body.classList.remove('pa');$('pr').innerHTML=''};window.addEventListener('afterprint',end,{once:true});try{window.print()}catch(e){end()}};
+function pagesHtmlOne(m){const a=[D.s,D.e];D.s=D.e=m;const h=pagesHtml();[D.s,D.e]=a;return h}
+document.addEventListener('click',e=>{const i=e.target.id;if(i=='xw')xWord();else if(i=='xp')xPdf();else if(i=='xh')xHtml();else if(i=='impadd')doImp($('imp').value,0);else if(i=='imprep')doImp($('imp').value,1)});
+/* បម្លែងទិន្នន័យចាស់ (ឈ្មោះចៃដន្យ) ឱ្យតាមតារាងបច្ចុប្បន្ន */
+Object.keys(D.help||{}).forEach(k=>{const[y,mm]=k.split('|'),rows=D.help[k]||[];
+ if(y==D.sy&&rows.length&&rows.some(r=>r.sub===undefined&&!r.m)){const ds=rows.map(r=>r.d).filter(x=>x&&x.trim());if(ds.length)genMonth(+mm,ds)}});
+save();
+render();
+</script>
+</body>
+</html>

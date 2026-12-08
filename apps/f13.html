@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>កម្មវិធីកែPDF V1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@300..700&family=Noto+Sans+Khmer:wght@400..700&family=Noto+Serif+Khmer:wght@400..700&family=Hanuman:wght@400;700&family=Siemreap&family=Moul&family=Koulen&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+/*
+VOICE: calm, practical office tool for teachers — clear Khmer labels, no clutter
+IDEA: a paper desk: grey desk, white sheets, tools at hand
+PICTURE: the PDF page itself, large in the middle
+COLOUR and TYPE: white panels, ink #1b1f24, Cambodian red #c8102e for the main action, blue #0b4ea2 for selection; Kantumruy Pro UI, Moul brand
+LAYOUT: top bar · page thumbs · tool rail · desk · properties panel; bottom sheet on phones
+*/
+:root{--red:#c8102e;--blue:#0b4ea2;--ink:#1b1f24;--mut:#5d6672;--line:#dfe3e8;--ws:#e6e9ee;--soft:#f5f6f8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:15px/1.5 'Kantumruy Pro','Noto Sans Khmer',sans-serif;color:var(--ink);display:grid;grid-template-rows:auto 1fr;overflow:hidden;background:#fff}
+button,input,select{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:#fff;z-index:5}
+.brand{font-family:Moul,serif;color:var(--red);font-size:15px;margin-right:6px;white-space:nowrap}
+.b{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 12px;min-height:38px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b:hover{background:var(--soft)}
+.b:disabled{opacity:.4;cursor:default}
+.b.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.b.pri:hover{background:#a90d26}
+.b svg{width:18px;height:18px}
+.sep{width:1px;height:26px;background:var(--line);margin:0 2px}
+.grow{flex:1}
+#zoomv{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+#pinfo{color:var(--mut);font-size:13px;white-space:nowrap}
+select.q{border:1px solid var(--line);border-radius:9px;min-height:38px;padding:0 8px;background:#fff}
+main{display:grid;grid-template-columns:150px 60px minmax(0,1fr) 270px;min-height:0}
+#thumbs{overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:12px 14px}
+.th{margin-bottom:14px;cursor:pointer;text-align:center}
+.tc{position:relative}
+.th canvas{width:100%;display:block;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);border-radius:2px}
+.th.cur canvas{outline:2.5px solid var(--red);outline-offset:2px}
+.tn{font-size:12px;color:var(--mut);margin-top:3px}
+.ops{position:absolute;top:4px;right:4px;display:none;flex-direction:column;gap:3px}
+.th:hover .ops{display:flex}
+.ops button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.ops button:hover{background:var(--ink);color:#fff}
+.ops svg{width:14px;height:14px}
+#tools{display:flex;flex-direction:column;gap:4px;padding:10px 7px;border-right:1px solid var(--line);background:#fff;overflow:auto}
+.tool{width:46px;min-height:46px;border-radius:11px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:4px 0;gap:1px}
+.tool span{font-size:10px;line-height:1.2;color:var(--mut)}
+.tool:hover{background:var(--soft)}
+.tool.on{background:var(--ink);color:#fff}.tool.on span{color:#d6dae0}
+.tool svg{width:22px;height:22px}
+#ws{overflow:auto;background:var(--ws);position:relative}
+#pages{display:flex;flex-direction:column;align-items:center;gap:34px;padding:28px 28px 60px;min-width:max-content}
+.page{position:relative;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.16),0 8px 24px rgba(0,0,0,.08);touch-action:none}
+.page canvas.pdf{position:absolute;inset:0;width:100%;height:100%}
+.hits,.layer{position:absolute;inset:0}
+.layer{pointer-events:none}
+.hits{display:none}
+body.t-edit .hits{display:block}
+.hit{position:absolute;border:1px dashed rgba(11,78,162,.4);cursor:text;border-radius:2px}
+.hit:hover{border:1.5px solid var(--blue);background:rgba(11,78,162,.1)}
+.pno{position:absolute;top:100%;left:0;right:0;text-align:center;font-size:12px;color:var(--mut);padding-top:6px}
+body.t-text .page{cursor:text}
+body.t-white .page,body.t-rect .page,body.t-hl .page,body.t-draw .page{cursor:crosshair}
+.obj{position:absolute;pointer-events:auto;cursor:move}
+.obj.sel{outline:1.5px solid var(--blue);outline-offset:1px}
+.obj.editing{cursor:text;outline:1.5px dashed var(--blue)}
+.obj .h{display:none;position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#fff;border:2px solid var(--blue);border-radius:4px;cursor:nwse-resize}
+.obj.sel .h{display:block}
+.obj img{width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+.txt{outline:none}
+.txt:empty::before{content:'វាយអក្សរនៅទីនេះ…';color:#9aa3ad}
+.preview{position:absolute;border:1.5px dashed var(--blue);background:rgba(11,78,162,.06);pointer-events:none}
+#panel{border-left:1px solid var(--line);overflow:auto;padding:14px 16px 24px;background:#fff}
+#panel h3{font-size:15px;margin:0 0 10px;font-weight:600}
+.sec{display:none;margin-bottom:18px}
+.sec.on{display:block}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.row>label{font-size:13px;color:var(--mut);width:100%;margin-bottom:-4px}
+.row select,.row input[type=number]{flex:1;border:1px solid var(--line);border-radius:8px;min-height:38px;padding:0 8px;background:#fff;font-size:15px}
+.row input[type=color]{width:44px;height:38px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff;cursor:pointer}
+.row input[type=range]{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;min-width:38px;min-height:36px;cursor:pointer;padding:0 8px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 11px;cursor:pointer;font-size:14px;min-height:34px}
+.chip:hover{background:var(--soft)}
+.hint{font-size:13.5px;color:var(--mut)}
+.hint kbd{font:12px/1 ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:var(--soft);color:var(--ink)}
+.hint li{margin-bottom:5px}
+.hint ul{padding-left:18px;margin:6px 0}
+.danger{color:var(--red)}
+#empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px}
+.drop{width:min(560px,100%);background:#fff;border:2px dashed #b9c1cb;border-radius:18px;padding:40px 28px;text-align:center}
+.drop.over{border-color:var(--red);background:#fff6f7}
+.drop h2{font-family:Moul,serif;font-weight:400;font-size:22px;color:var(--red);margin:0 0 6px;line-height:1.6}
+.drop p{color:var(--mut);margin:0 0 20px}
+.drop .big{font-size:17px;padding:10px 22px;min-height:48px}
+.drop small{display:block;margin-top:18px;color:var(--mut);font-size:13px}
+.ill{width:120px;height:96px;margin:0 auto 10px;display:block}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#busy{position:fixed;inset:0;background:rgba(20,24,30,.45);display:none;place-items:center;z-index:60}
+#busy.on{display:grid}
+#busy div{background:#fff;padding:20px 28px;border-radius:14px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(20,24,30,.5);display:none;place-items:center;z-index:40;padding:16px}
+.modal.on{display:grid}
+.card{background:#fff;border-radius:16px;padding:18px;width:min(640px,100%)}
+.card h3{margin:0 0 10px;font-size:17px}
+#sigc{width:100%;height:220px;border:1px solid var(--line);border-radius:10px;background:#fff linear-gradient(transparent 170px,#cfd5dc 170px,#cfd5dc 171px,transparent 171px);touch-action:none;cursor:crosshair;display:block}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+input[type=file]{display:none}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--blue);background:#f2f6fc}
+.opt input{margin-top:5px;accent-color:var(--blue)}
+.opt small{display:block;color:var(--mut);font-size:13px;line-height:1.5}
+.sub{font-size:13px;color:var(--mut);margin:14px 0 6px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:1000px){main{grid-template-columns:60px minmax(0,1fr) 250px}#thumbs{display:none}}
+@media(max-width:700px){
+ main{grid-template-columns:60px minmax(0,1fr);grid-template-rows:1fr auto}
+ #panel{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);max-height:36vh}
+ #tools{grid-row:1}
+ .top .lbl{display:none}
+}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body class="t-select">
+<header class="top">
+  <div class="brand">កម្មវិធីកែPDF V1</div>
+  <button class="b" id="bOpen" title="បើក PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">បើក PDF</span></button>
+  <button class="b" id="bInsert" title="បញ្ចូលទំព័រពី PDF ផ្សេងទៀត" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z M12 10v7 M8.5 13.5h7"/></svg><span class="lbl">បញ្ចូល PDF</span></button>
+  <span class="sep"></span>
+  <button class="b" id="bUndo" title="មិនធ្វើវិញ (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="b" id="bRedo" title="ធ្វើវិញ (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <span class="sep"></span>
+  <button class="b" id="bZo" title="បង្រួម">−</button>
+  <span id="zoomv">100%</span>
+  <button class="b" id="bZi" title="ពង្រីក">+</button>
+  <button class="b" id="bFit" title="ពេញទទឹង"><span class="lbl">ពេញទទឹង</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>
+  <span id="pinfo"></span>
+  <span class="grow"></span>
+  <select class="q" id="quality" title="គុណភាពអក្សរដែលបន្ថែម">
+    <option value="2">គុណភាព៖ ធម្មតា</option>
+    <option value="3" selected>គុណភាព៖ ល្អ</option>
+    <option value="4">គុណភាព៖ ខ្ពស់បំផុត</option>
+  </select>
+  <button class="b" id="bWord" disabled title="បម្លែងទៅជា Word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="m9 11 1.5 6 1.5-4 1.5 4 1.5-6"/></svg>Word</button>
+  <button class="b pri" id="bSave" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>រក្សាទុក PDF</button>
+</header>
+
+<main>
+  <aside id="thumbs"></aside>
+  <nav id="tools">
+    <button class="tool on" data-t="select" title="ជ្រើសរើស / ផ្លាស់ទី (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 8-6.5 1.8L9.5 19z"/></svg><span>ជ្រើស</span></button>
+    <button class="tool" data-t="edit" title="កែអក្សរដែលមានស្រាប់ក្នុង PDF (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg><span>កែដើម</span></button>
+    <button class="tool" data-t="text" title="បន្ថែមអក្សរ (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span>អក្សរ</span></button>
+    <button class="tool" data-t="white" title="គ្របពណ៌ស / លុប (W)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 9-9 6 6-6 6H6z"/><path d="M13 19h8"/></svg><span>លុប</span></button>
+    <button class="tool" data-t="hl" title="បន្លិច (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 13 7-7 4 4-7 7z"/><path d="m9 15-4 4h6l1-1"/></svg><span>បន្លិច</span></button>
+    <button class="tool" data-t="rect" title="ចតុកោណ / ប្រអប់ (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span>ប្រអប់</span></button>
+    <button class="tool" data-t="draw" title="គូរដោយដៃ (D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17c3-4 5 2 8-2s4-8 7-6 2 6-2 9"/></svg><span>គូរ</span></button>
+    <button class="tool" data-a="image" title="បញ្ចូលរូបភាព (I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 6-5 4 3 3-2 4 3"/></svg><span>រូបភាព</span></button>
+    <button class="tool" data-a="sign" title="ហត្ថលេខា (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17c4 0 5-10 8-10s-1 10 2 10 3-4 5-4M3 21h18"/></svg><span>ហត្ថលេខា</span></button>
+  </nav>
+
+  <section id="ws">
+    <div id="pages"></div>
+    <div id="empty">
+      <div class="drop" id="drop">
+        <svg class="ill" viewBox="0 0 120 96" fill="none"><rect x="22" y="8" width="62" height="80" rx="4" fill="#fff" stroke="#b9c1cb" stroke-width="2"/><rect x="36" y="14" width="62" height="80" rx="4" fill="#fff" stroke="#1b1f24" stroke-width="2"/><path d="M46 32h42M46 42h42M46 52h30" stroke="#b9c1cb" stroke-width="3" stroke-linecap="round"/><rect x="44" y="62" width="38" height="12" rx="2" fill="#c8102e" opacity=".15"/><path d="M48 68h28" stroke="#c8102e" stroke-width="3" stroke-linecap="round"/><path d="m90 58 14-14 6 6-14 14h-6z" fill="#0b4ea2"/></svg>
+        <h2>កែ និងបន្ថែមលើឯកសារ PDF</h2>
+        <p>ទម្លាក់ឯកសារ PDF នៅទីនេះ ឬចុចប៊ូតុងខាងក្រោម</p>
+        <button class="b pri big" id="bOpen2">ជ្រើសរើសឯកសារ PDF</button>
+        <div style="margin-top:10px"><button class="b" id="bBlank">ឬ ចាប់ផ្តើមលើក្រដាស A4 ទទេ</button></div>
+        <small>ឯកសាររបស់អ្នកមិនត្រូវបានផ្ញើទៅណាទេ — ដំណើរការទាំងអស់នៅក្នុងកម្មវិធីរុករករបស់អ្នក</small>
+      </div>
+    </div>
+  </section>
+
+  <aside id="panel">
+    <div class="sec on" id="secHint">
+      <h3>របៀបប្រើ</h3>
+      <div class="hint">
+        <ul>
+          <li><b>កែដើម</b> — ចុចលើអក្សរក្នុង PDF ដើម្បីកែ (គ្របពណ៌ស + អក្សរថ្មី)</li>
+          <li><b>អក្សរ</b> — ចុចកន្លែងណាមួយលើទំព័រ ដើម្បីវាយអក្សរខ្មែរ</li>
+          <li><b>លុប</b> — អូសគ្របលើអ្វីដែលចង់លុប</li>
+          <li>ចុចពីរដងលើប្រអប់អក្សរ ដើម្បីកែម្តងទៀត</li>
+          <li>អូសជ្រុងខាងស្តាំក្រោម ដើម្បីប្តូរទំហំ (ប្រអប់អក្សរនឹងចុះបន្ទាត់ស្វ័យប្រវត្តិ)</li>
+        </ul>
+        <p style="margin:12px 0 4px">ផ្លូវកាត់៖</p>
+        <ul>
+          <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> មិនធ្វើវិញ · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ធ្វើវិញ</li>
+          <li><kbd>Delete</kbd> លុបវត្ថុ · <kbd>Ctrl</kbd>+<kbd>D</kbd> ចម្លង</li>
+          <li><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> រំកិលបន្តិចៗ</li>
+          <li><kbd>Ctrl</kbd>+<kbd>S</kbd> រក្សាទុក PDF</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec" id="secText">
+      <h3>អក្សរ</h3>
+      <div class="row"><label for="pFont">ពុម្ពអក្សរ</label><select id="pFont"></select></div>
+      <div class="row"><label for="pSize">ទំហំ និងពណ៌</label><input type="number" id="pSize" min="4" max="200" step="0.5"><input type="color" id="pColor"></div>
+      <div class="row">
+        <div class="seg"><button id="pBold" title="ដិត"><b>ដ</b></button><button id="pItalic" title="ទ្រេត"><i>ទ</i></button></div>
+        <div class="seg" id="pAlign"><button data-v="left" title="តម្រឹមឆ្វេង">⇤</button><button data-v="center" title="កណ្តាល">≡</button><button data-v="right" title="តម្រឹមស្តាំ">⇥</button></div>
+      </div>
+      <div class="row"><label for="pLh">គម្លាតបន្ទាត់</label><input type="range" id="pLh" min="1" max="2.6" step="0.05"><span id="pLhV" style="width:36px;text-align:right"></span></div>
+      <div class="row"><label class="chk"><input type="checkbox" id="pBgOn"> ផ្ទៃខាងក្រោយ</label><input type="color" id="pBg"></div>
+      <div class="row"><label>បញ្ចូលរហ័ស</label>
+        <div class="chips">
+          <button class="chip" data-ins="✓">✓</button><button class="chip" data-ins="✗">✗</button><button class="chip" data-ins="●">●</button>
+          <button class="chip" data-ins="date">ថ្ងៃខែឆ្នាំ</button><button class="chip" id="toKh" title="ប្តូរលេខ 0-9 ទៅជាលេខខ្មែរ">១២៣</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" id="secShape">
+      <h3 id="shapeTitle">ប្រអប់</h3>
+      <div class="row"><label class="chk"><input type="checkbox" id="pFillOn"> ពណ៌ផ្ទៃ</label><input type="color" id="pFill"></div>
+      <div class="row"><label class="chk"><input type="checkbox" id="pStrokeOn"> បន្ទាត់ជុំវិញ</label><input type="color" id="pStroke"><input type="number" id="pSw" min="0.5" max="20" step="0.5" title="កម្រាស់"></div>
+      <div class="row"><label for="pOp">ភាពស្រអាប់</label><input type="range" id="pOp" min="0.1" max="1" step="0.05"></div>
+    </div>
+
+    <div class="sec" id="secDraw">
+      <h3>ប៊ិចគូរ</h3>
+      <div class="row"><label>ពណ៌ និងកម្រាស់</label><input type="color" id="pDColor"><input type="number" id="pDSw" min="0.5" max="20" step="0.5"></div>
+    </div>
+
+    <div class="sec" id="secObj">
+      <div class="row">
+        <button class="b" id="oFront" title="ដាក់ខាងមុខ">ខាងមុខ</button>
+        <button class="b" id="oBack" title="ដាក់ខាងក្រោយ">ខាងក្រោយ</button>
+        <button class="b" id="oDup" title="ចម្លង (Ctrl+D)">ចម្លង</button>
+        <button class="b danger" id="oDel" title="លុប (Delete)">លុប</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div class="modal" id="sigModal">
+  <div class="card">
+    <h3>គូរហត្ថលេខា</h3>
+    <canvas id="sigc"></canvas>
+    <div class="acts" style="justify-content:space-between">
+      <div class="row" style="margin:0">
+        <div class="seg" id="sigColor"><button data-v="#0b3fa8" class="on">ខៀវ</button><button data-v="#111111">ខ្មៅ</button></div>
+        <div class="seg" id="sigW"><button data-v="2">ស្តើង</button><button data-v="3.5" class="on">មធ្យម</button><button data-v="5">ក្រាស់</button></div>
+      </div>
+      <div class="row" style="margin:0">
+        <button class="b" id="sigClear">សម្អាត</button>
+        <button class="b" id="sigCancel">បោះបង់</button>
+        <button class="b pri" id="sigOk">ដាក់ចូល</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="docModal">
+  <div class="card">
+    <h3>បម្លែងទៅជា Word (.docx)</h3>
+    <label class="opt"><input type="radio" name="dm" value="edit" checked><div><b>អក្សរអាចកែបាន</b><small>ទាញអក្សរពី PDF រួមទាំងអក្សរដែលអ្នកបានកែ ឬបន្ថែម ទៅជាអក្សរក្នុង Word ដែលកែបាន។ ទំព័រស្កេនដែលគ្មានអក្សរ នឹងដាក់ជារូបភាព។</small></div></label>
+    <label class="opt"><input type="radio" name="dm" value="img"><div><b>រូបភាពដូចដើម ១០០%</b><small>ទំព័រនីមួយៗក្លាយជារូបភាព ដូច PDF បេះបិទ — ប៉ុន្តែមិនអាចកែអក្សរបាន</small></div></label>
+    <div id="docEditOpts">
+      <p class="sub">ពុម្ពអក្សរក្នុង Word</p>
+      <label class="opt"><input type="radio" name="df" value="embed" checked><div><b>បង្កប់ពុម្ពអក្សរក្នុងឯកសារ (ណែនាំ)</b><small>ពុម្ពអក្សរ Battambang និង Moul ត្រូវបានដាក់ចូលក្នុងឯកសារ Word ផ្ទាល់ — បើកលើកុំព្យូទ័រណាក៏មិនដាច់អក្សរ</small></div></label>
+      <label class="opt"><input type="radio" name="df" value="sys"><div><b>Khmer OS Siemreap / Khmer OS Muol Light</b><small>ឯកសារតូចជាង តែកុំព្យូទ័រដែលបើកត្រូវមានពុម្ពអក្សរទាំងនេះ</small></div></label>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="dFix" checked> កែលំដាប់ស្រៈ េ ែ ៃ ដែលទាញចេញពី PDF ខុស</label>
+    </div>
+    <div class="acts">
+      <button class="b" id="docCancel">បោះបង់</button>
+      <button class="b pri" id="docGo">បម្លែង និងទាញយក</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fOpen" accept="application/pdf,.pdf">
+<input type="file" id="fInsert" accept="application/pdf,.pdf">
+<input type="file" id="fImg" accept="image/*">
+<div id="toast"></div>
+<div id="busy"><div id="busyMsg">កំពុងដំណើរការ…</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const P=2; // text padding (pt)
+const A4=[595.28,841.89];
+const KH=/[ក-៿᧠-᧿]/;
+const FONTS=[
+ ['Battambang','បាត់ដំបង'],['Kantumruy Pro','កន្ទុំរុយ'],['Noto Sans Khmer','Noto Sans Khmer'],['Noto Serif Khmer','Noto Serif Khmer'],
+ ['Hanuman','ហនុមាន'],['Siemreap','សៀមរាប'],['Moul','មូល (ចំណងជើង)'],['Koulen','គូលេន'],
+ ['Khmer OS Siemreap','Khmer OS Siemreap (បើមានក្នុងម៉ាស៊ីន)'],['Khmer OS Battambang','Khmer OS Battambang (បើមាន)'],['Khmer OS Muol Light','Khmer OS Muol Light (បើមាន)'],
+ ['Arial','Arial'],['Times New Roman','Times New Roman']];
+const KHD='០១២៣៤៥៦៧៨៩';
+const MONTHS=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+const toKhNum=s=>String(s).replace(/[0-9]/g,d=>KHD[d]);
+
+let sources=[], pages=[], imgs={};
+let Z=1, tool='select', selId=null, editingId=null, fileName='ឯកសារ';
+let hist=[], fut=[], lastSnap='[]';
+let uid=1; const nid=()=>Date.now().toString(36)+'_'+(uid++);
+const def={font:'Battambang',size:14,color:'#000000',bold:false,italic:false,align:'left',lh:1.6,bg:null,
+ fill:null,stroke:'#c8102e',sw:1.5,opacity:1,dcolor:'#0b4ea2',dsw:2};
+const textCache={}, thumbCache={};
+
+/* ---------- helpers ---------- */
+const fam=f=>`"${f}", "Battambang", "Noto Sans Khmer", sans-serif`;
+const fontStr=(o,px)=>`${o.italic?'italic ':''}${o.bold?700:400} ${px}px ${fam(o.font)}`;
+const mctx=document.createElement('canvas').getContext('2d');
+function metrics(o){mctx.font=fontStr(o,o.size);const m=mctx.measureText('កខគ្កៀ Ágjy');
+ return {asc:m.fontBoundingBoxAscent??o.size*.95,desc:m.fontBoundingBoxDescent??o.size*.35};}
+function toast(msg,ms=2800){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms);}
+function busy(on,msg){$('#busy').classList.toggle('on',on);if(msg)$('#busyMsg').textContent=msg;}
+const getPage=id=>pages.find(p=>p.id===id);
+const pageEl=id=>$(`.page[data-id="${id}"]`);
+function findObj(id){for(const p of pages){const o=p.objs.find(o=>o.id===id);if(o)return [o,p];}return [null,null];}
+const objElOf=id=>$(`.obj[data-id="${id}"]`);
+const loadImg=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src;});
+function khDate(){const d=new Date();return `ថ្ងៃទី${toKhNum(d.getDate())} ខែ${MONTHS[d.getMonth()]} ឆ្នាំ${toKhNum(d.getFullYear())}`;}
+
+/* ---------- history ---------- */
+function commit(){hist.push(lastSnap);if(hist.length>100)hist.shift();lastSnap=JSON.stringify(pages);fut=[];updUI();}
+function resetHist(){hist=[];fut=[];lastSnap=JSON.stringify(pages);updUI();}
+function restore(s){const before=pages.map(p=>p.id).join();pages=JSON.parse(s);selId=null;editingId=null;
+ if(pages.map(p=>p.id).join()===before) pages.forEach(renderLayer); else {buildPages();renderThumbs();}
+ renderPanel();updUI();}
+function undo(){finishEditing();if(!hist.length)return;fut.push(lastSnap);lastSnap=hist.pop();restore(lastSnap);}
+function redo(){finishEditing();if(!fut.length)return;hist.push(lastSnap);lastSnap=fut.pop();restore(lastSnap);}
+function updUI(){const has=pages.length>0;$('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;
+ $('#bSave').disabled=!has;$('#bWord').disabled=!has;$('#bInsert').disabled=!has;$('#empty').style.display=has?'none':'grid';$('#zoomv').textContent=Math.round(Z*100)+'%';updPinfo();}
+
+/* ---------- loading ---------- */
+async function loadSource(file){
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ const doc=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+ const s=sources.push({name:file.name,bytes,doc})-1;const out=[];
+ for(let i=0;i<doc.numPages;i++){const p=await doc.getPage(i+1);const vp=p.getViewport({scale:1});
+  out.push({id:nid(),src:{s,i},w:vp.width,h:vp.height,objs:[]});}
+ return out;}
+async function openPdf(file,insert){
+ if(!file)return; if(!window.pdfjsLib||!window.PDFLib){toast('មិនអាចផ្ទុកបណ្ណាល័យបានទេ — សូមភ្ជាប់អ៊ីនធឺណិតម្តង រួចបើកឡើងវិញ',5000);return;}
+ busy(true,'កំពុងបើកឯកសារ…');
+ try{
+  if(!insert){sources=[];pages=[];imgs={};selId=null;editingId=null;fileName=file.name.replace(/\.pdf$/i,'');}
+  const np=await loadSource(file);
+  if(insert){const at=curIndex()+1;pages.splice(at,0,...np);buildPages();renderThumbs();commit();pageEl(np[0].id)?.scrollIntoView({block:'start'});toast(`បានបញ្ចូល ${toKhNum(np.length)} ទំព័រ`);}
+  else{pages=np;fitWidth(true);buildPages();renderThumbs();resetHist();$('#ws').scrollTop=0;toast(`បានបើក ${toKhNum(np.length)} ទំព័រ`);}
+ }catch(e){console.error(e);toast(/password/i.test(e.name+e.message)?'ឯកសារនេះមានពាក្យសម្ងាត់ — មិនអាចបើកបានទេ':'មិនអាចបើកឯកសារនេះបានទេ៖ '+e.message,5000);}
+ finally{busy(false);updUI();}
+}
+function startBlank(){sources=[];pages=[{id:nid(),src:null,w:A4[0],h:A4[1],objs:[]}];imgs={};fileName='ឯកសារថ្មី';fitWidth(true);buildPages();renderThumbs();resetHist();}
+
+/* ---------- page rendering ---------- */
+const io=new IntersectionObserver(ents=>{for(const en of ents)if(en.isIntersecting){const el=en.target;if(el.dataset.r!==String(Z)){el.dataset.r=String(Z);renderCanvas(el);}}},{root:$('#ws'),rootMargin:'800px 0px'});
+function buildPages(){
+ io.disconnect();const box=$('#pages');box.innerHTML='';
+ pages.forEach((pg,i)=>{const d=document.createElement('div');d.className='page';d.dataset.id=pg.id;
+  d.style.width=pg.w*Z+'px';d.style.height=pg.h*Z+'px';
+  d.innerHTML=`<canvas class="pdf"></canvas><div class="hits"></div><div class="layer"></div><div class="pno">ទំព័រ ${toKhNum(i+1)}</div>`;
+  box.appendChild(d);renderLayer(pg);io.observe(d);});
+ updUI();}
+async function renderCanvas(el){
+ const pg=getPage(el.dataset.id);if(!pg)return;const c=el.querySelector('canvas.pdf');
+ const dpr=Math.min(window.devicePixelRatio||1,2.5),s=Z*dpr;
+ const tmp=document.createElement('canvas');tmp.width=Math.floor(pg.w*s);tmp.height=Math.floor(pg.h*s);
+ const ctx=tmp.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,tmp.width,tmp.height);
+ if(pg.src){const p=await sources[pg.src.s].doc.getPage(pg.src.i+1);
+  await p.render({canvasContext:ctx,viewport:p.getViewport({scale:s})}).promise;
+  if(el.dataset.r!==String(Z))return;}
+ c.width=tmp.width;c.height=tmp.height;c.getContext('2d').drawImage(tmp,0,0);
+ if(pg.src)buildHits(pg,el);
+}
+/* ---------- own text extractor (reads /ActualText, so Khmer comes out right) ---------- */
+const PL=()=>PDFLib;
+const nmS=n=>n&&(n.decodeText?n.decodeText():String(n.asString?n.asString():n).replace(/^\//,''));
+function rawBytes(st){const L=PL();if(st instanceof L.PDFRawStream)return L.decodePDFRawStream(st).decode();if(st.getContents)return st.getContents();return new Uint8Array(0);}
+function u16(b){let s='';if(b.length>=2&&b[0]===0xFE&&b[1]===0xFF){for(let i=2;i+1<b.length;i+=2)s+=String.fromCharCode(b[i]<<8|b[i+1]);return s;}
+ if(b.length>=3&&b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF)return new TextDecoder().decode(b.subarray(3));return String.fromCharCode(...b);}
+const WS=new Set([0,9,10,12,13,32]),DL=new Set([40,41,60,62,91,93,123,125,47,37]);
+function tokenize(d,cb){let i=0;const n=d.length;const stack=[];
+ const push=v=>{if(stack.length)stack[stack.length-1].push(v);else cb(v);};
+ while(i<n){const c=d[i];
+  if(WS.has(c)){i++;continue;}
+  if(c===37){while(i<n&&d[i]!==10&&d[i]!==13)i++;continue;}
+  if(c===40){let depth=1,out=[];i++;while(i<n&&depth){let ch=d[i++];
+    if(ch===92){const e=d[i++];if(e===110)out.push(10);else if(e===114)out.push(13);else if(e===116)out.push(9);else if(e===98)out.push(8);else if(e===102)out.push(12);
+     else if(e>=48&&e<=55){let v=e-48;for(let k=0;k<2&&d[i]>=48&&d[i]<=55;k++)v=v*8+d[i++]-48;out.push(v&255);}
+     else if(e===13){if(d[i]===10)i++;}else if(e===10){}else out.push(e);continue;}
+    if(ch===40)depth++;else if(ch===41){depth--;if(!depth)break;}out.push(ch);}
+   push({s:Uint8Array.from(out)});continue;}
+  if(c===60){if(d[i+1]===60){i+=2;stack.push([]);stack[stack.length-1].dict=true;continue;}
+   i++;let h='';while(i<n&&d[i]!==62){if(!WS.has(d[i]))h+=String.fromCharCode(d[i]);i++;}i++;if(h.length%2)h+='0';
+   const b=new Uint8Array(h.length/2);for(let k=0;k<b.length;k++)b[k]=parseInt(h.substr(k*2,2),16);push({s:b,hex:true});continue;}
+  if(c===62&&d[i+1]===62){i+=2;const a=stack.pop();const o={};for(let k=0;k+1<a.length;k+=2)if(a[k]&&a[k].n)o[a[k].n]=a[k+1];push({d:o});continue;}
+  if(c===91){i++;stack.push([]);continue;}
+  if(c===93){i++;const a=stack.pop()||[];push(a);continue;}
+  if(c===47){i++;let s='';while(i<n&&!WS.has(d[i])&&!DL.has(d[i]))s+=String.fromCharCode(d[i++]);push({n:s.replace(/#([0-9a-fA-F]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16)))});continue;}
+  let s='';while(i<n&&!WS.has(d[i])&&!DL.has(d[i]))s+=String.fromCharCode(d[i++]);
+  if(!s){i++;continue;}
+  if(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)){push(parseFloat(s));continue;}
+  if(s==='true'||s==='false'||s==='null'){push(s==='true');continue;}
+  if(s==='ID'){i++;while(i<n&&!(WS.has(d[i-1])&&d[i]===69&&d[i+1]===73&&(i+2>=n||WS.has(d[i+2]))))i++;i+=2;cb({op:'EI'});continue;}
+  cb({op:s});}}
+function parseCMap(bytes){const map=new Map(),lens=new Set();let mode=null,buf=[];
+ const hexInt=b=>{let v=0;for(const x of b)v=v*256+x;return v;};
+ const dst=b=>{let s='';for(let k=0;k+1<b.length;k+=2)s+=String.fromCharCode(b[k]<<8|b[k+1]);if(b.length%2)s+=String.fromCharCode(b[b.length-1]);return s;};
+ tokenize(bytes,t=>{if(t&&t.op){const o=t.op;
+   if(o==='begincodespacerange'||o==='beginbfchar'||o==='beginbfrange'){mode=o;buf=[];}
+   else if(o==='endcodespacerange'){for(let k=0;k+1<buf.length;k+=2)lens.add(buf[k].s.length);mode=null;}
+   else if(o==='endbfchar'){for(let k=0;k+1<buf.length;k+=2){lens.add(buf[k].s.length);map.set(hexInt(buf[k].s),dst(buf[k+1].s||[]));}mode=null;}
+   else if(o==='endbfrange'){for(let k=0;k+2<buf.length;k+=3){const lo=hexInt(buf[k].s),hi=hexInt(buf[k+1].s),d=buf[k+2];lens.add(buf[k].s.length);
+     if(Array.isArray(d))d.forEach((x,j)=>{if(lo+j<=hi&&x.s)map.set(lo+j,dst(x.s));});
+     else if(d&&d.s){const base=Uint8Array.from(d.s);for(let c=lo;c<=hi&&c-lo<65536;c++){const b=Uint8Array.from(base);let carry=c-lo;for(let q=b.length-1;q>=0&&carry;q--){const v=b[q]+carry;b[q]=v&255;carry=v>>8;}map.set(c,dst(b));}}}mode=null;}
+   return;}
+  if(mode)buf.push(t);});
+ return {map,len:lens.size===1?[...lens][0]:lens.has(2)&&!lens.has(1)?2:lens.has(1)&&!lens.has(2)?1:0};}
+function fontInfo(fd,cache){
+ if(cache.has(fd))return cache.get(fd);const L=PL(),N=k=>L.PDFName.of(k);
+ const sub=nmS(fd.lookup(N('Subtype')))||'';let base=nmS(fd.lookup(N('BaseFont')))||'';
+ const info={base:base.replace(/^[A-Z]{6}\+/,''),two:false,uni:null,w:()=>500,serif:false,t3:sub==='Type3'};
+ const tu=fd.lookup(N('ToUnicode'));if(tu instanceof L.PDFRawStream){try{info.uni=parseCMap(rawBytes(tu));}catch{}}
+ if(sub==='Type0'){const enc=fd.lookup(N('Encoding'));info.two=true;
+  const df=fd.lookup(N('DescendantFonts'));const d0=df&&df.lookup(0);
+  if(d0){const dw=d0.lookup(N('DW'));const DW=dw?dw.asNumber():1000;const W=d0.lookup(N('W'));const m=new Map();
+   if(W){const a=W.asArray().map(x=>d0.context.lookup(x));for(let k=0;k<a.length;){const c1=a[k].asNumber();const nx=a[k+1];
+     if(nx instanceof L.PDFArray){nx.asArray().forEach((x,j)=>m.set(c1+j,d0.context.lookup(x).asNumber()));k+=2;}
+     else{const c2=nx.asNumber(),wv=a[k+2].asNumber();for(let c=c1;c<=c2&&c-c1<70000;c++)m.set(c,wv);k+=3;}}}
+   info.w=c=>m.has(c)?m.get(c):DW;const fdesc=d0.lookup(N('FontDescriptor'));if(fdesc){const fl=fdesc.lookup(N('Flags'));if(fl)info.serif=!!(fl.asNumber()&2);}}
+  if(info.uni&&info.uni.len===1)info.two=false;}
+ else{const fc=fd.lookup(N('FirstChar'));const ws=fd.lookup(N('Widths'));const fdesc=fd.lookup(N('FontDescriptor'));
+  const mw=fdesc&&fdesc.lookup(N('MissingWidth'));const MW=mw?mw.asNumber():(/courier/i.test(base)?600:500);
+  const FC=fc?fc.asNumber():0;const arr=ws?ws.asArray().map(x=>fd.context.lookup(x).asNumber()):[];
+  let sc=1;if(info.t3){const fm=fd.lookup(N('FontMatrix'));if(fm)sc=fm.lookup(0).asNumber()*1000;}
+  info.w=c=>((arr[c-FC]??MW)*sc);if(fdesc){const fl=fdesc.lookup(N('Flags'));if(fl)info.serif=!!(fl.asNumber()&2);}
+  if(/times|serif|roman|georgia|garamond/i.test(base)&&!/sans/i.test(base))info.serif=true;}
+ cache.set(fd,info);return info;}
+const mul=(a,b)=>[a[0]*b[0]+a[1]*b[2],a[0]*b[1]+a[1]*b[3],a[2]*b[0]+a[3]*b[2],a[2]*b[1]+a[3]*b[3],a[4]*b[0]+a[5]*b[2]+b[4],a[4]*b[1]+a[5]*b[3]+b[5]];
+async function extractItems(pg,vp){
+ const src=sources[pg.src.s];const L=PL(),N=k=>L.PDFName.of(k);
+ if(!src.lib)src.lib=await L.PDFDocument.load(src.bytes,{ignoreEncryption:true,updateMetadata:false});
+ const page=src.lib.getPage(pg.src.i);const out=[];const fcache=new Map();const vt=vp.transform;
+ const toV=(x,y)=>[vt[0]*x+vt[2]*y+vt[4],vt[1]*x+vt[3]*y+vt[5]];
+ const run=(bytes,res,ctm0,depth)=>{
+  let ctm=ctm0,gs=[],ts={font:null,fs:12,Tc:0,Tw:0,Th:1,TL:0,Ts:0},Tm=[1,0,0,1,0,0],Tlm=Tm,ops=[],mc=[],cur=null;
+  const fonts=res&&res.lookup(N('Font'));const xo=res&&res.lookup(N('XObject'));const props=res&&res.lookup(N('Properties'));
+  const flush=()=>{if(cur&&cur.str){out.push(cur);}cur=null;};
+  const pos=()=>{const T=mul(mul([ts.fs*ts.Th,0,0,ts.fs,0,ts.Ts],Tm),ctm);return T;};
+  const show=b=>{const f=ts.font;if(!f)return;const act=[...mc].reverse().find(m=>m.a!=null);
+   let k=0;while(k<b.length){let code,len=f.two?2:1;
+    if(f.uni&&f.uni.len===0){len=1;}
+    code=len===2?(b[k]<<8|(b[k+1]??0)):b[k];k+=len;
+    const T=pos();const [x,y]=toV(T[4],T[5]);const fh=Math.hypot(T[2],T[3])*Math.hypot(vt[0],vt[1]);
+    let ch;if(act){ch=act.used?'':act.a;act.used=true;}else ch=f.uni&&f.uni.map.has(code)?f.uni.map.get(code):(f.two?'':String.fromCharCode(code));
+    if(!cur){cur={str:'',x,base:y,fh,end:x,fname:f.base,serif:f.serif};}
+    cur.str+=ch;
+    const tx=((f.w(code)/1000)*ts.fs+ts.Tc+(len===1&&code===32?ts.Tw:0))*ts.Th;Tm=mul([1,0,0,1,tx,0],Tm);
+    const E=pos();const [ex,ey]=toV(E[4],E[5]);cur.end=cur.x+Math.hypot(ex-cur.x,ey-cur.base);cur.w=cur.end-cur.x;}};
+  tokenize(bytes,t=>{
+   if(!t||t.op===undefined){ops.push(t);return;}
+   const o=t.op,a=ops;ops=[];
+   switch(o){
+    case 'q':gs.push([ctm,{...ts}]);break;
+    case 'Q':{const g=gs.pop();if(g){ctm=g[0];ts=g[1];}break;}
+    case 'cm':if(a.length>=6)ctm=mul(a.slice(-6),ctm);break;
+    case 'BT':Tm=Tlm=[1,0,0,1,0,0];break;
+    case 'ET':flush();break;
+    case 'Tf':{flush();const fd=fonts&&fonts.lookup(N(a[0]?.n||''));ts.font=fd instanceof L.PDFDict?fontInfo(fd,fcache):null;ts.fs=a[1]||0;break;}
+    case 'Tc':ts.Tc=a[0]||0;break;case 'Tw':ts.Tw=a[0]||0;break;case 'Tz':ts.Th=(a[0]??100)/100;break;case 'TL':ts.TL=a[0]||0;break;case 'Ts':ts.Ts=a[0]||0;break;
+    case 'Td':flush();Tlm=mul([1,0,0,1,a[0]||0,a[1]||0],Tlm);Tm=Tlm;break;
+    case 'TD':flush();ts.TL=-(a[1]||0);Tlm=mul([1,0,0,1,a[0]||0,a[1]||0],Tlm);Tm=Tlm;break;
+    case 'Tm':flush();if(a.length>=6)Tm=Tlm=a.slice(-6);break;
+    case 'T*':flush();Tlm=mul([1,0,0,1,0,-ts.TL],Tlm);Tm=Tlm;break;
+    case 'Tj':if(a[0]?.s)show(a[0].s);break;
+    case "'":flush();Tlm=mul([1,0,0,1,0,-ts.TL],Tlm);Tm=Tlm;if(a[0]?.s)show(a[0].s);break;
+    case '"':flush();ts.Tw=a[0]||0;ts.Tc=a[1]||0;Tlm=mul([1,0,0,1,0,-ts.TL],Tlm);Tm=Tlm;if(a[2]?.s)show(a[2].s);break;
+    case 'TJ':for(const e of (Array.isArray(a[0])?a[0]:[])){if(e&&e.s)show(e.s);else if(typeof e==='number'){Tm=mul([1,0,0,1,-e/1000*ts.fs*ts.Th,0],Tm);if(e<-300)flush();}}break;
+    case 'BMC':mc.push({});break;
+    case 'BDC':{let p=a[1],at=null;if(p&&p.d){const v=p.d.ActualText;if(v&&v.s)at=u16(v.s);}
+     else if(p&&p.n&&props){const pd=props.lookup(N(p.n));const v=pd&&pd.lookup&&pd.lookup(N('ActualText'));if(v&&v.decodeText)at=v.decodeText();}
+     if(at!=null)flush();mc.push(at!=null?{a:at,used:false}:{});break;}
+    case 'EMC':{const m=mc.pop();if(m&&m.a!=null)flush();break;}
+    case 'Do':{if(depth>4||!xo)break;const x=xo.lookup(N(a[0]?.n||''));
+     if(x instanceof L.PDFRawStream&&nmS(x.dict.lookup(N('Subtype')))==='Form'){flush();const mx=x.dict.lookup(N('Matrix'));
+      const M=mx?mx.asArray().map(v=>x.dict.context.lookup(v).asNumber()):[1,0,0,1,0,0];const r2=x.dict.lookup(N('Resources'))||res;
+      run(rawBytes(x),r2,mul(M,ctm),depth+1);}break;}
+   }});
+  flush();};
+ const cs=page.node.Contents();const parts=cs instanceof L.PDFArray?cs.asArray().map(r=>src.lib.context.lookup(r)):cs?[cs]:[];
+ const chunks=parts.map(rawBytes);const tot=chunks.reduce((a,b)=>a+b.length+1,0);const all=new Uint8Array(tot);let off=0;
+ for(const c of chunks){all.set(c,off);off+=c.length;all[off++]=10;}
+ run(all,page.node.Resources(),[1,0,0,1,0,0],0);
+ return out.map(it=>({...it,w:it.w??0,end:it.end??it.x}));}
+async function getLines(pg){
+ const key=pg.src.s+':'+pg.src.i;if(textCache[key])return textCache[key];
+ const p=await sources[pg.src.s].doc.getPage(pg.src.i+1);const vp=p.getViewport({scale:1});
+ let items=null;try{items=(await extractItems(pg,vp)).filter(it=>it.str.trim());}catch(e){console.warn('extract',e);}
+ if(!items||!items.length){const tc=await p.getTextContent();
+  items=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{
+   const tx=pdfjsLib.Util.transform(vp.transform,it.transform);const fh=Math.hypot(tx[2],tx[3])||Math.hypot(tx[0],tx[1])||10;
+   const w=it.width>0?it.width:it.str.length*fh*.5;const st=tc.styles[it.fontName]||{};
+   return {str:it.str,x:tx[4],base:tx[5],fh,w,end:tx[4]+w,fname:'',serif:/serif/i.test(st.fontFamily||'')&&!/sans/i.test(st.fontFamily||'')};});}
+ items.sort((a,b)=>Math.abs(a.base-b.base)<Math.min(a.fh,b.fh)*.4?a.x-b.x:a.base-b.base);
+ const lines=[];let L=null;
+ for(const it of items){
+  if(L&&Math.abs(it.base-L.base)<L.fh*.4&&it.x-L.end<L.fh*1.2&&it.x>L.x-1){
+   const gap=it.x-L.end;if(gap>L.fh*.22&&!/\s$/.test(L.str)&&!/^\s/.test(it.str))L.str+=' ';
+   L.str+=it.str;L.end=Math.max(L.end,it.end);L.fh=Math.max(L.fh,it.fh);}
+  else{L={...it};lines.push(L);}}
+ lines.forEach(l=>{l.w=l.end-l.x;l.str=l.str.replace(/\s+$/,'');});
+ return textCache[key]=lines;}
+async function buildHits(pg,el){
+ const lines=await getLines(pg);const h=el.querySelector('.hits');h.innerHTML='';
+ lines.forEach((l,i)=>{const d=document.createElement('div');d.className='hit';d.dataset.i=i;d.title=l.str;
+  d.style.cssText=`left:${(l.x-1)*Z}px;top:${(l.base-l.fh*1.05)*Z}px;width:${(l.w+2)*Z}px;height:${l.fh*1.45*Z}px`;h.appendChild(d);});}
+
+function renderLayer(pg){const el=pageEl(pg.id);if(!el)return;const layer=el.querySelector('.layer');layer.innerHTML='';pg.objs.forEach(o=>layer.appendChild(objEl(o)));}
+function styleTxt(t,o){
+ t.style.font=fontStr(o,o.size*Z);t.style.lineHeight=o.lh;t.style.color=o.color;t.style.background=o.bg||'transparent';
+ t.style.padding=P*Z+'px';t.style.whiteSpace=o.w?'pre-wrap':'pre';t.style.overflowWrap=o.w?'anywhere':'normal';
+ t.style.textAlign=o.align;t.style.minWidth=o.size*Z+'px';}
+function objEl(o){
+ const e=document.createElement('div');e.className='obj'+(o.id===selId?' sel':'');e.dataset.id=o.id;
+ e.style.left=o.x*Z+'px';e.style.top=o.y*Z+'px';
+ if(o.type==='text'){const t=document.createElement('div');t.className='txt';styleTxt(t,o);t.textContent=o.text;e.appendChild(t);if(o.w)e.style.width=o.w*Z+'px';}
+ else{e.style.width=o.w*Z+'px';e.style.height=o.h*Z+'px';
+  if(o.type==='rect'){e.style.background=o.fill||'transparent';e.style.opacity=o.opacity??1;if(o.stroke&&o.sw>0)e.style.border=`${o.sw*Z}px solid ${o.stroke}`;}
+  else if(o.type==='image'){const im=document.createElement('img');im.src=imgs[o.img];im.draggable=false;e.appendChild(im);}
+  else if(o.type==='draw'){const d=o.pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+   e.innerHTML=`<svg viewBox="0 0 ${o.bw} ${o.bh}" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible;display:block"><path d="${d}" fill="none" stroke="${o.color}" stroke-width="${o.sw*Z}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;}}
+ const h=document.createElement('div');h.className='h';e.appendChild(h);return e;}
+function updateObjEl(o){const old=objElOf(o.id);if(!old)return;
+ if(o.id===editingId){const t=old.querySelector('.txt');styleTxt(t,o);old.style.width=o.w?o.w*Z+'px':'';old.style.left=o.x*Z+'px';old.style.top=o.y*Z+'px';return;}
+ old.replaceWith(objEl(o));}
+
+/* ---------- thumbnails ---------- */
+let thumbJob=0;
+const ic={up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',add:'<path d="M12 5v14M5 12h14"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'};
+const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>`;
+async function renderThumbs(){
+ const box=$('#thumbs');box.innerHTML='';const job=++thumbJob;
+ pages.forEach((pg,i)=>{const d=document.createElement('div');d.className='th';d.dataset.id=pg.id;
+  d.innerHTML=`<div class="tc"><canvas></canvas><div class="ops"><button data-op="up" title="ផ្លាស់ឡើងលើ">${svgI('up')}</button><button data-op="down" title="ផ្លាស់ចុះក្រោម">${svgI('down')}</button><button data-op="add" title="បន្ថែមទំព័រទទេបន្ទាប់">${svgI('add')}</button><button data-op="del" title="លុបទំព័រ">${svgI('del')}</button></div></div><div class="tn">${toKhNum(i+1)}</div>`;
+  box.appendChild(d);});
+ updPinfo();
+ for(const pg of pages){if(job!==thumbJob)return;const c=box.querySelector(`.th[data-id="${pg.id}"] canvas`);if(c)await drawThumb(pg,c);}}
+async function drawThumb(pg,c){
+ const tw=240,s=tw/pg.w;c.width=tw;c.height=Math.round(pg.h*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ if(!pg.src)return;const key=pg.src.s+':'+pg.src.i;
+ if(!thumbCache[key]){const off=document.createElement('canvas');off.width=c.width;off.height=c.height;const p=await sources[pg.src.s].doc.getPage(pg.src.i+1);
+  const ox=off.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,off.width,off.height);await p.render({canvasContext:ox,viewport:p.getViewport({scale:s})}).promise;thumbCache[key]=off;}
+ x.drawImage(thumbCache[key],0,0,c.width,c.height);}
+$('#thumbs').addEventListener('click',e=>{
+ const th=e.target.closest('.th');if(!th)return;const i=pages.findIndex(p=>p.id===th.dataset.id);const op=e.target.closest('button')?.dataset.op;
+ if(!op){pageEl(th.dataset.id)?.scrollIntoView({block:'start',behavior:'smooth'});return;}
+ finishEditing();
+ if(op==='up'&&i>0)[pages[i-1],pages[i]]=[pages[i],pages[i-1]];
+ else if(op==='down'&&i<pages.length-1)[pages[i+1],pages[i]]=[pages[i],pages[i+1]];
+ else if(op==='add')pages.splice(i+1,0,{id:nid(),src:null,w:pages[i].w,h:pages[i].h,objs:[]});
+ else if(op==='del'){if(pages.length===1){toast('ត្រូវមានយ៉ាងហោចណាស់មួយទំព័រ');return;}pages.splice(i,1);toast('បានលុបទំព័រ — ចុច Ctrl+Z ដើម្បីយកមកវិញ');}
+ else return;
+ buildPages();renderThumbs();commit();});
+
+/* ---------- current page / zoom ---------- */
+function curIndex(){const ws=$('#ws'),r=ws.getBoundingClientRect(),mid=r.top+r.height/2;let best=0,bd=1e9;
+ $$('.page').forEach((el,i)=>{const b=el.getBoundingClientRect();const d=mid<b.top?b.top-mid:mid>b.bottom?mid-b.bottom:0;if(d<bd){bd=d;best=i;}});return best;}
+function updPinfo(){if(!pages.length){$('#pinfo').textContent='';return;}const i=curIndex();$('#pinfo').textContent=`ទំព័រ ${toKhNum(i+1)}/${toKhNum(pages.length)}`;
+ $$('.th').forEach((t,k)=>t.classList.toggle('cur',k===i));}
+$('#ws').addEventListener('scroll',()=>{cancelAnimationFrame(updPinfo.r);updPinfo.r=requestAnimationFrame(updPinfo);});
+function zoomTo(z){finishEditing();const ws=$('#ws');const ry=(ws.scrollTop+ws.clientHeight/2)/Math.max(1,ws.scrollHeight);
+ Z=Math.min(4,Math.max(.25,z));buildPages();ws.scrollTop=ry*ws.scrollHeight-ws.clientHeight/2;}
+function fitWidth(silent){const ws=$('#ws');const mw=Math.max(...pages.map(p=>p.w),1);const z=Math.min(2,(ws.clientWidth-60)/mw);if(silent)Z=Math.max(.25,z);else zoomTo(z);}
+$('#bZi').onclick=()=>zoomTo(Z*1.2);$('#bZo').onclick=()=>zoomTo(Z/1.2);$('#bFit').onclick=()=>fitWidth();
+$('#ws').addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();clearTimeout(zoomTo.h);const z=Z*(e.deltaY<0?1.1:1/1.1);Z=Math.min(4,Math.max(.25,z));$('#zoomv').textContent=Math.round(Z*100)+'%';zoomTo.h=setTimeout(()=>zoomTo(Z),120);}},{passive:false});
+
+/* ---------- selection & tools ---------- */
+function select(id){selId=id;$$('.obj').forEach(e=>e.classList.toggle('sel',e.dataset.id===id));renderPanel();}
+function setTool(t){finishEditing();tool=t;document.body.className='t-'+t;$$('.tool[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t!=='select')select(null);else renderPanel();
+ if(t==='edit'&&pages.length){const pg=pages[curIndex()];if(pg?.src)getLines(pg).then(l=>toast(l.length?'ចុចលើអក្សរក្នុង PDF (ប្រអប់ដាច់ៗ) ដើម្បីកែ':'ទំព័រនេះជារូបភាពស្កេន គ្មានអក្សរឲ្យកែ — សូមប្រើ «លុប» រួច «អក្សរ» ជំនួស',4200));}}
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;if(b.dataset.t)setTool(b.dataset.t);else if(b.dataset.a==='image')pickImage();else if(b.dataset.a==='sign')openSig();});
+
+function addObj(pg,o,sel=true){pg.objs.push(o);pageEl(pg.id)?.querySelector('.layer').appendChild(objEl(o));if(sel)select(o.id);}
+function startEdit(o){
+ const el=objElOf(o.id);if(!el)return;editingId=o.id;select(o.id);el.classList.add('editing');const t=el.querySelector('.txt');
+ t.contentEditable='plaintext-only';if(t.contentEditable!=='plaintext-only')t.contentEditable='true';
+ t.focus();const r=document.createRange();r.selectNodeContents(t);if(!o.text)r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);
+ t.oninput=()=>{o.text=t.innerText.replace(/\n$/,'');};
+ t.onpaste=ev=>{ev.preventDefault();document.execCommand('insertText',false,(ev.clipboardData||window.clipboardData).getData('text/plain'));};}
+function finishEditing(){
+ if(!editingId)return;const [o,pg]=findObj(editingId);const el=objElOf(editingId);editingId=null;
+ if(!o)return;if(el){const t=el.querySelector('.txt');o.text=t.innerText.replace(/\n$/,'');}
+ if(!o.text.trim()){pg.objs=pg.objs.filter(x=>x!==o);el?.remove();if(selId===o.id)select(null);}else updateObjEl(o);
+ commit();}
+
+function ptIn(e,pe){const r=pe.getBoundingClientRect();return{x:(e.clientX-r.left)/Z,y:(e.clientY-r.top)/Z};}
+$('#pages').addEventListener('pointerdown',e=>{
+ if(e.button>0)return;const pe=e.target.closest('.page');if(!pe)return;const pg=getPage(pe.dataset.id);
+ const oe=e.target.closest('.obj');
+ if(oe&&!(tool==='draw'||tool==='white'||tool==='hl'||tool==='rect')||(oe&&oe.dataset.id===editingId)){onObjDown(e,oe);return;}
+ const hit=e.target.closest('.hit');
+ if(hit&&tool==='edit'){e.preventDefault();finishEditing();convertLine(pg,pe,textCache[pg.src.s+':'+pg.src.i][+hit.dataset.i]);return;}
+ finishEditing();const pt=ptIn(e,pe);
+ if(tool==='text'){e.preventDefault();const o={id:nid(),type:'text',text:'',font:def.font,size:def.size,color:def.color,bold:def.bold,italic:def.italic,align:def.align,lh:def.lh,bg:def.bg,w:null};
+  o.x=pt.x-P;o.y=pt.y-P-o.size*o.lh/2;addObj(pg,o);setTool('select');startEdit(o);return;}
+ if(tool==='white'||tool==='rect'||tool==='hl'){e.preventDefault();dragRect(e,pe,pg,pt);return;}
+ if(tool==='draw'){e.preventDefault();dragDraw(e,pe,pg,pt);return;}
+ select(null);});
+$('#pages').addEventListener('dblclick',e=>{const oe=e.target.closest('.obj');if(!oe)return;const [o]=findObj(oe.dataset.id);if(o?.type==='text'&&editingId!==o.id)startEdit(o);});
+
+function onObjDown(e,oe){
+ const [o]=findObj(oe.dataset.id);if(!o)return;if(editingId===o.id)return;
+ finishEditing();const was=selId===o.id;select(o.id);e.preventDefault();
+ const isH=e.target.classList.contains('h');const sx=e.clientX,sy=e.clientY;
+ const o0={x:o.x,y:o.y,w:o.w??objElOf(o.id).offsetWidth/Z,h:o.h};let moved=false;
+ const mv=ev=>{const dx=(ev.clientX-sx)/Z,dy=(ev.clientY-sy)/Z;if(Math.abs(dx)+Math.abs(dy)>.8)moved=true;if(!moved)return;
+  if(isH){if(o.type==='text')o.w=Math.max(o.size,o0.w+dx);else if(o.type==='image'){const r=o0.h/o0.w;o.w=Math.max(8,o0.w+dx);o.h=o.w*r;}else{o.w=Math.max(3,o0.w+dx);o.h=Math.max(3,o0.h+dy);}}
+  else{o.x=o0.x+dx;o.y=o0.y+dy;}
+  updateObjEl(o);};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
+  if(moved)commit();else if(was&&!isH&&o.type==='text')startEdit(o);};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);}
+
+function dragRect(e,pe,pg,st){
+ const pv=document.createElement('div');pv.className='preview';pe.querySelector('.layer').appendChild(pv);let r={x:st.x,y:st.y,w:0,h:0};
+ const mv=ev=>{const p=ptIn(ev,pe);r={x:Math.min(st.x,p.x),y:Math.min(st.y,p.y),w:Math.abs(p.x-st.x),h:Math.abs(p.y-st.y)};
+  pv.style.cssText=`left:${r.x*Z}px;top:${r.y*Z}px;width:${r.w*Z}px;height:${r.h*Z}px`;};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);pv.remove();
+  if(r.w<2||r.h<2)return;let o={id:nid(),type:'rect',...r};
+  if(tool==='white')Object.assign(o,{fill:sampleBg(pe,pg,r)||'#ffffff',stroke:null,sw:0,opacity:1});
+  else if(tool==='hl')Object.assign(o,{fill:'#ffe14d',stroke:null,sw:0,opacity:.4});
+  else Object.assign(o,{fill:def.fill,stroke:def.stroke,sw:def.sw,opacity:def.opacity});
+  addObj(pg,o);commit();};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);}
+
+function dragDraw(e,pe,pg,st){
+ const pts=[[st.x,st.y]];const layer=pe.querySelector('.layer');
+ const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible';
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('fill','none');path.setAttribute('stroke',def.dcolor);path.setAttribute('stroke-width',def.dsw*Z);path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
+ sv.appendChild(path);layer.appendChild(sv);
+ const mv=ev=>{const p=ptIn(ev,pe);pts.push([p.x,p.y]);path.setAttribute('d',pts.map((q,i)=>(i?'L':'M')+(q[0]*Z).toFixed(1)+' '+(q[1]*Z).toFixed(1)).join(''));};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);sv.remove();if(pts.length<2)return;
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x=Math.min(...xs),y=Math.min(...ys);const bw=Math.max(1,Math.max(...xs)-x),bh=Math.max(1,Math.max(...ys)-y);
+  addObj(pg,{id:nid(),type:'draw',x,y,w:bw,h:bh,bw,bh,pts:pts.map(p=>[p[0]-x,p[1]-y]),color:def.dcolor,sw:def.dsw},false);commit();};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);}
+
+function sampleBg(pe,pg,b){
+ const c=pe.querySelector('canvas.pdf');if(!pe.dataset.r||!c.width)return null;const s=c.width/pg.w;const x=c.getContext('2d',{willReadFrequently:true});
+ const pts=[[b.x-2,b.y-2],[b.x+b.w+2,b.y-2],[b.x-2,b.y+b.h+2],[b.x+b.w+2,b.y+b.h+2],[b.x+b.w/2,b.y-2],[b.x+b.w/2,b.y+b.h+2]];
+ const cols=pts.map(([px,py])=>{const X=Math.min(c.width-1,Math.max(0,Math.round(px*s))),Y=Math.min(c.height-1,Math.max(0,Math.round(py*s)));const d=x.getImageData(X,Y,1,1).data;return[d[0],d[1],d[2]];})
+  .sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));
+ const m=cols[Math.floor(cols.length*.6)];return '#'+m.map(v=>v.toString(16).padStart(2,'0')).join('');}
+
+function convertLine(pg,pe,l){
+ if(!l)return;const box={x:l.x-1.5,y:l.base-l.fh*1.05,w:l.w+3,h:l.fh*1.45};
+ const bg=sampleBg(pe,pg,box)||'#ffffff';const kh=KH.test(l.str);
+ const khFont=FONTS.slice(0,11).some(f=>f[0]===def.font)?def.font:'Battambang';
+ const o={id:nid(),type:'text',text:l.str,font:kh?khFont:(l.serif?'Times New Roman':'Arial'),size:Math.round(l.fh*2)/2,color:'#000000',bold:false,italic:false,align:'left',lh:1.3,bg:null,w:null};
+ const m=metrics(o);o.x=l.x-P;o.y=l.base-P-(o.size*o.lh-(m.asc+m.desc))/2-m.asc;
+ pg.objs.push({id:nid(),type:'rect',...box,fill:bg,stroke:null,sw:0,opacity:1});addObj(pg,o);renderLayer(pg);startEdit(o);
+ toast(kh||!/[^\x00-\x7F]/.test(l.str)?'វាយកែអក្សរ រួចចុចខាងក្រៅដើម្បីបញ្ចប់':'អក្សរដែលទាញចេញអាចមិនត្រឹមត្រូវ (ពុម្ពអក្សរចាស់) — សូមវាយឡើងវិញ',3600);}
+
+/* ---------- properties panel ---------- */
+$('#pFont').innerHTML=FONTS.map(f=>`<option value="${f[0]}" style="font-family:'${f[0]}'">${f[1]}</option>`).join('');
+function target(){if(selId){const [o]=findObj(selId);if(o)return o;}return null;}
+function renderPanel(){
+ const o=target();const type=o?o.type:({text:'text',edit:'text',rect:'rect',draw:'draw'})[tool];
+ $('#secHint').classList.toggle('on',!type);$('#secText').classList.toggle('on',type==='text');$('#secShape').classList.toggle('on',type==='rect');
+ $('#secDraw').classList.toggle('on',type==='draw');$('#secObj').classList.toggle('on',!!o);
+ const s=o||def;
+ if(type==='text'){$('#pFont').value=s.font;$('#pSize').value=s.size;$('#pColor').value=s.color;$('#pBold').classList.toggle('on',!!s.bold);$('#pItalic').classList.toggle('on',!!s.italic);
+  $$('#pAlign button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.align));$('#pLh').value=s.lh;$('#pLhV').textContent=(+s.lh).toFixed(2);$('#pBgOn').checked=!!s.bg;$('#pBg').value=s.bg||'#fff3b0';}
+ if(type==='rect'){$('#shapeTitle').textContent=o&&o.fill&&!o.stroke&&o.opacity>=1?'គ្របពណ៌ (លុប)':o&&o.opacity<1&&!o.stroke?'បន្លិច':'ប្រអប់';
+  $('#pFillOn').checked=!!s.fill;$('#pFill').value=s.fill||'#ffffff';$('#pStrokeOn').checked=!!s.stroke;$('#pStroke').value=s.stroke||'#c8102e';$('#pSw').value=s.sw||1.5;$('#pOp').value=s.opacity??1;}
+ if(type==='draw'){$('#pDColor').value=o?o.color:def.dcolor;$('#pDSw').value=o?o.sw:def.dsw;}}
+function apply(k,v,doCommit){const o=target();
+ if(o){if(o.type==='draw'){if(k==='dcolor')k='color';if(k==='dsw')k='sw';}o[k]=v;updateObjEl(o);if(doCommit)commit();}
+ else def[k]=v;}
+const bind=(id,k,f=x=>x)=>{const el=$(id);el.addEventListener('input',()=>apply(k,f(el.value)));el.addEventListener('change',()=>{if(target())commit();});};
+bind('#pFont','font');bind('#pSize','size',v=>Math.max(4,+v||12));bind('#pColor','color');bind('#pLh','lh',v=>+v);
+$('#pLh').addEventListener('input',()=>$('#pLhV').textContent=(+$('#pLh').value).toFixed(2));
+bind('#pDColor','dcolor');bind('#pDSw','dsw',v=>Math.max(.5,+v||2));bind('#pSw','sw',v=>Math.max(0,+v||0));bind('#pOp','opacity',v=>+v);
+bind('#pFill','fill');bind('#pStroke','stroke');bind('#pBg','bg');
+$('#pFill').addEventListener('input',()=>{$('#pFillOn').checked=true;});$('#pStroke').addEventListener('input',()=>{$('#pStrokeOn').checked=true;});$('#pBg').addEventListener('input',()=>{$('#pBgOn').checked=true;});
+$('#pFillOn').onchange=e=>apply('fill',e.target.checked?$('#pFill').value:null,true);
+$('#pStrokeOn').onchange=e=>apply('stroke',e.target.checked?$('#pStroke').value:null,true);
+$('#pBgOn').onchange=e=>apply('bg',e.target.checked?$('#pBg').value:null,true);
+$('#pBold').onclick=()=>{const v=!(target()||def).bold;apply('bold',v,true);$('#pBold').classList.toggle('on',v);};
+$('#pItalic').onclick=()=>{const v=!(target()||def).italic;apply('italic',v,true);$('#pItalic').classList.toggle('on',v);};
+$('#pAlign').onclick=e=>{const b=e.target.closest('button');if(!b)return;apply('align',b.dataset.v,true);$$('#pAlign button').forEach(x=>x.classList.toggle('on',x===b));};
+$('#panel').addEventListener('mousedown',e=>{if(e.target.closest('.chip,.seg button,#oFront,#oBack'))e.preventDefault();});
+$$('.chip[data-ins]').forEach(b=>b.onclick=()=>insertQuick(b.dataset.ins==='date'?khDate():b.dataset.ins));
+$('#toKh').onclick=()=>{if(editingId){const t=objElOf(editingId).querySelector('.txt');const [o]=findObj(editingId);o.text=toKhNum(t.innerText.replace(/\n$/,''));t.textContent=o.text;return;}
+ const o=target();if(o?.type==='text'){o.text=toKhNum(o.text);updateObjEl(o);commit();}else toast('សូមជ្រើសប្រអប់អក្សរជាមុនសិន');};
+function insertQuick(s){
+ if(editingId){document.execCommand('insertText',false,s);const [o]=findObj(editingId);o.text=objElOf(editingId).querySelector('.txt').innerText.replace(/\n$/,'');return;}
+ if(!pages.length)return;const pg=pages[curIndex()];const c=visibleCenter(pg);
+ const o={id:nid(),type:'text',text:s,font:def.font,size:def.size,color:def.color,bold:def.bold,italic:def.italic,align:def.align,lh:def.lh,bg:def.bg,w:null,x:c.x-20,y:c.y-10};
+ addObj(pg,o);commit();toast('អូសដើម្បីដាក់ត្រង់កន្លែងដែលចង់បាន');}
+function visibleCenter(pg){const pe=pageEl(pg.id),ws=$('#ws').getBoundingClientRect(),r=pe.getBoundingClientRect();
+ const top=Math.max(r.top,ws.top),bot=Math.min(r.bottom,ws.bottom);return{x:pg.w/2,y:Math.min(pg.h-40,Math.max(20,((top+bot)/2-r.top)/Z))};}
+
+function delSel(){const [o,pg]=findObj(selId);if(!o)return;pg.objs=pg.objs.filter(x=>x!==o);objElOf(o.id)?.remove();select(null);commit();}
+function dupSel(){const [o,pg]=findObj(selId);if(!o)return;const c=JSON.parse(JSON.stringify(o));c.id=nid();c.x+=10;c.y+=10;addObj(pg,c);commit();}
+function zSel(front){const [o,pg]=findObj(selId);if(!o)return;pg.objs=pg.objs.filter(x=>x!==o);front?pg.objs.push(o):pg.objs.unshift(o);renderLayer(pg);commit();}
+$('#oDel').onclick=delSel;$('#oDup').onclick=dupSel;$('#oFront').onclick=()=>zSel(true);$('#oBack').onclick=()=>zSel(false);
+
+/* ---------- images & signature ---------- */
+function pickImage(){if(!pages.length){toast('សូមបើក PDF ជាមុនសិន');return;}$('#fImg').value='';$('#fImg').click();}
+$('#fImg').onchange=e=>addImageFile(e.target.files[0]);
+async function addImageFile(f){if(!f)return;const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);});
+ let im=await loadImg(url);let src=url;const mx=1800;
+ if(Math.max(im.width,im.height)>mx){const k=mx/Math.max(im.width,im.height);const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);src=c.toDataURL(/png|gif|webp/.test(f.type)?'image/png':'image/jpeg',.9);}
+ placeImage(src,im.width/im.height,180);}
+function placeImage(src,ratio,wpt){const pg=pages[curIndex()];const id='i'+nid();imgs[id]=src;const w=Math.min(wpt,pg.w*.5),h=w/ratio;const c=visibleCenter(pg);
+ setTool('select');addObj(pg,{id:nid(),type:'image',img:id,x:c.x-w/2,y:c.y-h/2,w,h});commit();}
+const sig=$('#sigc');let sigCol='#0b3fa8',sigW=3.5,sigDirty=false;
+function openSig(){if(!pages.length){toast('សូមបើក PDF ជាមុនសិន');return;}$('#sigModal').classList.add('on');
+ const r=sig.getBoundingClientRect(),d=window.devicePixelRatio||1;sig.width=r.width*d;sig.height=r.height*d;const x=sig.getContext('2d');x.scale(d,d);sigDirty=false;}
+sig.addEventListener('pointerdown',e=>{const x=sig.getContext('2d'),r=sig.getBoundingClientRect();x.strokeStyle=sigCol;x.lineWidth=sigW;x.lineCap=x.lineJoin='round';
+ x.beginPath();x.moveTo(e.clientX-r.left,e.clientY-r.top);sig.setPointerCapture(e.pointerId);
+ const mv=ev=>{x.lineTo(ev.clientX-r.left,ev.clientY-r.top);x.stroke();sigDirty=true;};const up=()=>{sig.removeEventListener('pointermove',mv);sig.removeEventListener('pointerup',up);};
+ sig.addEventListener('pointermove',mv);sig.addEventListener('pointerup',up);});
+$('#sigColor').onclick=e=>{const b=e.target.closest('button');if(!b)return;sigCol=b.dataset.v;$$('#sigColor button').forEach(x=>x.classList.toggle('on',x===b));};
+$('#sigW').onclick=e=>{const b=e.target.closest('button');if(!b)return;sigW=+b.dataset.v;$$('#sigW button').forEach(x=>x.classList.toggle('on',x===b));};
+$('#sigClear').onclick=()=>{sig.getContext('2d').clearRect(0,0,sig.width,sig.height);sigDirty=false;};
+$('#sigCancel').onclick=()=>$('#sigModal').classList.remove('on');
+$('#sigOk').onclick=()=>{if(!sigDirty){toast('សូមគូរហត្ថលេខាជាមុនសិន');return;}
+ const x=sig.getContext('2d'),d=x.getImageData(0,0,sig.width,sig.height).data;let x0=sig.width,y0=sig.height,x1=0,y1=0;
+ for(let y=0;y<sig.height;y++)for(let i=0;i<sig.width;i++)if(d[(y*sig.width+i)*4+3]>10){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y;}
+ const pad=6;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(sig.width,x1+pad);y1=Math.min(sig.height,y1+pad);
+ const c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;c.getContext('2d').drawImage(sig,x0,y0,c.width,c.height,0,0,c.width,c.height);
+ $('#sigModal').classList.remove('on');placeImage(c.toDataURL('image/png'),c.width/c.height,140);};
+
+/* ---------- export ---------- */
+function layoutLines(t){
+ const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter('km',{granularity:'grapheme'}):null;
+ const lines=[];let cur=null;const r=document.createRange();const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const parts=seg?[...seg.segment(n.data)].map(s=>[s.index,s.segment]):[...n.data].reduce((a,ch)=>{a.push([a.length?a[a.length-1][0]+a[a.length-1][1].length:0,ch]);return a;},[]);
+  for(const [i,s] of parts){if(/^[\r\n]+$/.test(s)){cur=null;continue;}r.setStart(n,i);r.setEnd(n,i+s.length);const rs=r.getClientRects();if(!rs.length)continue;const b=rs[0];
+   if(!cur||b.top>cur.top+b.height*.5){cur={text:'',left:b.left,top:b.top};lines.push(cur);}cur.text+=s;cur.left=Math.min(cur.left,b.left);}}
+ return lines;}
+async function rasterize(pg,S){
+ const c=document.createElement('canvas');c.width=Math.ceil(pg.w*S);c.height=Math.ceil(pg.h*S);const x=c.getContext('2d');x.scale(S,S);
+ await drawObjs(x,pg.objs,S);
+ return new Promise(r=>c.toBlob(r,'image/png'));}
+async function drawObjs(x,objs,S){
+ for(const o of objs){x.save();
+  if(o.type==='rect'){x.globalAlpha=o.opacity??1;if(o.fill){x.fillStyle=o.fill;const X0=Math.floor(o.x*S)/S,Y0=Math.floor(o.y*S)/S,X1=Math.ceil((o.x+o.w)*S)/S,Y1=Math.ceil((o.y+o.h)*S)/S;x.fillRect(X0,Y0,X1-X0,Y1-Y0);}
+   if(o.stroke&&o.sw>0){x.strokeStyle=o.stroke;x.lineWidth=o.sw;x.strokeRect(o.x+o.sw/2,o.y+o.sw/2,o.w-o.sw,o.h-o.sw);}}
+  else if(o.type==='image'){x.drawImage(await loadImg(imgs[o.img]),o.x,o.y,o.w,o.h);}
+  else if(o.type==='draw'){x.strokeStyle=o.color;x.lineWidth=o.sw;x.lineCap=x.lineJoin='round';x.beginPath();const sx=o.w/o.bw,sy=o.h/o.bh;
+   o.pts.forEach((p,i)=>{const X=o.x+p[0]*sx,Y=o.y+p[1]*sy;i?x.lineTo(X,Y):x.moveTo(X,Y);});x.stroke();}
+  else if(o.type==='text'){const el=objElOf(o.id);if(el){const t=el.querySelector('.txt'),er=el.getBoundingClientRect();
+   if(o.bg){x.fillStyle=o.bg;x.fillRect(o.x,o.y,er.width/Z,er.height/Z);}
+   x.font=fontStr(o,o.size);x.fillStyle=o.color;x.textBaseline='alphabetic';const asc=metrics(o).asc;
+   for(const L of layoutLines(t))x.fillText(L.text,o.x+(L.left-er.left)/Z,o.y+(L.top-er.top)/Z+asc);}}
+  x.restore();}}
+async function exportPdf(){
+ finishEditing();if(!pages.length)return;busy(true,'កំពុងរៀបចំពុម្ពអក្សរ…');
+ try{
+  const fs=new Set();pages.forEach(p=>p.objs.forEach(o=>{if(o.type==='text')fs.add(fontStr(o,20));}));
+  await Promise.all([...fs].map(f=>document.fonts.load(f,'កខគ្កៀ Abc').catch(()=>{})));await document.fonts.ready;
+  const {PDFDocument,degrees}=PDFLib;const out=await PDFDocument.create();const S=+$('#quality').value;
+  const copied={};
+  for(const s of new Set(pages.filter(p=>p.src).map(p=>p.src.s))){
+   const L=await PDFDocument.load(sources[s].bytes,{ignoreEncryption:true});const idx=[...new Set(pages.filter(p=>p.src&&p.src.s===s).map(p=>p.src.i))];
+   const cp=await out.copyPages(L,idx);idx.forEach((i,k)=>copied[s+':'+i]=cp[k]);}
+  const used=new Set();
+  for(let k=0;k<pages.length;k++){const pg=pages[k];busy(true,`កំពុងរក្សាទុក ទំព័រ ${toKhNum(k+1)}/${toKhNum(pages.length)}…`);
+   let p;if(pg.src){const key=pg.src.s+':'+pg.src.i;let cp=copied[key];
+    if(used.has(key)){const L=await PDFDocument.load(sources[pg.src.s].bytes,{ignoreEncryption:true});[cp]=await out.copyPages(L,[pg.src.i]);}
+    used.add(key);p=out.addPage(cp);}
+   else p=out.addPage([pg.w,pg.h]);
+   if(pg.objs.length){const blob=await rasterize(pg,S);const img=await out.embedPng(await blob.arrayBuffer());
+    const r=((p.getRotation().angle%360)+360)%360,b=p.getCropBox();let x=b.x,y=b.y;
+    if(r===90)x=b.x+b.width;else if(r===180){x=b.x+b.width;y=b.y+b.height;}else if(r===270)y=b.y+b.height;
+    p.drawImage(img,{x,y,width:pg.w,height:pg.h,rotate:degrees(r)});}}
+  const bytes=await out.save();const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  const a=document.createElement('a');a.href=url;a.download=fileName+'_កែរួច.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  toast('បានរក្សាទុក៖ '+a.download,4000);
+ }catch(e){console.error(e);toast('មិនអាចរក្សាទុកបាន៖ '+e.message,5000);}
+ finally{busy(false);}}
+$('#bSave').onclick=exportPdf;
+
+/* ---------- Word (.docx) export ---------- */
+const FONT_CDN='https://cdn.jsdelivr.net/npm/@expo-google-fonts/';
+const EMB={Battambang:{r:'battambang@0.4.1/400Regular/Battambang_400Regular.ttf',b:'battambang@0.4.1/700Bold/Battambang_700Bold.ttf'},Moul:{r:'moul@0.4.1/400Regular/Moul_400Regular.ttf'}};
+const fontBin={};
+async function fetchFont(path){if(!fontBin[path]){const r=await fetch(FONT_CDN+path);if(!r.ok)throw Error('font '+r.status);fontBin[path]=await r.arrayBuffer();}return fontBin[path];}
+const LHR={'Battambang':1.65,'Moul':1.86,'Khmer OS Siemreap':2.0,'Khmer OS Muol Light':2.3,'Times New Roman':1.2,'Arial':1.2};
+const xesc=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const tw=pt=>Math.round(pt*20),emu=pt=>Math.round(pt*12700);
+const fixKh=s=>{const re=/(^|[^ក-ឳ្])([េ-ៃ])([ក-អ](?:្[ក-អ])*[៉៊]?)/g;return s.replace(re,'$1$3$2').replace(re,'$1$3$2');};
+const wseg=window.Intl&&Intl.Segmenter?new Intl.Segmenter('km',{granularity:'word'}):null;
+function zw(s){if(!wseg||!KH.test(s))return s;let out='',prev='';for(const {segment} of wseg.segment(s)){if(prev&&KH.test(prev.slice(-1))&&KH.test(segment[0]))out+='​';out+=segment;prev=segment;}return out;}
+async function objPng(o,S){const pad=(o.sw||0)+1;const c=document.createElement('canvas');c.width=Math.ceil((o.w+pad*2)*S);c.height=Math.ceil((o.h+pad*2)*S);
+ const x=c.getContext('2d');x.scale(S,S);x.translate(pad-o.x,pad-o.y);await drawObjs(x,[o],S);
+ return {bytes:new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer()),w:o.w+pad*2,h:o.h+pad*2,x:o.x-pad,y:o.y-pad};}
+async function pageJpeg(pg,S){const c=document.createElement('canvas');c.width=Math.ceil(pg.w*S);c.height=Math.ceil(pg.h*S);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ if(pg.src){const p=await sources[pg.src.s].doc.getPage(pg.src.i+1);await p.render({canvasContext:x,viewport:p.getViewport({scale:S})}).promise;}
+ x.save();x.scale(S,S);await drawObjs(x,pg.objs,S);x.restore();
+ return new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.9))).arrayBuffer());}
+async function pageSegs(pg,opt){
+ const segs=[];const covers=pg.objs.filter(o=>o.type==='rect'&&o.fill&&(o.opacity??1)>=.95);
+ const covered=(cx,cy)=>covers.some(r=>cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h);
+ let srcText=0;
+ if(pg.src){const lines=await getLines(pg);srcText=lines.length;
+  for(const l of lines){if(covered(l.x+l.w/2,l.base-l.fh*.3))continue;const nm=l.fname||'';
+   let text=opt.fix?fixKh(l.str):l.str;const kh=KH.test(text);
+   const font=/mu?oul|muol|bokor|koulen/i.test(nm)?opt.fH:kh?opt.fB:(l.serif||/times|serif/i.test(nm)?'Times New Roman':'Arial');
+   segs.push({x:l.x,w:l.w,base:l.base,size:l.fh,text,font,bold:/bold|black|heavy|semibold/i.test(nm),color:'000000'});}}
+ for(const o of pg.objs){
+  if(o.type==='text'){const el=objElOf(o.id);if(!el)continue;const t=el.querySelector('.txt'),er=el.getBoundingClientRect(),asc=metrics(o).asc;
+   const font=/moul|koulen|muol/i.test(o.font)?opt.fH:(/^(Arial|Times New Roman)$/.test(o.font)?o.font:opt.fB);
+   mctx.font=fontStr(o,o.size);
+   for(const L of layoutLines(t)){const text=L.text.replace(/\s+$/,'');if(!text)continue;
+    segs.push({x:o.x+(L.left-er.left)/Z,w:mctx.measureText(text).width,base:o.y+(L.top-er.top)/Z+asc,size:o.size,text,font,bold:!!o.bold,color:o.color.replace('#','')});}}
+  else if(o.type==='image'||o.type==='draw'){const im=await objPng(o,3);segs.push({img:im,x:im.x,w:im.w,base:im.y+im.h,size:im.h});}}
+ return {segs,scanned:pg.src&&!srcText};}
+function rowsOf(segs){segs.sort((a,b)=>a.base-b.base||a.x-b.x);const rows=[];
+ for(const s of segs){const r=rows[rows.length-1];
+  if(r&&!s.img&&!r.img&&Math.abs(s.base-r.base)<Math.min(s.size,r.size)*.5)r.items.push(s);else rows.push({base:s.base,img:!!s.img,items:[s]});}
+ rows.forEach(r=>r.items.sort((a,b)=>a.x-b.x));return rows;}
+async function exportDocx(){
+ finishEditing();if(!pages.length)return;if(!window.JSZip){toast('មិនអាចផ្ទុកកម្មវិធី Word បាន — សូមភ្ជាប់អ៊ីនធឺណិត',4000);return;}
+ const mode=document.querySelector('[name=dm]:checked').value;let embed=document.querySelector('[name=df]:checked').value==='embed';
+ $('#docModal').classList.remove('on');busy(true,'កំពុងរៀបចំ…');
+ try{
+  let fonts=null;
+  if(mode==='edit'&&embed){busy(true,'កំពុងទាញយកពុម្ពអក្សរ…');
+   try{fonts={Battambang:{r:await fetchFont(EMB.Battambang.r),b:await fetchFont(EMB.Battambang.b)},Moul:{r:await fetchFont(EMB.Moul.r)}};}
+   catch(e){embed=false;toast('ទាញពុម្ពអក្សរមិនបាន (គ្មានអ៊ីនធឺណិត?) — ប្រើ Khmer OS ជំនួស',5000);}}
+  const opt={fix:$('#dFix').checked,fB:embed?'Battambang':'Khmer OS Siemreap',fH:embed?'Moul':'Khmer OS Muol Light'};
+  const zip=new JSZip();const rels=[];let nImg=0,docPr=1;
+  const addImg=(bytes,ext)=>{const n=++nImg,id='rIdM'+n;zip.file(`word/media/image${n}.${ext}`,bytes);
+   rels.push(`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${n}.${ext}"/>`);return id;};
+  const graphic=(id,w,h)=>`<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="image"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>`;
+  const inline=(id,w,h)=>`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${emu(w)}" cy="${emu(h)}"/><wp:docPr id="${docPr}" name="Picture ${docPr++}"/>${graphic(id,w,h)}</wp:inline></w:drawing></w:r>`;
+  const anchor=(id,w,h)=>`<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="1" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="${emu(w)}" cy="${emu(h)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${docPr}" name="Page ${docPr++}"/><wp:cNvGraphicFramePr/>${graphic(id,w,h)}</wp:anchor></w:drawing></w:r>`;
+  const sect=(pg,m)=>`<w:sectPr><w:pgSz w:w="${tw(pg.w)}" w:h="${tw(pg.h)}"${pg.w>pg.h?' w:orient="landscape"':''}/><w:pgMar w:top="${tw(m.t)}" w:right="${tw(m.r)}" w:bottom="${tw(m.b)}" w:left="${tw(m.l)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
+  const run=s=>{const hp=Math.max(2,Math.round(s.size*2));const f=xesc(s.font);
+   return `<w:r><w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:eastAsia="${f}" w:cs="${f}"/>${s.bold?'<w:b/><w:bCs/>':''}<w:color w:val="${xesc(s.color)}"/><w:sz w:val="${hp}"/><w:szCs w:val="${hp}"/><w:lang w:bidi="km-KH"/></w:rPr><w:t xml:space="preserve">${xesc(zw(s.text))}</w:t></w:r>`;};
+  const body=[];let scannedN=0;
+  for(let k=0;k<pages.length;k++){const pg=pages[k],last=k===pages.length-1;busy(true,`កំពុងបម្លែង ទំព័រ ${toKhNum(k+1)}/${toKhNum(pages.length)}…`);
+   let paras=[],m;
+   const res=mode==='edit'?await pageSegs(pg,opt):null;
+   if(mode==='img'||res.scanned){if(res?.scanned)scannedN++;
+    m={t:0,r:0,b:0,l:0};paras.push({ppr:'<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>',runs:anchor(addImg(await pageJpeg(pg,2),'jpeg'),pg.w,pg.h)});
+    }
+   else{
+    const rows=rowsOf(res.segs);
+    const minX=rows.length?Math.min(...res.segs.map(s=>s.x)):72;
+    m={l:Math.min(90,Math.max(18,minX-1)),r:18,b:18,t:36};
+    const colW=pg.w-m.l-m.r,colC=m.l+colW/2;
+    rows.forEach(r=>{const big=r.items.reduce((a,b)=>b.size>a.size?b:a);
+     r.lh=r.img?big.size+2:big.size*(LHR[big.font]||1.6);r.asc=r.img?big.size:r.lh*.74;});
+    if(rows.length)m.t=Math.max(18,Math.min(120,rows[0].base-rows[0].asc));
+    let cur=m.t;const bef=rows.map(r=>{const b=Math.max(0,r.base-r.asc-cur);cur+=b+r.lh;return b;});
+    const avail=pg.h-m.t-m.b,used=cur-m.t;
+    if(used>avail){const sb=bef.reduce((a,b)=>a+b,0);const f=sb>0?Math.max(0,(sb-(used-avail))/sb):1;bef.forEach((b,i)=>bef[i]=b*f);}
+    rows.forEach((r,i)=>{const it=r.items,x0=it[0].x;let ind='',jc='',tabs='';
+     if(r.img){ind=`<w:ind w:left="${tw(Math.max(0,x0-m.l))}"/>`;
+      paras.push({ppr:`<w:spacing w:before="${tw(bef[i])}" w:after="0" w:line="240" w:lineRule="auto"/>${ind}`,runs:inline(addImg(it[0].img.bytes,'png'),it[0].img.w,it[0].img.h)});return;}
+     const right=it[it.length-1].x+it[it.length-1].w,c=(x0+right)/2;
+     if(it.length===1&&Math.abs(c-pg.w/2)<pg.w*.04&&x0>m.l+24){jc='<w:jc w:val="center"/>';const d=(c-colC)*2;ind=d>0?`<w:ind w:left="${tw(d)}"/>`:`<w:ind w:right="${tw(-d)}"/>`;}
+     else if(it.length===1&&x0>pg.w*.45&&right>pg.w*.7){jc='<w:jc w:val="right"/>';ind=`<w:ind w:right="${tw(Math.max(0,pg.w-m.r-right))}"/>`;}
+     else{ind=`<w:ind w:left="${tw(Math.max(0,x0-m.l))}"/>`;
+      if(it.length>1)tabs='<w:tabs>'+it.slice(1).map(s=>`<w:tab w:val="left" w:pos="${tw(Math.max(1,s.x-m.l))}"/>`).join('')+'</w:tabs>';}
+     paras.push({ppr:`${tabs}<w:spacing w:before="${tw(bef[i])}" w:after="0" w:line="${tw(r.lh)}" w:lineRule="exact"/>${ind}${jc}`,runs:it.map((s,j)=>(j?'<w:r><w:tab/></w:r>':'')+run(s)).join('')});});
+    if(!paras.length)paras.push({ppr:'',runs:''});}
+   paras.forEach((p,i)=>{const sp=(!last&&i===paras.length-1)?sect(pg,m):'';body.push(`<w:p><w:pPr>${p.ppr}${sp}</w:pPr>${p.runs}</w:p>`);});
+   if(last)body.push(sect(pg,m));}
+  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  zip.file('word/document.xml',`${X}<w:document ${W} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body.join('')}</w:body></w:document>`);
+  const bf=xesc(opt.fB);
+  zip.file('word/styles.xml',`${X}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${bf}" w:hAnsi="${bf}" w:eastAsia="${bf}" w:cs="${bf}"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:bidi="km-KH"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`);
+  zip.file('word/settings.xml',`${X}<w:settings ${W}>${fonts?'<w:embedTrueTypeFonts/>':''}<w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`);
+  const fr=[];let nf=0;
+  const emb=(tag,buf)=>{const g='{'+(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16))).toUpperCase()+'}';
+   const key=g.replace(/[{}-]/g,'').match(/../g).map(h=>parseInt(h,16)).reverse();const d=new Uint8Array(buf.slice(0));for(let i=0;i<32;i++)d[i]^=key[i%16];
+   const n=++nf;zip.file(`word/fonts/font${n}.odttf`,d);fr.push(`<Relationship Id="rIdF${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/font${n}.odttf"/>`);
+   return `<w:${tag} r:id="rIdF${n}" w:fontKey="${g}"/>`;};
+  const fdef=(name,inner)=>`<w:font w:name="${xesc(name)}"><w:charset w:val="00"/><w:family w:val="auto"/><w:pitch w:val="variable"/>${inner}</w:font>`;
+  let ft=fonts?fdef('Battambang',emb('embedRegular',fonts.Battambang.r)+emb('embedBold',fonts.Battambang.b))+fdef('Moul',emb('embedRegular',fonts.Moul.r)):fdef(opt.fB,'')+fdef(opt.fH,'');
+  ft+=fdef('Times New Roman','')+fdef('Arial','');
+  zip.file('word/fontTable.xml',`${X}<w:fonts ${W}>${ft}</w:fonts>`);
+  if(fr.length)zip.file('word/_rels/fontTable.xml.rels',`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${fr.join('')}</Relationships>`);
+  zip.file('word/_rels/document.xml.rels',`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdT" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdFT" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>${rels.join('')}</Relationships>`);
+  zip.file('_rels/.rels',`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  zip.file('[Content_Types].xml',`${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="odttf" ContentType="application/vnd.openxmlformats-officedocument.obfuscatedFont"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/></Types>`);
+  busy(true,'កំពុងបង្កើតឯកសារ Word…');
+  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName+'.docx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  toast('បានបម្លែងរួច៖ '+a.download+(scannedN?` (ទំព័រស្កេន ${toKhNum(scannedN)} ដាក់ជារូបភាព)`:''),5000);
+ }catch(e){console.error(e);toast('បម្លែងមិនបាន៖ '+e.message,5000);}
+ finally{busy(false);}}
+$('#bWord').onclick=()=>{finishEditing();$('#docModal').classList.add('on');};
+$('#docCancel').onclick=()=>$('#docModal').classList.remove('on');
+$('#docGo').onclick=exportDocx;
+$$('[name=dm]').forEach(r=>r.onchange=()=>{$('#docEditOpts').style.display=document.querySelector('[name=dm]:checked').value==='edit'?'':'none';});
+
+/* ---------- files, drop, keys ---------- */
+$('#bOpen').onclick=$('#bOpen2').onclick=()=>{$('#fOpen').value='';$('#fOpen').click();};
+$('#bInsert').onclick=()=>{$('#fInsert').value='';$('#fInsert').click();};
+$('#fOpen').onchange=e=>openPdf(e.target.files[0],false);
+$('#fInsert').onchange=e=>openPdf(e.target.files[0],true);
+$('#bBlank').onclick=startBlank;$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
+const drop=$('#drop');
+addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)drop.classList.remove('over');});
+addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(!f)return;
+ if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name))openPdf(f,pages.length>0);else if(/^image\//.test(f.type)&&pages.length)addImageFile(f);});
+const TK={v:'select',e:'edit',t:'text',w:'white',h:'hl',r:'rect',d:'draw'};
+let nudgeT;
+addEventListener('keydown',e=>{
+ if(e.target.closest('input,select,textarea,[contenteditable="true"],[contenteditable="plaintext-only"]')){if(e.key==='Escape'&&editingId){finishEditing();}return;}
+ if($('.modal.on')){if(e.key==='Escape')$$('.modal').forEach(m=>m.classList.remove('on'));return;}
+ const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+ else if(mod&&k==='y'){e.preventDefault();redo();}
+ else if(mod&&k==='s'){e.preventDefault();exportPdf();}
+ else if(mod&&k==='d'){e.preventDefault();dupSel();}
+ else if((k==='delete'||k==='backspace')&&selId){e.preventDefault();delSel();}
+ else if(k.startsWith('arrow')&&selId){e.preventDefault();const [o]=findObj(selId);const st=e.shiftKey?10:1;
+  if(k==='arrowleft')o.x-=st;if(k==='arrowright')o.x+=st;if(k==='arrowup')o.y-=st;if(k==='arrowdown')o.y+=st;updateObjEl(o);clearTimeout(nudgeT);nudgeT=setTimeout(commit,400);}
+ else if(k==='enter'&&selId){const [o]=findObj(selId);if(o?.type==='text'){e.preventDefault();startEdit(o);}}
+ else if(k==='escape')select(null);
+ else if(!mod&&!e.altKey&&TK[k]&&pages.length)setTool(TK[k]);
+ else if(!mod&&k==='i'&&pages.length)pickImage();
+ else if(!mod&&k==='s'&&pages.length)openSig();});
+addEventListener('beforeunload',e=>{if(hist.length){e.preventDefault();e.returnValue='';}});
+addEventListener('resize',()=>{clearTimeout(updPinfo.t);updPinfo.t=setTimeout(updPinfo,150);});
+updUI();
+if(!window.pdfjsLib||!window.PDFLib)toast('ត្រូវការអ៊ីនធឺណិតពេលបើកលើកដំបូង ដើម្បីផ្ទុកកម្មវិធី',5000);
+}
+</script>
+</body>
+</html>

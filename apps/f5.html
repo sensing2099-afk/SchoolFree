@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<title>ប្រព័ន្ធផែនការកិច្ចការជាគម្រោង</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Siemreap&family=Moul&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f2a4a;
+    --navy-dark:#0a1e36;
+    --gold:#b8862e;
+    --gold-light:#e8c77a;
+    --cream:#faf7f0;
+    --line:#d9d0bd;
+    --ink:#1c2430;
+    --danger:#a83a3a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    font-family:'Battambang',sans-serif;
+    color:var(--ink);
+  }
+  .topbar{
+    background:var(--navy);
+    color:#fff;
+    padding:18px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    border-bottom:4px solid var(--gold);
+  }
+  .topbar h1{
+    font-family:'Siemreap',serif;
+    font-size:20px;
+    margin:0;
+    color:var(--gold-light);
+    font-weight:400;
+  }
+  .tabs{display:flex;gap:8px;}
+  .tab-btn{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.25);
+    color:#fff;
+    padding:8px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    font-family:'Battambang',sans-serif;
+    font-size:14px;
+  }
+  .tab-btn.active{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:var(--navy-dark);
+    font-weight:700;
+  }
+  .wrap{max-width:1100px;margin:24px auto;padding:0 16px 60px;}
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:22px;
+    margin-bottom:18px;
+    box-shadow:0 1px 3px rgba(15,42,74,.06);
+  }
+  .card h2{
+    font-size:16px;
+    color:var(--navy);
+    margin:0 0 14px;
+    border-bottom:2px solid var(--gold-light);
+    padding-bottom:8px;
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+  label{display:block;font-size:13px;color:#555;margin-bottom:4px;}
+  input[type=text],input[type=date],select,textarea{
+    width:100%;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-family:'Battambang',sans-serif;
+    font-size:14px;
+    background:#fffdf9;
+  }
+  textarea{min-height:110px;resize:vertical;}
+  .inline{display:flex;gap:8px;}
+  .inline > *{flex:1;}
+  table{width:100%;border-collapse:collapse;margin-top:8px;}
+  th,td{border:1px solid var(--line);padding:6px 8px;font-size:13.5px;vertical-align:top;}
+  th{background:var(--navy);color:#fff;font-weight:400;}
+  td input,td select{border:none;background:transparent;padding:4px;}
+  td input:focus,td select:focus{outline:1px solid var(--gold);background:#fffef8;}
+  .row-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  button.btn{
+    border:none;
+    border-radius:6px;
+    padding:9px 16px;
+    font-size:13.5px;
+    cursor:pointer;
+    font-family:'Battambang',sans-serif;
+  }
+  .btn-add{background:var(--navy);color:#fff;}
+  .btn-del{background:#f1e6e6;color:var(--danger);border:1px solid #e0c4c4;}
+  .btn-gold{background:var(--gold);color:var(--navy-dark);font-weight:700;}
+  .btn-outline{background:#fff;border:1px solid var(--navy);color:var(--navy);}
+  .del-x{background:none;border:none;color:var(--danger);cursor:pointer;font-size:15px;}
+  .export-bar{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px;}
+  .cal-note{font-size:12px;color:#8a7a55;margin-top:6px;}
+  .group-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .group-col h3{
+    text-align:center;background:var(--navy);color:#fff;
+    padding:6px;border-radius:6px 6px 0 0;font-size:14px;margin:0;
+  }
+  .group-col{border:1px solid var(--line);border-radius:6px;overflow:hidden;}
+  .group-col .topic{padding:6px;background:#fbf3df;border-bottom:1px solid var(--line);}
+  .group-col ol{margin:0;padding:8px 8px 8px 26px;font-size:13.5px;min-height:120px;}
+  .group-col li{margin-bottom:4px;}
+
+  /* ---- printable preview kept off-screen (used to build word/pdf output) ---- */
+  #printArea{display:none;}
+
+  @page{
+    size:A4;
+    margin:18mm 16mm;
+  }
+  @media print{
+    .topbar,.no-print{display:none !important;}
+    body{background:#fff;}
+    .wrap{margin:0;padding:0;max-width:none;}
+    #printArea{display:block !important;width:100%;}
+    .card{display:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <h1>ប្រព័ន្ធផែនការកិច្ចការជាគម្រោង</h1>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtn1" onclick="switchTemplate(1)">គំរូទី១ · ផែនការប្រចាំឆ្នាំ</button>
+    <button class="tab-btn" id="tabBtn2" onclick="switchTemplate(2)">គំរូទី២ · ក្រុមសិស្សធ្វើគម្រោង</button>
+    <button class="tab-btn" id="tabBtn3" onclick="switchTemplate(3)">គំរូទី៣ · សន្លឹកកិច្ចការសិស្ស</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== SHARED HEADER FIELDS ===== -->
+  <div class="card no-print">
+    <h2>ព័ត៌មានទូទៅ</h2>
+    <div class="grid">
+      <div>
+        <label>ឈ្មោះសាលា</label>
+        <input type="text" id="schoolName" value="សាលាបឋមសិក្សា......">
+      </div>
+      <div>
+        <label>ថ្នាក់ទី</label>
+        <select id="gradeLevel">
+          <option>៤</option><option>៥</option><option>៦</option>
+        </select>
+      </div>
+      <div>
+        <label>ផ្នែក</label>
+        <select id="gradeSection">
+          <option>ក</option><option>ខ</option><option>គ</option><option>ឃ</option>
+        </select>
+      </div>
+      <div>
+        <label>ឆ្នាំសិក្សា</label>
+        <input type="text" id="schoolYear" value="២០២៥-២០២៦">
+      </div>
+      <div>
+        <label>គោរមងារគ្រូ</label>
+        <select id="teacherTitle">
+          <option>អ្នកគ្រូ</option>
+          <option>លោកគ្រូ</option>
+        </select>
+      </div>
+      <div>
+        <label>ឈ្មោះគ្រូបន្ទុកថ្នាក់</label>
+        <input type="text" id="teacherName" placeholder="បញ្ចូលឈ្មោះ...">
+      </div>
+      <div>
+        <label>កាលបរិច្ឆេទ (សម្រាប់គណនាសុរិយគតិ/ចន្ទគតិ)</label>
+        <input type="date" id="planDate">
+      </div>
+    </div>
+    <div class="grid" style="margin-top:12px;">
+      <div>
+        <label>សុរិយគតិ (គណនាស្វ័យប្រវត្តិ)</label>
+        <input type="text" id="solarDateOut" readonly style="background:#f3efe4;">
+      </div>
+      <div>
+        <label>ចន្ទគតិ (ប្រមាណ — អាចកែបាន)</label>
+        <input type="text" id="lunarDateOut">
+      </div>
+    </div>
+    <div class="cal-note">* កាលបរិច្ឆេទចន្ទគតិត្រូវបានគណនាដោយប្រមាណ សូមផ្ទៀងផ្ទាត់ជាមួយប្រតិទិនផ្លូវការប្រសិនបើត្រូវការភាពត្រឹមត្រូវខ្ពស់។</div>
+  </div>
+
+  <!-- ===== TEMPLATE 1 : YEARLY PROJECT PLAN ===== -->
+  <div id="tpl1" class="card no-print">
+    <h2>ផែនការស្តីពីការដាក់កិច្ចការជាគម្រោងប្រចាំឆ្នាំ</h2>
+    <table id="planTable">
+      <thead>
+        <tr>
+          <th style="width:36px;">ល.រ</th>
+          <th style="width:110px;">ខែ</th>
+          <th>ផែនការ</th>
+          <th style="width:150px;">ទីកន្លែងស្រាវជ្រាវ</th>
+          <th style="width:160px;">ផ្សេងៗ</th>
+          <th style="width:30px;"></th>
+        </tr>
+      </thead>
+      <tbody id="planTbody"></tbody>
+    </table>
+    <div class="row-actions">
+      <button class="btn btn-add" onclick="addPlanRow()">+ បន្ថែមជួរ</button>
+    </div>
+  </div>
+
+  <!-- ===== TEMPLATE 2 : STUDENT PROJECT GROUPS ===== -->
+  <div id="tpl2" class="card no-print" style="display:none;">
+    <h2>ក្រុមសិស្សធ្វើកិច្ចការជាគម្រោង</h2>
+    <label>បញ្ចូលឈ្មោះសិស្ស (មួយឈ្មោះក្នុងមួយបន្ទាត់)</label>
+    <textarea id="studentImport" placeholder="ទឹម ចំរើន&#10;ឃុន ស្រីមាស&#10;..."></textarea>
+    <div class="row-actions">
+      <button class="btn btn-gold" onclick="autoAssignGroups()">ចែកជា ៤ក្រុមស្វ័យប្រវត្តិ + ចូលតារាង</button>
+      <button class="btn btn-del" onclick="clearGroups()">សម្អាតតារាង</button>
+    </div>
+    <div class="group-cols" id="groupCols" style="margin-top:16px;"></div>
+  </div>
+
+  <!-- ===== TEMPLATE 3 : STUDENT WORKSHEET ===== -->
+  <div id="tpl3" class="card no-print" style="display:none;">
+    <h2>សន្លឹកកិច្ចការសិស្ស</h2>
+    <div class="grid">
+      <div>
+        <label>ក្រុមទី</label>
+        <input type="text" id="wsGroup" placeholder="ឧ. ១">
+      </div>
+      <div>
+        <label>ចំនួនបន្ទាត់សរសេរពន្យល់</label>
+        <input type="text" id="wsLineCount" value="26">
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <label>ប្រធានបទ</label>
+      <input type="text" id="wsTopic" placeholder="ចំណងជើងមេរៀន...">
+    </div>
+    <div class="cal-note">តារាង ៣ប្រអប់ខាងក្រោមទំព័រកិច្ចការ សម្រាប់ឲ្យសិស្សសរសេរ ឬគូររូបចម្លើយ ហើយបន្ទាប់ពី "សេចក្ដីអធិប្បាយ" នឹងមានបន្ទាត់ទទេឲ្យសិស្សសរសេរ។</div>
+  </div>
+
+  <div class="export-bar no-print">
+    <button class="btn btn-outline" onclick="exportWord()">នាំចេញ Word (.doc)</button>
+    <button class="btn btn-gold" onclick="exportPDF()">នាំចេញ PDF (បោះពុម្ព)</button>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- PRINTABLE / EXPORT SOURCE (hidden, rebuilt on demand)  -->
+  <!-- ===================================================== -->
+  <div id="printArea"></div>
+
+</div>
+
+<script>
+const MONTHS = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+const LOCATIONS = ["បណ្ណាល័យ","ផ្ទះ","ក្រៅថ្នាក់","ក្នុងថ្នាក់"];
+const WEEKDAYS = ["អាទិត្យ","ចន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"];
+const ANIMALS = ["ជូត","ឆ្លូវ","ខាល","ថោះ","រោង","ម្សាញ់","មមី","មមែ","វក","រកា","ច","កុរ"];
+const LUNAR_MONTHS = ["ចេត្រ","ពិសាខ","ជេស្ឋ","អាសាឍ","ស្រាពណ៍","ភទ្របទ","អស្សុជ","កត្តិក","មិគសិរ","បុស្យ","មាឃ","ផល្គុន"];
+const KH_DIGIT = ["០","១","២","៣","៤","៥","៦","៧","៨","៩"];
+
+function toKhNum(n){
+  return String(n).split("").map(c => /[0-9]/.test(c) ? KH_DIGIT[+c] : c).join("");
+}
+
+let planRows = [];
+let groups = [[],[],[],[]];
+let groupTopics = ["","","",""];
+
+function switchTemplate(n){
+  document.getElementById('tpl1').style.display = n===1 ? 'block':'none';
+  document.getElementById('tpl2').style.display = n===2 ? 'block':'none';
+  document.getElementById('tpl3').style.display = n===3 ? 'block':'none';
+  document.getElementById('tabBtn1').classList.toggle('active', n===1);
+  document.getElementById('tabBtn2').classList.toggle('active', n===2);
+  document.getElementById('tabBtn3').classList.toggle('active', n===3);
+  window.currentTemplate = n;
+}
+
+/* ---------- Template 1 : plan rows ---------- */
+function addPlanRow(month){
+  planRows.push({month: month || MONTHS[planRows.length % 12], plan:"", location: LOCATIONS[0], notes:""});
+  renderPlanTable();
+}
+function removePlanRow(i){ planRows.splice(i,1); renderPlanTable(); }
+
+function renderPlanTable(){
+  const tbody = document.getElementById('planTbody');
+  tbody.innerHTML = "";
+  planRows.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="text-align:center;">${toKhNum(i+1)}</td>
+      <td>
+        <select onchange="planRows[${i}].month=this.value">
+          ${MONTHS.map(m => `<option ${m===r.month?'selected':''}>${m}</option>`).join('')}
+        </select>
+      </td>
+      <td><input type="text" value="${r.plan}" oninput="planRows[${i}].plan=this.value" placeholder="ចំណងជើងផែនការ..."></td>
+      <td>
+        <select onchange="planRows[${i}].location=this.value">
+          ${LOCATIONS.map(l => `<option ${l===r.location?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </td>
+      <td><input type="text" value="${r.notes}" oninput="planRows[${i}].notes=this.value"></td>
+      <td><button class="del-x" onclick="removePlanRow(${i})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+// seed with the 9 months already found in the uploaded template
+["វិច្ឆិកា","ធ្នូ","មករា","កុម្ភៈ","មីនា","ឧសភា","មិថុនា","កក្កដា","សីហា"].forEach(m => addPlanRow(m));
+
+/* ---------- Template 2 : groups ---------- */
+function autoAssignGroups(){
+  const names = document.getElementById('studentImport').value
+    .split("\n").map(s=>s.trim()).filter(Boolean);
+  groups = [[],[],[],[]];
+  const per = Math.ceil(names.length/4);
+  names.forEach((n,i) => { groups[Math.min(3, Math.floor(i/per))].push(n); });
+  renderGroups();
+}
+function clearGroups(){
+  groups=[[],[],[],[]]; groupTopics=["","","",""];
+  document.getElementById('studentImport').value="";
+  renderGroups();
+}
+function renderGroups(){
+  const el = document.getElementById('groupCols');
+  el.innerHTML = "";
+  for(let g=0; g<4; g++){
+    const div = document.createElement('div');
+    div.className = 'group-col';
+    div.innerHTML = `
+      <h3>ក្រុម${toKhNum(g+1)}</h3>
+      <div class="topic"><input type="text" placeholder="ប្រធានក្រុម..." value="${groupTopics[g]}" oninput="groupTopics[${g}]=this.value"></div>
+      <ol>${groups[g].map(n=>`<li>${n}</li>`).join('') || ''}</ol>
+    `;
+    el.appendChild(div);
+  }
+}
+renderGroups();
+
+/* ---------- Calendar (solar Buddhist-era + approximate lunar) ---------- */
+function recalcCalendar(){
+  const dEl = document.getElementById('planDate');
+  const d = dEl.value ? new Date(dEl.value+"T12:00:00") : new Date();
+  const Y = d.getFullYear();
+  const BE = Y + 543;
+  const animalIdx = (((Y-2024)+4)%12+12)%12;
+  const solar = `ថ្ងៃ${WEEKDAYS[d.getDay()]} ទី${toKhNum(d.getDate())} ខែ${MONTHS[d.getMonth()]} ឆ្នាំ${ANIMALS[animalIdx]} ព.ស.${toKhNum(BE)} (គ.ស.${toKhNum(Y)})`;
+  document.getElementById('solarDateOut').value = solar;
+
+  // approximate lunar date
+  const refNewMoon = new Date("2000-01-06T18:14:00Z").getTime();
+  const synodic = 29.530588853;
+  const daysSince = (d.getTime()-refNewMoon)/86400000;
+  let age = daysSince % synodic; if(age<0) age += synodic;
+  let waxing = age < 15;
+  let day = waxing ? Math.floor(age)+1 : Math.floor(age-15)+1;
+  if(day>15) day=15;
+  const lunarMonthIdx = ((d.getMonth()+1 -4 +12)%12);
+  const phase = waxing ? "កើត" : "រោច";
+  const lunar = `ថ្ងៃ${phase} ${toKhNum(day)} ខែ${LUNAR_MONTHS[lunarMonthIdx]} ឆ្នាំ${ANIMALS[animalIdx]}`;
+  document.getElementById('lunarDateOut').value = lunar;
+}
+document.getElementById('planDate').addEventListener('change', recalcCalendar);
+document.getElementById('planDate').valueAsDate = new Date();
+recalcCalendar();
+
+/* ---------- Build printable/export HTML ---------- */
+function buildPrintHTML(){
+  const school = document.getElementById('schoolName').value;
+  const grade = document.getElementById('gradeLevel').value;
+  const section = document.getElementById('gradeSection').value;
+  const year = document.getElementById('schoolYear').value;
+  const tTitle = document.getElementById('teacherTitle').value;
+  const tName = document.getElementById('teacherName').value;
+  const solar = document.getElementById('solarDateOut').value;
+  const lunar = document.getElementById('lunarDateOut').value;
+
+  const headerHTML = `
+    <div style="text-align:center;">
+      <div style="font-family:'Moul',serif;font-weight:400;font-size:18px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+      <div style="font-family:'Moul',serif;font-weight:400;font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+      <div style="margin-top:6px;font-size:14px;font-family:'Battambang',sans-serif;">${school}</div>
+    </div>`;
+
+  let bodyHTML = "";
+  if(window.currentTemplate === 3){
+    const wsGroup = document.getElementById('wsGroup').value;
+    const wsTopic = document.getElementById('wsTopic').value;
+    const lineCount = parseInt(document.getElementById('wsLineCount').value, 10) || 26;
+    const blankLines = Array.from({length: lineCount})
+      .map(()=>`<div style="border-bottom:1px solid #000;height:28px;">&nbsp;</div>`).join('');
+    bodyHTML = `
+      <div style="text-align:center;font-weight:700;font-size:15px;margin:10px 0;">សន្លឹកកិច្ចការសិស្ស</div>
+      <div>ក្រុមទី${wsGroup || '......'}</div>
+      <table style="width:100%;border-collapse:collapse;margin-top:8px;" border="1">
+        <tr>
+          <td style="height:150px;"></td>
+          <td style="height:150px;"></td>
+          <td style="height:150px;"></td>
+        </tr>
+      </table>
+      <div style="margin-top:10px;border-bottom:1px solid #000;padding-bottom:2px;">ប្រធានបទៈ ${wsTopic || ''}</div>
+      <div style="text-align:center;font-weight:700;text-decoration:underline;margin:16px 0 10px;">សេចក្ដីអធិប្បាយ</div>
+      ${blankLines}`;
+  } else if(window.currentTemplate === 2){
+    bodyHTML = `
+      <div style="text-align:center;font-weight:700;font-size:15px;margin:10px 0;">ក្រុមសិស្សធ្វើកិច្ចការជាគម្រោង</div>
+      <table style="width:100%;border-collapse:collapse;" border="1">
+        <tr>${[0,1,2,3].map(g=>`<th style="padding:5px;background:#0f2a4a;color:#fff;">ក្រុម${toKhNum(g+1)}${groupTopics[g]?(' — '+groupTopics[g]):''}</th>`).join('')}</tr>
+        <tr>${[0,1,2,3].map(g=>`<td style="vertical-align:top;padding:5px;">${groups[g].map(n=>`<div>${n}</div>`).join('') || '&nbsp;'}</td>`).join('')}</tr>
+      </table>`;
+  } else {
+    bodyHTML = `
+      <div style="text-align:center;font-weight:700;font-size:15px;margin:10px 0;">ផែនការស្តីពីការដាក់កិច្ចការជាគម្រោងប្រចាំឆ្នាំសម្រាប់ថ្នាក់ទី${grade}${section}</div>
+      <table style="width:100%;border-collapse:collapse;" border="1">
+        <tr>
+          <th style="padding:5px;background:#0f2a4a;color:#fff;">ល.រ</th>
+          <th style="padding:5px;background:#0f2a4a;color:#fff;">ខែ</th>
+          <th style="padding:5px;background:#0f2a4a;color:#fff;">ផែនការ</th>
+          <th style="padding:5px;background:#0f2a4a;color:#fff;">ទីកន្លែងស្រាវជ្រាវ</th>
+          <th style="padding:5px;background:#0f2a4a;color:#fff;">ផ្សេងៗ</th>
+        </tr>
+        ${planRows.map((r,i)=>`
+          <tr>
+            <td style="padding:5px;text-align:center;">${toKhNum(i+1)}</td>
+            <td style="padding:5px;">${r.month}</td>
+            <td style="padding:5px;">${r.plan}</td>
+            <td style="padding:5px;">${r.location}</td>
+            <td style="padding:5px;">${r.notes}</td>
+          </tr>`).join('')}
+      </table>`;
+  }
+
+  const footerHTML = `
+    <div style="margin-top:22px;font-size:13.5px;text-align:right;">
+      <div>${lunar}</div>
+      <div>ត្រូវនឹងថ្ងៃ${solar}</div>
+    </div>` + (window.currentTemplate === 3 ? "" : `
+    <table style="width:100%;border-collapse:collapse;margin-top:46px;">
+      <tr>
+        <td style="width:50%;border:none;text-align:center;">
+          បានឃើញ និងឯកភាព<br><br><br>
+          <strong>នាយកសាលា</strong>
+        </td>
+        <td style="width:50%;border:none;text-align:center;">
+          <strong>គ្រូបន្ទុកថ្នាក់</strong><br><br><br>
+          ឈ្មោះ ${tTitle} ${tName}
+        </td>
+      </tr>
+    </table>`);
+
+  return headerHTML + bodyHTML + footerHTML;
+}
+
+function exportPDF(){
+  document.getElementById('printArea').innerHTML = buildPrintHTML();
+  window.print();
+}
+
+function exportWord(){
+  const content = buildPrintHTML();
+  const html = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+    <head><meta charset="utf-8"><style>
+      body{font-family:'Battambang','Khmer OS',sans-serif;}
+      table{border-collapse:collapse;} td,th{border:1px solid #999;}
+    </style></head>
+    <body>${content}</body></html>`;
+  const blob = new Blob(['\ufeff', html], {type:'application/msword'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = (window.currentTemplate===3 ? 'សន្លឹកកិច្ចការសិស្ស' : window.currentTemplate===2 ? 'ក្រុមសិស្សគម្រោង' : 'ផែនការគម្រោងប្រចាំឆ្នាំ') + '.doc';
+  link.click();
+}
+
+switchTemplate(1);
+</script>
+</body>
+</html>

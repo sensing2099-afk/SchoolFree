@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>បញ្ជីខ្ចីសៀវភៅរឿងនិទាន</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Siemreap&family=Moul&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root{
+    --ink:#1B2A2E; --ink-soft:#4A5C60; --paper:#F6F4EE; --paper-card:#FFFFFF;
+    --line:#E4E0D4; --pine:#1F5E52; --pine-deep:#123D36; --pine-mist:#E7F0EC;
+    --gold:#C79A3E; --gold-mist:#F6EEDA; --coral:#C46A3E; --coral-mist:#F7E8DE;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper); color:var(--ink); font-family:'Kantumruy Pro',sans-serif; -webkit-font-smoothing:antialiased;}
+  a{color:inherit;}
+  button, select, input, textarea{font-family:inherit;}
+
+  .toolbar{max-width:1000px; margin:0 auto; padding:18px 20px 0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;}
+  .toolbar .back{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-soft); text-decoration:none; padding:8px 12px; border:1px solid var(--line); border-radius:9px; background:var(--paper-card);}
+  .toolbar .actions{display:flex; gap:8px; flex-wrap:wrap;}
+  .btn{border:1px solid var(--line); background:var(--paper-card); color:var(--ink); border-radius:9px; padding:9px 15px; font-size:13px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:7px;}
+  .btn.primary{background:var(--pine); color:#fff; border-color:var(--pine);}
+  .btn.gold{background:var(--gold); color:#3A2C08; border-color:var(--gold);}
+  .btn.coral{background:var(--coral); color:#fff; border-color:var(--coral);}
+
+  .panel{max-width:1000px; margin:14px auto 0; padding:16px 20px; background:var(--pine-mist); border:1px solid var(--pine); border-radius:12px;}
+  .panel h3{margin:0 0 10px; font-size:14px; color:var(--pine-deep); font-weight:600;}
+  .row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .row label{font-size:12.5px; color:var(--pine-deep); font-weight:500;}
+  .row select, .row input[type=text]{font-size:13px; padding:7px 10px; border-radius:8px; border:1px solid var(--pine); background:#fff; color:var(--pine-deep);}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+  .mini-table{width:100%; border-collapse:collapse; background:#fff; border-radius:8px; overflow:hidden; font-size:13px;}
+  .mini-table th{background:var(--pine); color:#fff; padding:6px 8px; font-weight:500; text-align:left;}
+  .mini-table td{padding:4px 6px; border-bottom:1px solid var(--line);}
+  .mini-table input[type=text]{width:100%; border:1px solid var(--line); border-radius:6px; padding:5px 7px; font-size:13px;}
+  .mini-table select{border:1px solid var(--line); border-radius:6px; padding:5px 4px; font-size:13px;}
+  .mini-table .del{background:none; border:none; color:var(--coral); cursor:pointer; font-size:15px; padding:2px 6px;}
+  .list-box{max-height:220px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; background:#fff;}
+  .add-row-btn{margin-top:8px; font-size:12.5px; padding:6px 12px;}
+  .story-item{display:flex; align-items:center; gap:6px; padding:5px 8px; border-bottom:1px solid var(--line);}
+  .story-item input{flex:1; border:none; font-size:13px; padding:3px;}
+  .story-item .del{background:none; border:none; color:var(--coral); cursor:pointer; font-size:14px;}
+
+  /* ---------- Print sheet ---------- */
+  .sheet-wrap{max-width:1000px; margin:22px auto 60px; padding:0 20px;}
+  .sheet{background:#fff; border:1px solid var(--line); box-shadow:0 10px 26px rgba(18,61,54,0.08); width:210mm; min-height:297mm; margin:0 auto; padding:14mm 14mm; font-family:'Siemreap','Kantumruy Pro',sans-serif; font-size:13px; line-height:1.6;}
+
+  .center{text-align:center;}
+  .kingdom{font-family:'Moul','Siemreap',sans-serif; font-size:15px; margin-bottom:2px;}
+  .school{font-weight:600; font-size:15px; margin:2px 0;}
+  .list-title{font-weight:600; font-size:14.5px; margin:2px 0;}
+  .month-line{font-size:13.5px; margin:2px 0 10px;}
+  .fillable{border-bottom:1px dotted #7c8b8e; padding:0 3px; outline:none; color:var(--pine-deep); font-weight:500;}
+  .fillable:focus{background:var(--gold-mist); border-bottom:1px solid var(--gold);}
+
+  table.roster{width:100%; border-collapse:collapse; font-size:12.5px;}
+  table.roster th, table.roster td{border:1px solid var(--ink); padding:5px 6px; text-align:center;}
+  table.roster th{background:var(--pine-mist); font-weight:600;}
+  table.roster td.name-cell{text-align:right; padding-right:8px;}
+  table.roster td.book-cell{text-align:left;}
+  table.roster tr:nth-child(even) td{background:#FAFAF6;}
+
+  @media print{
+    body{background:#fff;}
+    .toolbar, .panel{display:none !important;}
+    .sheet-wrap{max-width:none; margin:0; padding:0;}
+    .sheet{box-shadow:none; border:none; margin:0; width:auto; min-height:auto; padding:12mm 14mm;}
+    @page{size:A4; margin:0;}
+  }
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 12px;max-width:210mm}
+.tools button{min-height:38px;padding:7px 14px;border-radius:10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+@media(max-width:820px){.tools button{flex:1 1 calc(50% - 8px);justify-content:center}}
+@media print{.tools{display:none!important}}
+</style>
+</head>
+<body>
+
+
+
+<div class="panel">
+  <h3>១. ព័ត៌មានថ្នាក់</h3>
+  <div class="row">
+    <label>ថ្នាក់ទី</label>
+    <select id="selGrade">
+      <option>១</option><option>២</option><option>៣</option><option>៤</option><option selected>៥</option><option>៦</option>
+    </select>
+    <label>ភាគ</label>
+    <select id="selSection">
+      <option selected>ក</option><option>ខ</option><option>គ</option><option>ឃ</option>
+    </select>
+    <label>ខែ</label>
+    <select id="selMonth">
+      <option value="0">មករា</option><option value="1">កុម្ភៈ</option><option value="2">មីនា</option>
+      <option value="3">មេសា</option><option value="4">ឧសភា</option><option value="5">មិថុនា</option>
+      <option value="6">កក្កដា</option><option value="7">សីហា</option><option value="8">កញ្ញា</option>
+      <option value="9">តុលា</option><option value="10">វិច្ឆិកា</option><option value="11" selected>ធ្នូ</option>
+    </select>
+    <label>ឆ្នាំសិក្សា</label>
+    <input type="text" id="inpYear" value="២០២៥-២០២៦" style="width:110px;" />
+    <label>ឆ្នាំសុរិយគតិ (សម្រាប់គណនាកាលបរិច្ឆេទ)</label>
+    <input type="text" id="inpCalYear" value="2025" style="width:70px;" />
+  </div>
+  <div class="row">
+    <label>ឈ្មោះនាយក/នាយិកា</label>
+    <input type="text" id="inpDirector" value="" placeholder="(ទុកទទេប្រសិនបើមិនទាន់មាន)" style="width:180px;" />
+    <label>ឈ្មោះគ្រូប្រចាំថ្នាក់</label>
+    <input type="text" id="inpTeacher" value="សេន សឺង" style="width:150px;" />
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h3>២. បញ្ជីសិស្ស</h3>
+      <div class="list-box">
+        <table class="mini-table" id="studentTable">
+          <thead><tr><th style="width:34px;">ល.រ</th><th>ឈ្មោះសិស្ស</th><th style="width:60px;">ភេទ</th><th style="width:30px;"></th></tr></thead>
+          <tbody id="studentBody"></tbody>
+        </table>
+      </div>
+      <button class="btn add-row-btn" id="btnAddStudent">+ បន្ថែមសិស្ស</button>
+      <button class="btn add-row-btn" id="btnToggleImport" style="margin-left:6px;">⬆ នាំចូលបញ្ជីសិស្ស</button>
+      <div id="importPanel" style="display:none; margin-top:8px; padding:10px; background:#fff; border:1px solid var(--pine); border-radius:8px;">
+        <div class="row" style="margin-bottom:6px;">
+          <label>ពីឯកសារ Excel/CSV</label>
+          <input type="file" id="fileImport" accept=".xlsx,.xls,.csv" />
+        </div>
+        <div class="row" style="margin-bottom:4px;">
+          <label style="width:100%;">ឬបិទភ្ជាប់អត្ថបទ (ម្នាក់ក្នុងមួយបន្ទាត់ អាចខណ្ឌជាមួយ Tab ដើម្បីបញ្ជាក់ភេទ ប/ស)</label>
+        </div>
+        <textarea id="pasteImport" rows="4" style="width:100%; font-size:13px; border:1px solid var(--line); border-radius:6px; padding:6px;" placeholder="កែន ចាន់ដារ៉ាទីន	ស&#10;ឃីម បញ្ញា	ប"></textarea>
+        <div class="row" style="margin-top:6px;">
+          <label style="display:flex; align-items:center; gap:5px;"><input type="checkbox" id="chkReplace" checked /> ជំនួសបញ្ជីចាស់ (មិនធីក = បន្ថែមទៅបញ្ជីចាស់)</label>
+          <button class="btn primary" id="btnDoPasteImport">នាំចូលពីអត្ថបទ</button>
+        </div>
+        <div id="importMsg" style="font-size:12px; color:var(--coral); margin-top:6px;"></div>
+      </div>
+    </div>
+    <div>
+      <h3>៣. បញ្ជីរឿងនិទាន (បន្ថែម/លុបបាន)</h3>
+      <div class="list-box" id="storyBox"></div>
+      <button class="btn add-row-btn" id="btnAddStory">+ បន្ថែមរឿង</button>
+    </div>
+  </div>
+  <div class="row" style="margin-top:4px;">
+    <span style="font-size:12px; color:var(--pine-deep); opacity:.8;">សិស្សម្នាក់ៗខ្ចីសៀវភៅ ៤ដងក្នុងមួយខែ ដោយមិនរាប់ថ្ងៃអាទិត្យ។ រឿងនិទាននឹងត្រូវជ្រើសរើសដោយចៃដន្យសម្រាប់សិស្សម្នាក់ៗ។</span>
+  </div>
+</div>
+
+<div class="sheet-wrap">
+  <div class="tools no-print">
+    <button class="btn" id="btnPrint">🖨 បោះពុម្ព / PDF</button>
+    <button class="btn primary" id="btnGenerate">⚙ បង្កើតតារាង</button>
+    <button class="btn coral" id="btnShuffle">🔀 ចាក់រឿងឡើងវិញ</button>
+    <button class="btn" id="btnClearForm">🧹 សំអាត Form</button>
+  </div>
+  <div class="sheet" id="sheet">
+    <div class="kingdom center">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+    <div class="school fillable" id="outSchool" contenteditable="true" style="text-align:left; margin:2px 0;">សាលាបឋមសិក្សាព្រៃអារ</div>
+    <div class="center">
+      <div class="list-title">បញ្ជីរាយនាមសិស្សខ្ចីសៀវភៅថ្នាក់ទី <span id="outGrade">៥</span> (<span id="outSection">ក</span>)</div>
+      <div class="month-line">ប្រចាំខែ <span id="outMonth">ធ្នូ</span> ឆ្នាំសិក្សា <span id="outYear">២០២៥-២០២៦</span></div>
+    </div>
+    <table class="roster" id="rosterTable">
+      <thead>
+        <tr><th style="width:5%;">ល.រ</th><th style="width:18%;">ឈ្មោះសិស្ស</th><th style="width:6%;">ភេទ</th><th style="width:16%;">ថ្ងៃខែឆ្នាំខ្ចី</th><th style="width:16%;">ថ្ងៃខែឆ្នាំសង</th><th style="width:26%;">ឈ្មោះសៀវភៅ</th><th style="width:13%;">ផ្សេងៗ</th></tr>
+      </thead>
+      <tbody id="rosterBody">
+        <tr><td colspan="7" style="padding:20px; color:#888;">ចុច "បង្កើតតារាង" ខាងលើដើម្បីបង្ហាញបញ្ជី</td></tr>
+      </tbody>
+    </table>
+
+    <div id="outSummary" style="margin-top:14px; font-size:13.5px;"></div>
+
+    <table style="width:100%; border-collapse:collapse; margin-top:18px;">
+      <tr>
+        <td style="width:50%; text-align:center; vertical-align:top; border:none; padding:0 8px;">
+          <div>&nbsp;</div>
+          <div>បានឃើញ និងឯកភាព</div>
+          <div style="font-family:'Khmer OS Muol Light','Moul',serif;font-weight:400;">នាយកសាលា</div>
+          <div style="height:46px;"></div>
+          <div id="outDirector" style="font-weight:600;">&nbsp;</div>
+        </td>
+        <td style="width:50%; text-align:center; vertical-align:top; border:none; padding:0 8px;">
+          <div>&nbsp;</div>
+          <div>រៀបចំដោយ</div>
+          <div>គ្រូប្រចាំថ្នាក់</div>
+          <div style="height:46px;"></div>
+          <div id="outTeacher" style="font-weight:600;">សេន សឺង</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<script>
+const DEFAULT_STUDENTS = [
+  ['កែន ចាន់ដារ៉ាទីន','ស'],['កែវ កណ្ណិកា','ស'],['ខា ស្រីឌើន','ស'],['ខា ស្រីពីន','ស'],
+  ['ខូយ រក្សា','ស'],['គង់ រ៉ាមីត','ប'],['ឃីម បញ្ញា','ប'],['ឃឿន ស្រីឡៃ','ស'],
+  ['ចយ សុខលាភ','ស'],['ចេន រចនា','ស'],['ឆន គីមស័ន','ប'],['ឆន ដារ៉ា','ប']
+];
+const DEFAULT_STORIES = [
+  'ដំរីស','តាចាស់និងប្រពន្ធក្មេង','តាជូជក','តាភោគនិងក្មេងវត្ត','តាម៉ៅនិងកូន','តាម៉ាល័យយាយមាណ',
+  'តើមនុស្សត្រូវការដីទំហំប៉ុន្មាន?','តើមានខ្លាឃ្មុំនៅអាព្រិចទេ?','តើឯងឈ្មោះអី?','ក្មេងឃ្វាលចៀមនិងចចក',
+  'ទេ ទេអត់ទេ','ទេពអប្សរតូច','ទៅលេងទីក្រុង','ទំពាំងទូលដី','ធនញ្ជ័យ','ធម្មជាតិស្រុកយើង',
+  'ត្រីក្នុងត្រី','ថ្ងៃចូលរៀនដំបូង','ថ្ងៃដែលសាលារៀនហោះ','ថ្ងៃដ៏មមាញឹករបស់ស្រីកែវ',
+  'ទន្សាយនិងទេវតារក្សាព្រៃភ្នំ','ទន្សាយនិងខ្លា','ទន្សាយនិងអ្នកលក់ក្រូចថ្លុង','ទន្សាយជាប់គូទបឹងគល់ត្រាច',
+  'បាល់ក្នុងស្មៅព្រៅ','រឿងក្រុងសុភមិត្រ','ធីតាក្ដាមបាត់ទៅណា','នាងមច្ឆាតូច','បក្សីតូច','បងប្អូនទាំងពីរ'
+];
+const MONTH_NAMES = ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+const KH_DIGITS = ['០','១','២','៣','៤','៥','៦','៧','៨','៩'];
+function toKhNum(n){ return String(n).split('').map(c => /[0-9]/.test(c) ? KH_DIGITS[+c] : c).join(''); }
+function fmtDate(d){ return `${toKhNum(String(d.getDate()).padStart(2,'0'))}/${toKhNum(String(d.getMonth()+1).padStart(2,'0'))}/${toKhNum(d.getFullYear())}`; }
+
+const studentBody = document.getElementById('studentBody');
+const storyBox = document.getElementById('storyBox');
+
+function renumberStudents(){
+  [...studentBody.children].forEach((tr,i)=>{ tr.querySelector('.lor').textContent = toKhNum(i+1); });
+}
+function addStudentRow(name, gender){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="lor" style="text-align:center;"></td>
+    <td><input type="text" class="s-name" value="${name||''}" placeholder="ឈ្មោះសិស្ស"/></td>
+    <td><select class="s-gender"><option value="ប"${gender==='ប'?' selected':''}>ប្រុស</option><option value="ស"${gender==='ស'?' selected':''}>ស្រី</option></select></td>
+    <td><button class="del" title="លុប">✕</button></td>`;
+  tr.querySelector('.del').addEventListener('click', ()=>{ tr.remove(); renumberStudents(); });
+  studentBody.appendChild(tr);
+  renumberStudents();
+}
+document.getElementById('btnAddStudent').addEventListener('click', ()=>addStudentRow('','ប'));
+DEFAULT_STUDENTS.forEach(s=>addStudentRow(s[0], s[1]));
+
+/* ---------- Import students (Excel/CSV/paste) ---------- */
+const HEADER_WORDS = ['ល.រ','ល​រ','ល រ','stt','no','no.','ល.រ.','ឈ្មោះ','ឈ្មោះសិស្ស','ភេទ','name','gender','sex'];
+function isHeaderLikeCell(token){
+  return HEADER_WORDS.includes((token||'').toString().trim().toLowerCase());
+}
+function isNumericCell(token){
+  const t = (token||'').toString().trim();
+  if(!t) return true;
+  const westernized = t.split('').map(c=>{ const idx = KH_DIGITS.indexOf(c); return idx>=0 ? String(idx) : c; }).join('');
+  return /^[0-9]+$/.test(westernized);
+}
+function parseGenderCell(token){
+  const t = (token||'').toString().trim().toLowerCase();
+  if(['ប','ប្រុស','m','male','man','boy'].includes(t)) return 'ប';
+  if(['ស','ស្រី','f','female','woman','girl'].includes(t)) return 'ស';
+  return null;
+}
+function rowsToStudents(rows){
+  const out = [];
+  rows.forEach(row=>{
+    if(!Array.isArray(row)) return;
+    const cells = row.map(c=>(c===undefined||c===null)?'':String(c).trim()).filter(c=>c!=='');
+    if(cells.length===0) return;
+    if(cells.every(isHeaderLikeCell)) return;
+    let gender=null, genderIdx=-1;
+    cells.forEach((c,i)=>{ if(gender===null){ const g=parseGenderCell(c); if(g){ gender=g; genderIdx=i; } } });
+    let name='';
+    for(let i=0;i<cells.length;i++){
+      if(i===genderIdx) continue;
+      if(isNumericCell(cells[i])) continue;
+      if(isHeaderLikeCell(cells[i])) continue;
+      name = cells[i];
+      break;
+    }
+    if(name) out.push({name, gender: gender || 'ប'});
+  });
+  return out;
+}
+function textToRows(text){
+  return text.split('\n').map(line=>{
+    line = line.trim();
+    if(!line) return [];
+    if(line.includes('\t')) return line.split('\t');
+    if(line.includes(',')) return line.split(',');
+    const parts = line.split(/\s{2,}/);
+    if(parts.length>1) return parts;
+    return [line];
+  }).filter(r=>r.length);
+}
+function applyImportedStudents(list, replace){
+  if(list.length===0){
+    document.getElementById('importMsg').textContent = 'រកមិនឃើញឈ្មោះសិស្សត្រឹមត្រូវក្នុងទិន្នន័យដែលបានផ្ដល់ទេ។';
+    return;
+  }
+  if(replace){ studentBody.innerHTML=''; }
+  list.forEach(s=>addStudentRow(s.name, s.gender));
+  document.getElementById('importMsg').style.color = 'var(--pine-deep)';
+  document.getElementById('importMsg').textContent = `បាននាំចូលសិស្សចំនួន ${list.length} នាក់ដោយជោគជ័យ។`;
+}
+document.getElementById('btnToggleImport').addEventListener('click', ()=>{
+  const p = document.getElementById('importPanel');
+  p.style.display = (p.style.display==='none') ? 'block' : 'none';
+});
+document.getElementById('fileImport').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    try{
+      const data = new Uint8Array(evt.target.result);
+      const wb = XLSX.read(data, {type:'array'});
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, {header:1, defval:''});
+      const list = rowsToStudents(rows);
+      applyImportedStudents(list, document.getElementById('chkReplace').checked);
+    }catch(err){
+      document.getElementById('importMsg').style.color = 'var(--coral)';
+      document.getElementById('importMsg').textContent = 'មិនអាចអានឯកសារបានទេ៖ '+err.message;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  e.target.value = '';
+});
+document.getElementById('btnDoPasteImport').addEventListener('click', ()=>{
+  const text = document.getElementById('pasteImport').value;
+  const rows = textToRows(text);
+  const list = rowsToStudents(rows);
+  applyImportedStudents(list, document.getElementById('chkReplace').checked);
+  if(list.length) document.getElementById('pasteImport').value='';
+});
+
+function addStoryRow(title){
+  const div = document.createElement('div');
+  div.className = 'story-item';
+  div.innerHTML = `<input type="text" value="${title||''}" placeholder="ឈ្មោះរឿងនិទាន"/><button class="del" title="លុប">✕</button>`;
+  div.querySelector('.del').addEventListener('click', ()=>div.remove());
+  storyBox.appendChild(div);
+}
+document.getElementById('btnAddStory').addEventListener('click', ()=>addStoryRow(''));
+DEFAULT_STORIES.forEach(s=>addStoryRow(s));
+
+function getStudents(){
+  return [...studentBody.children].map(tr=>({
+    name: tr.querySelector('.s-name').value.trim(),
+    gender: tr.querySelector('.s-gender').value
+  })).filter(s=>s.name);
+}
+function getStories(){
+  return [...storyBox.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+}
+
+function workingDaysOfMonth(year, monthIdx0){
+  const days = [];
+  const total = new Date(year, monthIdx0+1, 0).getDate();
+  for(let d=1; d<=total; d++){
+    const dt = new Date(year, monthIdx0, d);
+    if(dt.getDay() !== 0) days.push(dt);
+  }
+  return days;
+}
+function checkpoints(workingDays){
+  const n = workingDays.length;
+  const idxs = [0,1,2,3,4].map(i => Math.min(n-1, Math.round(i*(n-1)/4)));
+  return idxs.map(i=>workingDays[i]);
+}
+function shuffledPick(arr, count){
+  const pool = [...arr];
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  const picked = [];
+  for(let i=0;i<count;i++){ picked.push(pool.length ? pool[i % pool.length] : ''); }
+  return picked;
+}
+
+let lastSchedule = null;
+
+function buildSchedule(){
+  const students = getStudents();
+  const stories = getStories();
+  const monthIdx = +document.getElementById('selMonth').value;
+  const calYear = +document.getElementById('inpCalYear').value || new Date().getFullYear();
+  const wd = workingDaysOfMonth(calYear, monthIdx);
+  const cps = checkpoints(wd);
+
+  const schedule = students.map(st=>{
+    const books = shuffledPick(stories, 4);
+    const cycles = [];
+    for(let i=0;i<4;i++){
+      cycles.push({ borrow: cps[i], back: cps[i+1], book: books[i] });
+    }
+    return { ...st, cycles };
+  });
+  lastSchedule = { schedule, monthIdx, calYear };
+  return lastSchedule;
+}
+
+function renderSheet(){
+  const grade = document.getElementById('selGrade').value;
+  const section = document.getElementById('selSection').value;
+  const monthIdx = +document.getElementById('selMonth').value;
+  const year = document.getElementById('inpYear').value;
+
+  document.getElementById('outGrade').textContent = grade;
+  document.getElementById('outSection').textContent = section;
+  document.getElementById('outMonth').textContent = MONTH_NAMES[monthIdx];
+  document.getElementById('outYear').textContent = year;
+
+  const { schedule } = lastSchedule;
+  const total = schedule.length;
+  const female = schedule.filter(s=>s.gender==='ស').length;
+  document.getElementById('outSummary').textContent = total
+    ? `បញ្ចប់បញ្ជីត្រឹមលេខរៀង ${toKhNum(total)}នាក់ ស្រី ${toKhNum(female)}នាក់ ។`
+    : '';
+  const director = document.getElementById('inpDirector').value.trim();
+  document.getElementById('outDirector').innerHTML = director || '&nbsp;';
+  const teacher = document.getElementById('inpTeacher').value.trim();
+  document.getElementById('outTeacher').textContent = teacher || 'សេន សឺង';
+
+  const body = document.getElementById('rosterBody');
+  body.innerHTML = '';
+  if(schedule.length === 0){
+    body.innerHTML = '<tr><td colspan="7" style="padding:20px; color:#888;">សូមបញ្ចូលបញ្ជីសិស្សសិន</td></tr>';
+    return;
+  }
+  schedule.forEach((st, si)=>{
+    st.cycles.forEach((c, ci)=>{
+      const tr = document.createElement('tr');
+      if(ci === 0){
+        tr.innerHTML = `<td rowspan="4">${toKhNum(si+1)}</td>
+          <td rowspan="4" class="name-cell">${st.name}</td>
+          <td rowspan="4">${st.gender}</td>
+          <td>${fmtDate(c.borrow)}</td>
+          <td>${fmtDate(c.back)}</td>
+          <td class="book-cell">${c.book}</td>
+          <td></td>`;
+      } else {
+        tr.innerHTML = `<td>${fmtDate(c.borrow)}</td>
+          <td>${fmtDate(c.back)}</td>
+          <td class="book-cell">${c.book}</td>
+          <td></td>`;
+      }
+      body.appendChild(tr);
+    });
+  });
+}
+
+document.getElementById('btnGenerate').addEventListener('click', ()=>{
+  buildSchedule();
+  renderSheet();
+});
+document.getElementById('btnShuffle').addEventListener('click', ()=>{
+  if(!lastSchedule){ buildSchedule(); renderSheet(); return; }
+  const stories = getStories();
+  lastSchedule.schedule.forEach(st=>{
+    const books = shuffledPick(stories, 4);
+    st.cycles.forEach((c,i)=> c.book = books[i]);
+  });
+  renderSheet();
+});
+document.getElementById('btnClearForm').addEventListener('click', ()=>{
+  if(!confirm('សំអាតបញ្ជីសិស្ស និងហៅបញ្ជីរឿងនិទានលំនាំដើមមកវិញ? (ថ្នាក់ ភាគ ខែ ឆ្នាំសិក្សា ឆ្នាំសុរិយគតិ ឈ្មោះសាលា ឈ្មោះនាយក និងឈ្មោះគ្រូ នឹងមិនប៉ះពាល់ទេ)')) return;
+  studentBody.innerHTML = '';
+  storyBox.innerHTML = '';
+  DEFAULT_STORIES.forEach(s=>addStoryRow(s));
+  lastSchedule = null;
+  document.getElementById('rosterBody').innerHTML = '<tr><td colspan="7" style="padding:20px; color:#888;">ចុច "បង្កើតតារាង" ខាងលើដើម្បីបង្ហាញបញ្ជី</td></tr>';
+  document.getElementById('outSummary').textContent = '';
+});
+document.getElementById('btnPrint').addEventListener('click', ()=> window.print());
+
+
+document.getElementById('outSchool').addEventListener('input', ()=>{});
+['selGrade','selSection','selMonth','inpYear','inpDirector','inpTeacher'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', ()=>{ if(lastSchedule) renderSheet(); });
+});
+
+buildSchedule();
+renderSheet();
+</script>
+</body>
+</html>
