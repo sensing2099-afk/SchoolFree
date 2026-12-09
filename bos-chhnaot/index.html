@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>បញ្ជីបោះឆ្នោតសិស្ស - ក្រុមប្រឹក្សាកុមារ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;600;700&family=Moul&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('vote_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--panel2:#f7f8fc;--ink:#0b1220;--muted:#5b6578;--line:#e5e8f0;--line2:#d6dbe7;--brand:#0f766e;--brand2:#14b8a6;--soft:#e6f6f4;--bad:#c0392b;--gold:#d97706;
+  --ui:"Kantumruy Pro","Noto Sans Khmer","Khmer OS Siemreap",sans-serif;
+  --muol:"Khmer OS Muol Light","Khmer OS Muol","Moul",serif;
+  --body:"Khmer OS Battambang","Battambang","Khmer OS Siemreap",sans-serif}
+[data-theme=dark]{color-scheme:dark;--bg:#0d1220;--panel:#151c30;--panel2:#121a2c;--ink:#e8ecf6;--muted:#9aa6bd;--line:#262f47;--line2:#33405e;--brand:#2dd4bf;--soft:#123a37}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:18px;font-weight:700}
+.sp{flex:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
+.tab{border:1px solid var(--line2);background:var(--panel);padding:8px 14px;border-radius:12px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:6px}
+.tab b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--soft);color:var(--brand);font-size:12px;padding:0 6px}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tab.on b{background:rgba(255,255,255,.25);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);padding:7px 13px;border-radius:10px;cursor:pointer;font-weight:600;min-height:38px;white-space:nowrap}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{color:#fff;filter:brightness(1.08)}
+.btn.sm{min-height:30px;padding:3px 9px;font-size:13px}
+.btn.bad{color:var(--bad)}
+.btn.bad:hover{border-color:var(--bad)}
+main{padding:14px 16px 60px;max-width:1280px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15.5px;margin:0 0 10px;color:var(--brand);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .sp{flex:1}
+label.f{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=date],input[type=number],select,textarea{border:1px solid var(--line2);border-radius:9px;padding:6px 9px;background:var(--panel);width:100%;font-size:15px}
+textarea{resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.muted{color:var(--muted);font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13.5px}
+.chip.on{background:var(--soft);border-color:var(--brand);color:var(--brand);font-weight:700}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:6px;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--panel)}
+table.t td{padding:3px 6px;border-bottom:1px solid var(--line)}
+table.t td input[type=text]{border-color:transparent;background:transparent;padding:4px 6px}
+table.t td input[type=text]:hover{border-color:var(--line2)}
+table.t td select{border-color:transparent;background:transparent;padding:4px;width:auto}
+table.t tr.voted td{background:color-mix(in srgb,var(--brand2) 10%,transparent)}
+.tw{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.stat{display:flex;gap:10px;flex-wrap:wrap}
+.stat div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:120px}
+.stat b{display:block;font-size:22px;color:var(--brand)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.cands{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.cand{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:10px;background:var(--panel2)}
+.ph{width:64px;height:80px;border-radius:8px;border:1px dashed var(--line2);background:#e6f6f4 center/cover no-repeat;cursor:pointer;flex:none;display:grid;place-items:center;font-size:11px;color:#0f766e;text-align:center}
+.ph.has{border-style:solid;color:transparent}
+.no{font-family:var(--muol);font-size:22px;color:var(--brand);min-width:34px;text-align:center}
+.count{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.cc{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px;background:var(--panel2);user-select:none}
+.cc .v{font-size:34px;font-weight:700;color:var(--brand);min-width:64px;text-align:center}
+.cc .plus{flex:none;width:64px;height:64px;border-radius:14px;border:0;background:var(--brand);color:#fff;font-size:30px;cursor:pointer}
+.cc .plus:active{transform:scale(.95)}
+.cc .minus{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;font-size:18px}
+.cc .nm{flex:1;line-height:1.45}
+.cc .nm small{display:block;color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand2)}
+.win{background:#fef3c7;color:#92400e;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-left:4px}
+.tie{background:#fee2e2;color:#991b1b;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-left:4px}
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;align-items:flex-start;justify-content:center;padding-top:60px;z-index:40}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border-radius:14px;padding:16px;width:min(640px,94vw);max-height:84vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14261e;color:#fff;padding:9px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.pv{background:repeating-linear-gradient(45deg,#8d978f 0 12px,#919b93 12px 24px);border-radius:14px;padding:14px;overflow:auto;max-height:75vh}
+.pv .page{margin:0 auto 14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#printArea{display:none}
+.hidden{display:none!important}
+
+/* ===== printable pages (A4 portrait) ===== */
+.page{width:210mm;min-height:297mm;background:#fff;color:#000;padding:12mm 13mm;font-family:var(--body);font-size:11.5pt;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page .muol{font-family:var(--muol);font-weight:normal}
+.page .nat{text-align:center;font-size:12.5pt;line-height:1.75}
+.page .orn{font-family:"Tacteing",serif;font-size:20pt;line-height:1}
+.page .hdl{font-size:11pt;line-height:1.85;margin-top:1mm}
+.page .ttl{text-align:center;font-size:14pt;line-height:1.9;margin-top:3mm}
+.page .sub{text-align:center;font-size:11.5pt;line-height:1.8}
+.page table.pt{width:100%;border-collapse:collapse;margin-top:3mm}
+.page table.pt th,.page table.pt td{border:1px solid #000;padding:1.2mm 2mm;line-height:1.5;vertical-align:middle}
+.page table.pt th{font-family:var(--muol);font-weight:normal;font-size:10pt;background:#e6f6f4;text-align:center}
+.page table.pt thead{display:table-header-group}
+.page table.pt tr{page-break-inside:avoid;break-inside:avoid}
+.page .c{text-align:center}
+.page .sum{margin-top:2mm;font-size:11pt}
+.page .sig{display:flex;justify-content:space-between;margin-top:4mm;page-break-inside:avoid;break-inside:avoid}
+.page .sig>div{text-align:center;line-height:1.85;font-size:11pt}
+.page .sig .muol{font-size:11pt}
+.page .space{height:18mm}
+/* ballots */
+.ballots{display:grid;gap:6mm}
+.ballot{border:1.4pt solid #000;padding:4mm 5mm;page-break-inside:avoid;break-inside:avoid;border-radius:2mm}
+.ballot .bh{text-align:center;line-height:1.7}
+.ballot .bh .muol{font-size:13pt}
+.ballot .ins{font-size:10pt;text-align:center;margin:1mm 0 2mm;line-height:1.5}
+.ballot table{width:100%;border-collapse:collapse}
+.ballot td{border:1px solid #000;padding:1.2mm 2mm;vertical-align:middle;line-height:1.45}
+.ballot .bx{width:12mm;height:10mm}
+.ballot .bp{width:11mm;height:13.5mm;background:#eee center/cover no-repeat;border:.6pt solid #000;margin:auto}
+.ballot .stamp{display:flex;justify-content:space-between;font-size:9pt;margin-top:2mm;color:#333}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  #printArea .page{box-shadow:none;margin:0;min-height:auto;page-break-after:always;break-after:page}
+  #printArea .page:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🗳️ បញ្ជីបោះឆ្នោតសិស្ស</h1>
+  <select id="elSel" style="width:auto;max-width:260px" title="ការបោះឆ្នោត"></select>
+  <button class="btn sm" onclick="newElection()">＋ ការបោះឆ្នោតថ្មី</button>
+  <span class="sp"></span>
+  <button class="btn" onclick="toggleTheme()" title="ភ្លឺ / ងងឹត">🌓</button>
+  <button class="btn" onclick="backup()">💾 រក្សាទុកបម្រុង</button>
+  <label class="btn">📂 ស្ដារ<input type="file" accept=".json" hidden onchange="restore(this)"></label>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+
+<div class="modal" id="mPaste"><div class="mbox">
+  <h3 style="margin:0 0 6px">📋 បិទភ្ជាប់ឈ្មោះសិស្សពី Excel</h3>
+  <p class="muted" style="margin:0 0 8px">មួយបន្ទាត់ = សិស្សម្នាក់។ ចម្លងជួរឈរពី Excel៖ <b>ឈ្មោះ</b> | <b>ភេទ</b> | <b>ថ្នាក់</b> (ភេទ និងថ្នាក់ មិនចាំបាច់)។ ភេទ៖ ប / ស (ឬ ប្រុស / ស្រី, M / F)។</p>
+  <div class="row" style="margin-bottom:8px"><label class="f" style="flex:1">ថ្នាក់ (បើក្នុងបញ្ជីមិនមានថ្នាក់)<input type="text" id="pCls" placeholder="ឧ. ៥ក"></label></div>
+  <textarea id="pTxt" rows="12" placeholder="សុខ ចាន់ធី	ស	៥ក&#10;ហេង វិសាល	ប	៥ក"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeM('mPaste')">បោះបង់</button><button class="btn pri" onclick="doPaste()">បញ្ចូល</button></div>
+</div></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+"use strict";
+// Khmer lunar calendar (based on the traditional Chhankitek rules, as in momentkh)
+const KH = (() => {
+  const LM = ['មិគសិរ','បុស្ស','មាឃ','ផល្គុន','ចេត្រ','ពិសាខ','ជេស្ឋ','អាសាឍ','ស្រាពណ៍','ភទ្របទ','អស្សុជ','កត្តិក','បឋមាសាឍ','ទុតិយាសាឍ'];
+  const ANIMAL = ['ជូត','ឆ្លូវ','ខាល','ថោះ','រោង','ម្សាញ់','មមី','មមែ','វក','រកា','ច','កុរ'];
+  const SAK = ['ឯកស័ក','ទោស័ក','ត្រីស័ក','ចត្វាស័ក','បញ្ចស័ក','ឆស័ក','សប្តស័ក','អដ្ឋស័ក','នព្វស័ក','សំរឹទ្ធិស័ក'];
+  const WD = ['អាទិត្យ','ចន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍'];
+  const SM = ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+  const num = n => String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
+  const aharkun = y => Math.floor((y * 292207 + 499) / 800) + 4;
+  const aharkunMod = y => (y * 292207 + 499) % 800;
+  const solarLeap = y => (800 - aharkunMod(y)) <= 207;
+  const avoman = y => (11 * aharkun(y) + 25) % 692;
+  const bodithey = y => { const a = aharkun(y); return (Math.floor((11 * a + 25) / 692) + a + 29) % 30; };
+  const memo = {};
+  function boditheyLeap(y) {
+    const av = avoman(y), b = bodithey(y);
+    let bl = (b >= 25 || b <= 5) ? 1 : 0, al = 0;
+    if (solarLeap(y)) { if (av <= 126) al = 1; }
+    else if (av <= 137) al = avoman(y + 1) === 0 ? 0 : 1;
+    if (b === 25 && bodithey(y + 1) === 5) bl = 0;
+    if (b === 24 && bodithey(y + 1) === 6) bl = 1;
+    return bl && al ? 3 : bl ? 1 : al ? 2 : 0;
+  }
+  function leap(y) { // 0 normal, 1 leap month, 2 leap day
+    if (memo[y] !== undefined) return memo[y];
+    const b = boditheyLeap(y);
+    let r = b === 3 ? 1 : (b === 1 || b === 2) ? b : (boditheyLeap(y - 1) === 3 ? 2 : 0);
+    return memo[y] = r;
+  }
+  const daysYear = y => [354, 384, 355][leap(y)];
+  function daysMonth(m, y) {
+    const l = leap(y);
+    if (m === 6 && l === 2) return 30;
+    if (m === 12 || m === 13) return l === 1 ? 30 : 0;
+    return m % 2 === 0 ? 29 : 30;
+  }
+  function nextMonth(m, y) {
+    if (m === 11) return 0;
+    if (m === 6) return leap(y) === 1 ? 12 : 7;
+    if (m === 12) return 13;
+    if (m === 13) return 8;
+    return m + 1;
+  }
+  const maybeBE = d => d.getMonth() <= 3 ? d.getFullYear() + 543 : d.getFullYear() + 544;
+  const DAY = 86400000;
+  const utc = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  function lunar(date) {
+    let ep = new Date(1900, 0, 1), m = 1, diff = Math.round((utc(date) - utc(ep)) / DAY);
+    for (;;) {
+      const ny = new Date(ep.getFullYear() + 1, ep.getMonth(), ep.getDate());
+      const n = daysYear(maybeBE(ny));
+      if (diff < n) break;
+      diff -= n; ep = new Date(ep.getTime() + n * DAY + 3 * 3600000); ep = new Date(ep.getFullYear(), ep.getMonth(), ep.getDate());
+    }
+    for (;;) {
+      const n = daysMonth(m, maybeBE(ep));
+      if (diff < n) break;
+      diff -= n; ep = new Date(ep.getFullYear(), ep.getMonth(), ep.getDate() + n);
+      m = nextMonth(m, maybeBE(ep));
+    }
+    return { month: m, day: diff };
+  }
+  function full(date) {
+    const L = lunar(date), Y = date.getFullYear(), mo = date.getMonth(), dd = date.getDate();
+    const beforeNY = mo < 3 || (mo === 3 && dd < 14);
+    const beforeSak = mo < 3 || (mo === 3 && dd < 16);
+    const ay = beforeNY ? Y - 1 : Y, sy = beforeSak ? Y - 1 : Y;
+    let be = Y + 544;
+    if (mo <= 2) be = Y + 543;
+    else if (mo <= 5 && (L.month === 4 || (L.month === 5 && L.day < 14) || L.month === 3)) be = Y + 543;
+    const lday = L.day < 15 ? num(L.day + 1) + 'កើត' : num(L.day - 14) + 'រោច';
+    return {
+      weekday: WD[date.getDay()], lday, lmonth: LM[L.month],
+      animal: ANIMAL[((ay - 2020) % 12 + 12) % 12], sak: SAK[((sy - 2019) % 10 + 10) % 10], be,
+      lunarLine: `ថ្ងៃ${WD[date.getDay()]} ${lday} ខែ${LM[L.month]} ឆ្នាំ${ANIMAL[((ay - 2020) % 12 + 12) % 12]} ${SAK[((sy - 2019) % 10 + 10) % 10]} ព.ស.${num(be)}`,
+      solar: `ថ្ងៃទី${num(String(dd).padStart(2, '0'))} ខែ${SM[mo]} ឆ្នាំ${num(Y)}`
+    };
+  }
+  return { full, num, WD, SM };
+})();
+
+
+const $ = id => document.getElementById(id);
+const kh = s => KH.num(String(s ?? ''));
+const toLat = s => String(s ?? '').replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+function toggleTheme(){ const d = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', d); try{ localStorage.setItem('vote_theme', d); }catch(e){} }
+const closeM = id => $(id).classList.remove('on');
+
+/* ---------- data ---------- */
+const KEY = 'bos_chhnaot_v1';
+function blankElection(){
+  const m = new Date().getMonth(), y = new Date().getFullYear();
+  return { id: uid(), title:'ការបោះឆ្នោតជ្រើសតាំងក្រុមប្រឹក្សាកុមារ', y1: String(m >= 8 ? y : y - 1),
+    office:'ការិយាល័យអប់រំ យុវជន និងកីឡាស្រុកសំរោង', cluster:'បទុមសុរិយា', school:'សាលាបឋមសិក្សាព្រៃអារ',
+    date:'', place:'ព្រៃអារ', director:'នាយកសាលា', directorName:'', chairTitle:'ប្រធានគណៈកម្មការរៀបចំការបោះឆ្នោត', chairName:'',
+    seats:5, maxPick:5, perPage:2, voters:[], cands:[], invalid:0, blank:0, cls:'' };
+}
+let DB = (() => { try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.els && j.els.length) return j; }catch(e){} const e = blankElection(); return { els:[e], cur:e.id, tab:'info' }; })();
+let saveT; function save(){ clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ toast('ទំហំផ្ទុកពេញ — សូមលុបរូបខ្លះ'); } }, 200); }
+const E = () => DB.els.find(e => e.id === DB.cur) || DB.els[0];
+const yr = e => e.y1 ? `${kh(e.y1)}-${kh(+e.y1 + 1)}` : '២០.....-២០.....';
+const normSex = s => { s = String(s || '').trim().toLowerCase(); return /^(ស|ស្រី|f|female|girl)/.test(s) ? 'ស' : /^(ប|ប្រុស|m|male|boy)/.test(s) ? 'ប' : ''; };
+const classes = e => [...new Set(e.voters.map(v => v.cls.trim()).filter(Boolean))].sort((a, b) => toLat(a).localeCompare(toLat(b), 'km', {numeric:true}));
+function stats(e){
+  const n = e.voters.length, f = e.voters.filter(v => v.sex === 'ស').length, voted = e.voters.filter(v => v.voted).length;
+  const votes = e.cands.reduce((a, c) => a + (+c.votes || 0), 0);
+  return { n, f, voted, votes };
+}
+function ranked(e){
+  const list = e.cands.map(c => ({ ...c, votes: +c.votes || 0 })).sort((a, b) => b.votes - a.votes || (+a.no || 0) - (+b.no || 0));
+  let rank = 0, prev = null;
+  list.forEach((c, i) => { if(c.votes !== prev){ rank = i + 1; prev = c.votes; } c.rank = rank; });
+  const seats = Math.max(0, +e.seats || 0);
+  const cut = list[seats - 1] ? list[seats - 1].votes : -1;
+  list.forEach(c => { c.win = seats > 0 && c.votes > 0 && c.rank <= seats; c.tie = seats > 0 && c.votes === cut && c.votes > 0 && list.filter(x => x.votes === cut).length > 1 && list.filter(x => x.votes > cut).length + list.filter(x => x.votes === cut).length > seats; });
+  return list;
+}
+
+/* ---------- tabs ---------- */
+const TABS = [['info','ព័ត៌មាន'],['voters','បញ្ជីអ្នកបោះឆ្នោត'],['cands','បេក្ខជន'],['ballot','សន្លឹកឆ្នោត'],['count','រាប់សន្លឹកឆ្នោត'],['result','លទ្ធផល']];
+function renderTabs(){
+  const e = E(), s = stats(e);
+  const badge = { voters: s.n, cands: e.cands.length, count: s.votes };
+  $('tabs').innerHTML = TABS.map(([k, t], i) => `<button class="tab ${DB.tab === k ? 'on' : ''}" onclick="go('${k}')">${kh(i + 1)}. ${t}${badge[k] !== undefined ? ` <b>${kh(badge[k])}</b>` : ''}</button>`).join('');
+  $('elSel').innerHTML = DB.els.map(x => `<option value="${x.id}" ${x.id === e.id ? 'selected' : ''}>${esc(x.title)} ${yr(x)}</option>`).join('');
+}
+function go(t){ DB.tab = t; save(); render(); }
+$('elSel').onchange = ev => { DB.cur = ev.target.value; save(); render(); };
+function render(){ renderTabs(); ({info:rInfo, voters:rVoters, cands:rCands, ballot:rBallot, count:rCount, result:rResult})[DB.tab] ? ({info:rInfo, voters:rVoters, cands:rCands, ballot:rBallot, count:rCount, result:rResult})[DB.tab]() : rInfo(); }
+function set(k, v, rerender){ E()[k] = v; save(); if(rerender) render(); else renderTabs(); }
+
+/* ---------- 1. info ---------- */
+function rInfo(){
+  const e = E();
+  const inp = (k, label, ph = '') => `<label class="f">${label}<input type="text" value="${esc(e[k])}" placeholder="${esc(ph)}" oninput="set('${k}',this.value)"></label>`;
+  const K = e.date ? lunarLine(e) : '';
+  $('main').innerHTML = `<div class="card"><h2>📝 ព័ត៌មានការបោះឆ្នោត</h2><div class="g">
+      ${inp('title', 'ចំណងជើង')}
+      <label class="f">ឆ្នាំសិក្សា (ចាប់ផ្ដើម)<input type="text" value="${esc(e.y1)}" oninput="set('y1',toLat(this.value))"></label>
+      ${inp('office', 'ការិយាល័យអប់រំ')}${inp('cluster', 'កម្រង')}${inp('school', 'សាលា')}
+      <label class="f">ចំនួនអាសនៈ (អ្នកជាប់ឆ្នោត)<input type="number" min="0" max="50" value="${e.seats}" oninput="set('seats',+this.value)"></label>
+      <label class="f">ក្នុងមួយសន្លឹក ជ្រើសបានច្រើនបំផុត (នាក់)<input type="number" min="1" max="50" value="${e.maxPick}" oninput="set('maxPick',+this.value)"></label>
+    </div></div>
+    <div class="card"><h2>✍️ ថ្ងៃខែ និងហត្ថលេខា</h2><div class="g">
+      <label class="f">ថ្ងៃបោះឆ្នោត (សុរិយគតិ)<input type="date" value="${esc(e.date)}" onchange="set('date',this.value,true)"></label>
+      ${inp('place', 'ធ្វើនៅ')}
+      ${inp('director', 'តួនាទីអ្នកចុះហត្ថលេខា (ស្ដាំ)')}${inp('directorName', 'ឈ្មោះ (មិនចាំបាច់)')}
+      ${inp('chairTitle', 'តួនាទីអ្នកចុះហត្ថលេខា (ឆ្វេង លើលទ្ធផល)')}${inp('chairName', 'ឈ្មោះ (មិនចាំបាច់)')}
+    </div>${K ? `<p class="muted" style="margin:8px 0 0">ចន្ទគតិ៖ <b>${esc(K)}</b></p>` : '<p class="muted" style="margin:8px 0 0">ជ្រើសថ្ងៃខែ ដើម្បីបំពេញថ្ងៃចន្ទគតិដោយស្វ័យប្រវត្តិ</p>'}</div>
+    <div class="card"><h2>🧭 របៀបប្រើ</h2><ol class="muted" style="margin:0;padding-left:20px;line-height:2">
+      <li>បញ្ចូលបញ្ជីឈ្មោះសិស្ស (វាយផ្ទាល់ ឬបិទភ្ជាប់ពី Excel) ក្នុងផ្ទាំង «បញ្ជីអ្នកបោះឆ្នោត» រួចបោះពុម្ពបញ្ជីសម្រាប់ចុះហត្ថលេខា</li>
+      <li>បញ្ចូលបេក្ខជន (លេខរៀង ឈ្មោះ ថ្នាក់ រូបថត)</li>
+      <li>បោះពុម្ពសន្លឹកឆ្នោត</li>
+      <li>ថ្ងៃបោះឆ្នោត៖ ធីក «បានបោះឆ្នោត» តាមសិស្សម្នាក់ៗ</li>
+      <li>រាប់សន្លឹកឆ្នោត ដោយចុច ＋ (ឬចុចលេខបេក្ខជននៅលើក្ដារចុច) រួចបោះពុម្ពកំណត់ហេតុលទ្ធផល</li></ol>
+      <div class="row" style="margin-top:10px"><button class="btn bad sm" onclick="delElection()">🗑 លុបការបោះឆ្នោតនេះ</button><button class="btn sm" onclick="dupElection()">⧉ ចម្លងបញ្ជីសិស្ស ទៅការបោះឆ្នោតថ្មី</button></div></div>`;
+}
+function lunarLine(e){ const [y, m, d] = e.date.split('-').map(Number); const K = KH.full(new Date(y, m - 1, d)); return `ថ្ងៃ${K.weekday} ${K.lday} ខែ${K.lmonth} ឆ្នាំ${K.animal} ${K.sak} ពុទ្ធសករាជ ${kh(K.be)}`; }
+function solarLine(e){ if(!e.date) return `${e.place || '..........'} ថ្ងៃទី........ ខែ.............. ឆ្នាំ២០......`; const [y, m, d] = e.date.split('-').map(Number); return `${e.place || ''} ${KH.full(new Date(y, m - 1, d)).solar}`; }
+function newElection(){ const o = E(), n = blankElection(); ['office','cluster','school','place','director','directorName','chairTitle','seats','maxPick'].forEach(k => n[k] = o[k]); n.y1 = String((+o.y1 || new Date().getFullYear()) + 1); DB.els.push(n); DB.cur = n.id; DB.tab = 'info'; save(); render(); toast('បានបង្កើតការបោះឆ្នោតថ្មី'); }
+function dupElection(){ const o = E(), n = JSON.parse(JSON.stringify(o)); n.id = uid(); n.cands = []; n.invalid = 0; n.blank = 0; n.voters.forEach(v => { v.id = uid(); v.voted = false; }); n.title = o.title; DB.els.push(n); DB.cur = n.id; save(); render(); toast('បានចម្លងបញ្ជីសិស្ស'); }
+function delElection(){ if(!confirm('លុបការបោះឆ្នោតនេះ ព្រមទាំងបញ្ជីសិស្ស និងលទ្ធផល?')) return; DB.els = DB.els.filter(x => x !== E()); if(!DB.els.length) DB.els.push(blankElection()); DB.cur = DB.els[0].id; save(); render(); }
+
+/* ---------- 2. voters ---------- */
+let vq = '';
+function rVoters(){
+  const e = E(), s = stats(e), cl = classes(e);
+  if(e.cls && !cl.includes(e.cls)) e.cls = '';
+  $('main').innerHTML = `<div class="card"><div class="stat">
+      <div><b>${kh(s.n)}</b><span>សិស្សសរុប</span></div><div><b>${kh(s.f)}</b><span>ស្រី</span></div>
+      <div><b>${kh(s.voted)}</b><span>បានបោះឆ្នោត</span></div><div><b>${s.n ? kh(Math.round(s.voted / s.n * 100)) : '០'}%</b><span>អត្រាចូលរួម</span></div></div></div>
+    <div class="card"><h2>👥 បញ្ជីអ្នកបោះឆ្នោត<span class="sp"></span>
+      <button class="btn sm" onclick="$('mPaste').classList.add('on');$('pCls').value=E().cls||''">📋 បិទភ្ជាប់ពី Excel</button>
+      <button class="btn sm" onclick="sortVoters()">↕ តម្រៀបតាមថ្នាក់ និងឈ្មោះ</button>
+      <button class="btn sm bad" onclick="clearVoted()">↺ សម្អាតការធីក</button>
+      <button class="btn sm pri" onclick="showPrint('voters')">🖨 បោះពុម្ព / Word</button></h2>
+      <div class="row" style="margin-bottom:8px"><div class="chips"><span class="chip ${!e.cls ? 'on' : ''}" onclick="set('cls','',true)">ទាំងអស់ (${kh(s.n)})</span>${cl.map(c => `<span class="chip ${e.cls === c ? 'on' : ''}" onclick="set('cls','${esc(c)}',true)">ថ្នាក់ ${esc(kh(c))} (${kh(e.voters.filter(v => v.cls.trim() === c).length)})</span>`).join('')}</div>
+        <span class="sp"></span><input type="text" placeholder="🔍 ស្វែងរកឈ្មោះ..." value="${esc(vq)}" oninput="vq=this.value;drawVoters()" style="max-width:240px"></div>
+      <div class="tw"><table class="t"><thead><tr><th style="width:52px">ល.រ</th><th>គោត្តនាម និងនាម</th><th style="width:80px">ភេទ</th><th style="width:110px">ថ្នាក់</th><th style="width:130px">បានបោះឆ្នោត</th><th style="width:44px"></th></tr></thead><tbody id="vBody"></tbody></table></div>
+      <form class="row" style="margin-top:10px" onsubmit="addVoter(event)"><input type="text" id="nvName" placeholder="ឈ្មោះសិស្សថ្មី" style="flex:2;min-width:180px"><select id="nvSex" style="width:auto"><option value="ប">ប្រុស</option><option value="ស">ស្រី</option></select><input type="text" id="nvCls" placeholder="ថ្នាក់" value="${esc(e.cls)}" style="width:110px"><button class="btn pri">＋ បន្ថែម</button></form>
+      <p class="muted" style="margin:6px 0 0">វាយឈ្មោះ រួចចុច Enter ដើម្បីបន្ថែមបន្ត។ ធីក «បានបោះឆ្នោត» នៅថ្ងៃបោះឆ្នោត ដើម្បីតាមដានអ្នកចូលរួម។</p></div>`;
+  drawVoters();
+}
+function drawVoters(){
+  const e = E(), q = vq.trim(); let i = 0;
+  const rows = e.voters.map((v, idx) => ({ v, idx })).filter(({ v }) => (!e.cls || v.cls.trim() === e.cls) && (!q || v.name.includes(q)));
+  $('vBody').innerHTML = rows.map(({ v, idx }) => `<tr class="${v.voted ? 'voted' : ''}"><td>${kh(++i)}</td>
+    <td><input type="text" value="${esc(v.name)}" oninput="setV(${idx},'name',this.value)"></td>
+    <td><select onchange="setV(${idx},'sex',this.value)"><option value="ប" ${v.sex === 'ប' ? 'selected' : ''}>ប្រុស</option><option value="ស" ${v.sex === 'ស' ? 'selected' : ''}>ស្រី</option><option value="" ${!v.sex ? 'selected' : ''}>—</option></select></td>
+    <td><input type="text" value="${esc(v.cls)}" onchange="setV(${idx},'cls',this.value,true)"></td>
+    <td><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" ${v.voted ? 'checked' : ''} onchange="setV(${idx},'voted',this.checked);this.closest('tr').classList.toggle('voted',this.checked)"> ${v.voted ? '✔' : ''}</label></td>
+    <td><button class="btn sm bad" title="លុប" onclick="delV(${idx})">✕</button></td></tr>`).join('') || `<tr><td colspan="6" class="muted" style="padding:20px;text-align:center">មិនទាន់មានឈ្មោះសិស្ស — បន្ថែមខាងក្រោម ឬបិទភ្ជាប់ពី Excel</td></tr>`;
+}
+function setV(i, k, v, re){ E().voters[i][k] = v; save(); renderTabs(); if(re) rVoters(); }
+function delV(i){ E().voters.splice(i, 1); save(); renderTabs(); drawVoters(); }
+function addVoter(ev){ ev.preventDefault(); const n = $('nvName').value.trim(); if(!n) return; const e = E(); e.voters.push({ id: uid(), name: n, sex: $('nvSex').value, cls: $('nvCls').value.trim(), voted: false }); save(); renderTabs(); drawVoters(); $('nvName').value = ''; $('nvName').focus(); }
+function doPaste(){
+  const e = E(), dc = $('pCls').value.trim(); let n = 0;
+  $('pTxt').value.split(/\r?\n/).forEach(line => {
+    let p = line.split('\t'); if(p.length === 1) p = line.split(/\s*[,;]\s*/);
+    p = p.map(x => x.trim()); if(!p[0]) return;
+    if(/^\d+$|^[០-៩]+$/.test(p[0]) && p.length > 1) p.shift(); // drop a leading No. column
+    if(!p[0] || /ឈ្មោះ|name/i.test(p[0])) return;
+    let sex = '', cls = dc;
+    p.slice(1).forEach(x => { if(!sex && normSex(x)) sex = normSex(x); else if(x) cls = x; });
+    e.voters.push({ id: uid(), name: p[0], sex, cls, voted: false }); n++;
+  });
+  save(); closeM('mPaste'); $('pTxt').value = ''; render(); toast(`បានបញ្ចូល ${kh(n)} នាក់`);
+}
+function sortVoters(){ const e = E(); e.voters.sort((a, b) => toLat(a.cls).localeCompare(toLat(b.cls), 'km', {numeric:true}) || a.name.localeCompare(b.name, 'km')); save(); drawVoters(); toast('បានតម្រៀប'); }
+function clearVoted(){ if(!confirm('ដោះធីក «បានបោះឆ្នោត» ទាំងអស់?')) return; E().voters.forEach(v => v.voted = false); save(); render(); }
+
+/* ---------- 3. candidates ---------- */
+function rCands(){
+  const e = E();
+  $('main').innerHTML = `<div class="card"><h2>🎖️ បេក្ខជន<span class="sp"></span><button class="btn sm" onclick="addCand()">＋ បន្ថែមបេក្ខជន</button><button class="btn sm pri" onclick="showPrint('cands')">🖨 បញ្ជីបេក្ខជន</button></h2>
+    <p class="muted" style="margin:0 0 8px">ចុចប្រអប់រូបថត ដើម្បីដាក់រូប។ លេខរៀងបេក្ខជនប្រើលើសន្លឹកឆ្នោត និងពេលរាប់ (ចុចលេខនៅលើក្ដារចុច)។</p>
+    <div class="cands">${e.cands.map((c, i) => `<div class="cand">
+      <div class="ph ${c.photo ? 'has' : ''}" style="${c.photo ? `background-image:url(${c.photo})` : ''}" onclick="pickPhoto(${i})">${c.photo ? '' : '＋ រូបថត'}</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <div class="row" style="flex-wrap:nowrap"><span class="no">${kh(c.no)}</span><input type="text" value="${esc(c.name)}" placeholder="ឈ្មោះបេក្ខជន" oninput="setCd(${i},'name',this.value)"></div>
+        <div class="row" style="flex-wrap:nowrap"><select onchange="setCd(${i},'sex',this.value)" style="width:auto"><option value="ប" ${c.sex === 'ប' ? 'selected' : ''}>ប្រុស</option><option value="ស" ${c.sex === 'ស' ? 'selected' : ''}>ស្រី</option></select>
+          <input type="text" value="${esc(c.cls)}" placeholder="ថ្នាក់" oninput="setCd(${i},'cls',this.value)"></div>
+        <div class="row"><button class="btn sm" onclick="moveCd(${i},-1)" ${i ? '' : 'disabled'}>↑</button><button class="btn sm" onclick="moveCd(${i},1)" ${i < e.cands.length - 1 ? '' : 'disabled'}>↓</button>${c.photo ? `<button class="btn sm" onclick="setCd(${i},'photo','');rCands()">លុបរូប</button>` : ''}<span class="sp"></span><button class="btn sm bad" onclick="delCd(${i})">✕</button></div>
+      </div></div>`).join('') || '<p class="muted">មិនទាន់មានបេក្ខជន — ចុច «＋ បន្ថែមបេក្ខជន»</p>'}</div>
+    ${e.voters.length ? `<div class="row" style="margin-top:12px"><span class="muted">ឬជ្រើសពីបញ្ជីសិស្ស៖</span><input list="vlist" id="fromV" placeholder="វាយឈ្មោះសិស្ស..." style="max-width:280px"><datalist id="vlist">${e.voters.map(v => `<option value="${esc(v.name)}">${esc(kh(v.cls))}</option>`).join('')}</datalist><button class="btn sm" onclick="addFromVoter()">＋ បន្ថែម</button></div>` : ''}</div>`;
+}
+const renum = e => e.cands.forEach((c, i) => c.no = i + 1);
+function addCand(v){ const e = E(); e.cands.push({ id: uid(), no: e.cands.length + 1, name: v ? v.name : '', sex: v ? (v.sex || 'ប') : 'ប', cls: v ? v.cls : '', photo:'', votes:0 }); save(); render(); }
+function addFromVoter(){ const n = $('fromV').value.trim(), v = E().voters.find(x => x.name === n); if(!n) return; addCand(v || { name: n, sex: 'ប', cls: '' }); }
+function setCd(i, k, v){ E().cands[i][k] = v; save(); }
+function delCd(i){ const e = E(); if(e.cands[i].votes && !confirm('បេក្ខជននេះមានសំឡេងរួចហើយ។ លុបមែនទេ?')) return; e.cands.splice(i, 1); renum(e); save(); render(); }
+function moveCd(i, d){ const e = E(), j = i + d; [e.cands[i], e.cands[j]] = [e.cands[j], e.cands[i]]; renum(e); save(); render(); }
+let photoIdx = -1;
+function pickPhoto(i){ photoIdx = i; $('photoIn').value = ''; $('photoIn').click(); }
+$('photoIn').onchange = ev => { const f = ev.target.files[0]; if(!f || photoIdx < 0) return; const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => { const W = 240, H = 300, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); const r = Math.max(W / img.width, H / img.height), w = img.width * r, h = img.height * r;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, (W - w) / 2, Math.min(0, (H - h) / 3), w, h); E().cands[photoIdx].photo = cv.toDataURL('image/jpeg', .8); save(); URL.revokeObjectURL(url); rCands(); };
+  img.src = url; };
+
+/* ---------- 4. ballot ---------- */
+function rBallot(){
+  const e = E();
+  $('main').innerHTML = `<div class="card"><h2>🧾 សន្លឹកឆ្នោត<span class="sp"></span>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px">ក្នុងមួយទំព័រ<select onchange="set('perPage',+this.value,true)" style="width:auto">${[1,2,3,4].map(n => `<option ${+e.perPage === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px">ចំនួនទំព័រ<input type="number" id="bPages" min="1" max="200" value="${Math.max(1, Math.ceil((e.voters.length || e.perPage) / e.perPage))}" style="width:80px"></label>
+      <button class="btn pri sm" onclick="printBallots()">🖨 បោះពុម្ពសន្លឹកឆ្នោត</button></h2>
+    <p class="muted" style="margin:0 0 8px">ចំនួនទំព័រលំនាំ = ចំនួនសិស្ស ÷ សន្លឹកក្នុងមួយទំព័រ។ មើលជាមុនខាងក្រោមមាន ១ ទំព័រ។</p>
+    ${e.cands.length ? `<div class="pv">${ballotPage(e)}</div>` : '<p class="muted">សូមបញ្ចូលបេក្ខជនជាមុនសិន</p>'}</div>`;
+}
+function ballotHtml(e){
+  const big = +e.perPage <= 2;
+  return `<div class="ballot"><div class="bh"><div class="muol" style="font-size:${big ? 11 : 10}pt">${esc(e.school)}</div><div class="muol">សន្លឹកឆ្នោត</div><div style="font-size:${big ? 11 : 10}pt">${esc(e.title)} ឆ្នាំសិក្សា ${yr(e)}</div></div>
+    <div class="ins">សូមគូសសញ្ញា ✔ ក្នុងប្រអប់ ចំពោះបេក្ខជនដែលប្អូនពេញចិត្ត • ជ្រើសបានច្រើនបំផុត <b>${kh(e.maxPick)}</b> នាក់</div>
+    <table>${e.cands.map(c => `<tr><td class="c" style="width:12mm;font-family:var(--muol)">${kh(c.no)}</td>${big ? `<td style="width:14mm;padding:1mm"><div class="bp" style="${c.photo ? `background-image:url(${c.photo})` : ''}"></div></td>` : ''}<td><b>${esc(c.name)}</b>${c.cls ? ` <span style="font-size:9.5pt">(ថ្នាក់ទី ${esc(kh(c.cls))})</span>` : ''}</td><td class="bx"></td></tr>`).join('')}</table>
+    <div class="stamp"><span>ហត្ថលេខាគណៈកម្មការ ..................</span><span>ត្រា/ស្នាម</span></div></div>`;
+}
+function ballotPage(e){ const n = Math.max(1, +e.perPage || 1); return `<div class="page"><div class="ballots" style="grid-template-rows:repeat(${n},auto)">${Array(n).fill(ballotHtml(e)).join('')}</div></div>`; }
+function printBallots(){ const e = E(); if(!e.cands.length) return toast('មិនទាន់មានបេក្ខជន'); const pages = Math.min(200, Math.max(1, +$('bPages').value || 1)); doPrint(Array(pages).fill(ballotPage(e)).join('')); }
+
+/* ---------- 5. count ---------- */
+function rCount(){
+  const e = E(), s = stats(e), max = Math.max(1, ...e.cands.map(c => +c.votes || 0));
+  $('main').innerHTML = `<div class="card"><div class="stat">
+      <div><b>${kh(s.n)}</b><span>អ្នកបោះឆ្នោតសរុប</span></div><div><b>${kh(s.voted)}</b><span>បានបោះឆ្នោត (ធីក)</span></div>
+      <div><b>${kh(s.votes)}</b><span>សំឡេងត្រឹមត្រូវ</span></div><div><b>${kh(+e.invalid || 0)}</b><span>សន្លឹកឆ្នោតខូច</span></div><div><b>${kh(+e.blank || 0)}</b><span>សន្លឹកស</span></div></div></div>
+    <div class="card"><h2>🧮 រាប់សន្លឹកឆ្នោត<span class="sp"></span><span class="muted">គន្លឹះ៖ ចុចលេខ ១-៩ លើក្ដារចុច = ＋១ សំឡេង • Shift+លេខ = −១</span><button class="btn sm bad" onclick="resetCount()">↺ រាប់ឡើងវិញ</button></h2>
+      <div class="count">${e.cands.map((c, i) => `<div class="cc"><span class="no">${kh(c.no)}</span><div class="nm"><b>${esc(c.name || '—')}</b><small>${c.cls ? 'ថ្នាក់ទី ' + esc(kh(c.cls)) : ''}</small><div class="bar"><i style="width:${(+c.votes || 0) / max * 100}%"></i></div></div>
+        <button class="minus" onclick="vote(${i},-1)">−</button><span class="v">${kh(+c.votes || 0)}</span><button class="plus" onclick="vote(${i},1)">＋</button></div>`).join('') || '<p class="muted">សូមបញ្ចូលបេក្ខជនជាមុនសិន</p>'}
+        <div class="cc" style="background:var(--panel)"><span class="no" style="color:var(--bad)">✕</span><div class="nm"><b>សន្លឹកឆ្នោតខូច</b><small>គូសលើសចំនួន / មិនច្បាស់</small></div><button class="minus" onclick="bump('invalid',-1)">−</button><span class="v" style="color:var(--bad)">${kh(+e.invalid || 0)}</span><button class="plus" style="background:var(--bad)" onclick="bump('invalid',1)">＋</button></div>
+        <div class="cc" style="background:var(--panel)"><span class="no" style="color:var(--muted)">○</span><div class="nm"><b>សន្លឹកស</b><small>មិនបានគូស</small></div><button class="minus" onclick="bump('blank',-1)">−</button><span class="v" style="color:var(--muted)">${kh(+e.blank || 0)}</span><button class="plus" style="background:#64748b" onclick="bump('blank',1)">＋</button></div>
+      </div></div>`;
+}
+function vote(i, d){ const c = E().cands[i]; if(!c) return; c.votes = Math.max(0, (+c.votes || 0) + d); save(); rCount(); renderTabs(); }
+function bump(k, d){ const e = E(); e[k] = Math.max(0, (+e[k] || 0) + d); save(); rCount(); }
+function resetCount(){ if(!confirm('កំណត់ចំនួនសំឡេងទាំងអស់ទៅ ០ វិញ?')) return; const e = E(); e.cands.forEach(c => c.votes = 0); e.invalid = 0; e.blank = 0; save(); render(); }
+document.addEventListener('keydown', ev => {
+  if(DB.tab !== 'count' || ev.target.closest('input,textarea,select')) return;
+  const m = /^Digit([1-9])$/.exec(ev.code); if(!m) return;
+  const e = E(), i = e.cands.findIndex(c => +c.no === +m[1]); if(i < 0) return;
+  ev.preventDefault(); vote(i, ev.shiftKey ? -1 : 1);
+});
+
+/* ---------- 6. result ---------- */
+function rResult(){
+  const e = E(), s = stats(e), list = ranked(e);
+  $('main').innerHTML = `<div class="card"><h2>🏆 លទ្ធផលបោះឆ្នោត<span class="sp"></span><button class="btn sm pri" onclick="showPrint('result')">🖨 កំណត់ហេតុលទ្ធផល / Word</button></h2>
+    ${list.some(c => c.tie) ? '<p style="color:var(--bad);margin:0 0 8px">⚠ មានបេក្ខជនទទួលសំឡេងស្មើគ្នានៅកន្លែងជាប់ចុងក្រោយ — សូមពិនិត្យ ឬបោះឆ្នោតសម្រេចបន្ថែម</p>' : ''}
+    <div class="tw"><table class="t"><thead><tr><th style="width:70px">ចំណាត់ថ្នាក់</th><th style="width:60px">លេខ</th><th>ឈ្មោះបេក្ខជន</th><th style="width:70px">ភេទ</th><th style="width:90px">ថ្នាក់</th><th style="width:110px">សំឡេង</th><th style="width:90px">ភាគរយ</th></tr></thead>
+    <tbody>${list.map(c => `<tr><td><b>${kh(c.rank)}</b></td><td>${kh(c.no)}</td><td>${esc(c.name)}${c.win && !c.tie ? '<span class="win">ជាប់ឆ្នោត</span>' : ''}${c.tie ? '<span class="tie">ស្មើគ្នា</span>' : ''}</td><td>${c.sex === 'ស' ? 'ស្រី' : 'ប្រុស'}</td><td>${esc(kh(c.cls))}</td><td><b>${kh(c.votes)}</b></td><td>${s.voted ? kh((c.votes / s.voted * 100).toFixed(1)) + '%' : '—'}</td></tr>`).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;padding:16px">មិនទាន់មានបេក្ខជន</td></tr>'}</tbody></table></div>
+    <p class="muted">ភាគរយ = សំឡេង ÷ ចំនួនសិស្សដែលបានបោះឆ្នោត (${kh(s.voted)} នាក់)។ អ្នកជាប់ឆ្នោត = ${kh(e.seats)} នាក់ដែលមានសំឡេងច្រើនជាងគេ (កែក្នុងផ្ទាំង «ព័ត៌មាន»)។</p></div>`;
+}
+
+/* ---------- printable documents ---------- */
+function header(e, title, sub){
+  return `<div class="nat muol">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ<br><span class="orn">3</span></div>
+    <div class="hdl muol">${esc(e.office)}<br>កម្រង${esc(e.cluster)}<br>${esc(e.school)}</div>
+    <div class="ttl muol">${esc(title)}</div>${sub ? `<div class="sub muol">${sub}</div>` : ''}`;
+}
+function sigBlock(e, left){
+  const right = `<div>${e.date ? esc(lunarLine(e)) : 'ថ្ងៃ.......... ខែ.......... ឆ្នាំ.......... ស័ក ពុទ្ធសករាជ ២៥......'}<br>${esc(solarLine(e))}<br><span class="muol">${esc(e.director)}</span><div class="space"></div>${e.directorName ? `<span class="muol">${esc(e.directorName)}</span>` : ''}</div>`;
+  return `<div class="sig"><div>${left || ''}</div>${right}</div>`;
+}
+function votersDoc(e, cls){
+  const groups = cls ? [cls] : (classes(e).length ? classes(e) : ['']);
+  const noCls = e.voters.filter(v => !v.cls.trim());
+  if(!cls && noCls.length && classes(e).length) groups.push('');
+  return groups.map(g => {
+    const list = e.voters.filter(v => g ? v.cls.trim() === g : !v.cls.trim());
+    const f = list.filter(v => v.sex === 'ស').length;
+    return `<div class="page">${header(e, 'បញ្ជីឈ្មោះសិស្សបោះឆ្នោត', `${esc(e.title.replace(/^ការបោះឆ្នោត/, ''))} ឆ្នាំសិក្សា ${yr(e)}${g ? ` • ថ្នាក់ទី ${esc(kh(g))}` : ''}`)}
+      <table class="pt"><thead><tr><th style="width:12mm">ល.រ</th><th>គោត្តនាម និងនាម</th><th style="width:15mm">ភេទ</th><th style="width:20mm">ថ្នាក់</th><th style="width:42mm">ហត្ថលេខា / ស្នាមមេដៃ</th></tr></thead>
+      <tbody>${list.map((v, i) => `<tr><td class="c">${kh(i + 1)}</td><td>${esc(v.name)}</td><td class="c">${esc(v.sex)}</td><td class="c">${esc(kh(v.cls))}</td><td></td></tr>`).join('')}</tbody></table>
+      <div class="sum">បញ្ឈប់បញ្ជីត្រឹមចំនួន <b>${kh(list.length)}</b> នាក់ ក្នុងនោះស្រី <b>${kh(f)}</b> នាក់។</div>
+      ${sigBlock(e)}</div>`;
+  }).join('');
+}
+function candsDoc(e){
+  return `<div class="page">${header(e, 'បញ្ជីឈ្មោះបេក្ខជន', `${esc(e.title.replace(/^ការបោះឆ្នោត/, ''))} ឆ្នាំសិក្សា ${yr(e)}`)}
+    <table class="pt"><thead><tr><th style="width:14mm">លេខ</th><th style="width:22mm">រូបថត</th><th>គោត្តនាម និងនាម</th><th style="width:16mm">ភេទ</th><th style="width:22mm">ថ្នាក់</th></tr></thead>
+    <tbody>${e.cands.map(c => `<tr><td class="c muol">${kh(c.no)}</td><td class="c" style="padding:1mm"><div style="width:16mm;height:20mm;margin:auto;border:.6pt solid #000;background:#eee ${c.photo ? `url(${c.photo}) center/cover` : ''}"></div></td><td>${esc(c.name)}</td><td class="c">${esc(c.sex)}</td><td class="c">${esc(kh(c.cls))}</td></tr>`).join('')}</tbody></table>
+    <div class="sum">បេក្ខជនសរុប <b>${kh(e.cands.length)}</b> នាក់ ក្នុងនោះស្រី <b>${kh(e.cands.filter(c => c.sex === 'ស').length)}</b> នាក់។</div>${sigBlock(e)}</div>`;
+}
+function resultDoc(e){
+  const s = stats(e), list = ranked(e), wins = list.filter(c => c.win);
+  const left = `<br><br><span class="muol">${esc(e.chairTitle)}</span><div class="space"></div>${e.chairName ? `<span class="muol">${esc(e.chairName)}</span>` : ''}`;
+  return `<div class="page">${header(e, 'កំណត់ហេតុលទ្ធផលបោះឆ្នោត', `${esc(e.title.replace(/^ការបោះឆ្នោត/, ''))} ឆ្នាំសិក្សា ${yr(e)}`)}
+    <table class="pt" style="margin-top:4mm"><tbody>
+      <tr><td>ចំនួនសិស្សមានសិទ្ធិបោះឆ្នោត</td><td class="c" style="width:35mm"><b>${kh(s.n)}</b> នាក់ (ស្រី ${kh(s.f)})</td></tr>
+      <tr><td>ចំនួនសិស្សបានមកបោះឆ្នោត</td><td class="c"><b>${kh(s.voted)}</b> នាក់${s.n ? ` (${kh(Math.round(s.voted / s.n * 100))}%)` : ''}</td></tr>
+      <tr><td>សន្លឹកឆ្នោតខូច / សន្លឹកស</td><td class="c"><b>${kh(+e.invalid || 0)}</b> / <b>${kh(+e.blank || 0)}</b></td></tr>
+      <tr><td>ចំនួនអាសនៈ</td><td class="c"><b>${kh(e.seats)}</b> នាក់</td></tr></tbody></table>
+    <table class="pt"><thead><tr><th style="width:18mm">ចំណាត់ថ្នាក់</th><th style="width:13mm">លេខ</th><th>គោត្តនាម និងនាម</th><th style="width:13mm">ភេទ</th><th style="width:17mm">ថ្នាក់</th><th style="width:18mm">សំឡេង</th><th style="width:24mm">លទ្ធផល</th></tr></thead>
+    <tbody>${list.map(c => `<tr><td class="c">${kh(c.rank)}</td><td class="c">${kh(c.no)}</td><td>${esc(c.name)}</td><td class="c">${esc(c.sex)}</td><td class="c">${esc(kh(c.cls))}</td><td class="c"><b>${kh(c.votes)}</b></td><td class="c">${c.tie ? 'ស្មើគ្នា' : c.win ? '<b>ជាប់ឆ្នោត</b>' : ''}</td></tr>`).join('')}</tbody></table>
+    <div class="sum" style="line-height:1.8">អ្នកជាប់ឆ្នោតមានចំនួន <b>${kh(wins.length)}</b> នាក់ ក្នុងនោះស្រី <b>${kh(wins.filter(c => c.sex === 'ស').length)}</b> នាក់${wins.length ? `៖ ${wins.map(c => esc(c.name)).join(', ')}` : ''}។</div>
+    ${sigBlock(e, left)}</div>`;
+}
+let printKind = '';
+function showPrint(kind){
+  printKind = kind; const e = E();
+  const cl = classes(e);
+  const html = kind === 'voters' ? votersDoc(e, e.cls) : kind === 'cands' ? candsDoc(e) : resultDoc(e);
+  $('main').innerHTML = `<div class="card"><h2>🖨 មើលជាមុន<span class="sp"></span>
+      ${kind === 'voters' ? `<select onchange="set('cls',this.value);showPrint('voters')" style="width:auto"><option value="">គ្រប់ថ្នាក់ (មួយថ្នាក់មួយទំព័រ)</option>${cl.map(c => `<option value="${esc(c)}" ${e.cls === c ? 'selected' : ''}>ថ្នាក់ ${esc(kh(c))}</option>`).join('')}</select>` : ''}
+      <button class="btn sm" onclick="render()">← ត្រឡប់</button><button class="btn sm" onclick="exportWord()">⬇ Word</button><button class="btn sm pri" onclick="doPrint(curDoc())">🖨 បោះពុម្ព / PDF</button></h2>
+    <p class="muted" style="margin:0 0 8px">ពេលបោះពុម្ព៖ ក្រដាស A4 បញ្ឈរ • Margins: None • បិទ Headers and footers</p>
+    <div class="pv">${html}</div></div>`;
+}
+function curDoc(){ const e = E(); return printKind === 'voters' ? votersDoc(e, e.cls) : printKind === 'cands' ? candsDoc(e) : resultDoc(e); }
+function doPrint(html){
+  const pa = $('printArea'); pa.innerHTML = html;
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => window.print(), 80));
+}
+window.addEventListener('afterprint', () => { $('printArea').innerHTML = ''; });
+
+/* Word (.doc, opens in Microsoft Word with the same tables and fonts) */
+function exportWord(){
+  const e = E(); let html = curDoc();
+  const css = `@page WordSection1{size:21cm 29.7cm;margin:1.2cm 1.3cm 1.2cm 1.3cm}div.WordSection1{page:WordSection1}
+    body{font-family:'Khmer OS Battambang';font-size:11pt}p,div{margin:0}.muol{font-family:'Khmer OS Muol Light'}
+    .nat{text-align:center;font-size:12.5pt;line-height:175%}.orn{font-family:Tacteing;font-size:20pt}.hdl{font-size:11pt;line-height:185%}
+    .ttl{text-align:center;font-size:14pt;line-height:190%}.sub{text-align:center;font-size:11.5pt;line-height:180%}
+    table.pt{width:100%;border-collapse:collapse}table.pt td,table.pt th{border:solid windowtext 1.0pt;padding:2pt 5pt;font-size:11pt}
+    table.pt th{font-family:'Khmer OS Muol Light';font-weight:normal;font-size:10pt;background:#E6F6F4}.c{text-align:center}.sum{margin-top:4pt}`;
+  // pages -> Word page breaks; signature flex -> 2-column table; photos are dropped (Word cannot use CSS backgrounds)
+  html = html.replace(/<div class="page">/g, '<div class="pg">').split('<div class="pg">').filter(Boolean).map(p => '<div>' + p).join('<br clear=all style="page-break-before:always">');
+  html = html.replace(/<div class="space"><\/div>/g, '<p style="height:40pt">&nbsp;</p>');
+  html = html.replace(/<div class="sig"><div>([\s\S]*?)<\/div><div>([\s\S]*?)<\/div><\/div>/g, '<table style="width:100%;margin-top:8pt;border:none"><tr><td style="width:50%;text-align:center;vertical-align:top;border:none">$1</td><td style="width:50%;text-align:center;vertical-align:top;border:none;line-height:185%">$2</td></tr></table>');
+  html = html.replace(/<div style="width:16mm;height:20mm[^"]*"><\/div>/g, '');
+  // inline the table styles so Word keeps borders, shading and alignment
+  const TD = "border:solid windowtext 1.0pt;padding:2pt 5pt;font-family:'Khmer OS Battambang';font-size:11pt;vertical-align:middle";
+  html = html.replace(/<table class="pt"[^>]*>/g, '<table class="pt" border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:6pt">')
+    .replace(/<th([^>]*)style="([^"]*)"/g, '<th$1style="$2;' + TD + ";font-family:'Khmer OS Muol Light';font-weight:normal;font-size:10pt;background:#E6F6F4;text-align:center\"")
+    .replace(/<th>/g, '<th style="' + TD + ";font-family:'Khmer OS Muol Light';font-weight:normal;font-size:10pt;background:#E6F6F4;text-align:center\">")
+    .replace(/<td class="c( muol)?"([^>]*?)(style="([^"]*)")?>/g, (m, mu, rest, st, sv) => `<td${rest || ''} align="center" style="${TD};text-align:center${mu ? ";font-family:'Khmer OS Muol Light'" : ''}${sv ? ';' + sv : ''}">`)
+    .replace(/<td>/g, '<td style="' + TD + '">').replace(/<td style="width:35mm"/g, '<td align="center" style="' + TD + ';text-align:center;width:35mm"');
+  const MU = "font-family:'Khmer OS Muol Light';font-weight:normal";
+  html = html.replace(/<table class="pt" border="1"/g, '<table class="pt" width="100%" border="1"')
+    .replace(/<div class="nat muol">/g, `<div align="center" style="text-align:center;${MU};font-size:12.5pt;line-height:175%">`)
+    .replace(/<div class="hdl muol">/g, `<div style="${MU};font-size:11pt;line-height:185%">`)
+    .replace(/<div class="ttl muol">/g, `<div align="center" style="text-align:center;${MU};font-size:14pt;line-height:190%;margin-top:6pt">`)
+    .replace(/<div class="sub muol">/g, `<div align="center" style="text-align:center;${MU};font-size:11.5pt;line-height:180%">`)
+    .replace(/<span class="muol">/g, `<span style="${MU}">`)
+    .replace(/<div class="sum"( style="[^"]*")?>/g, `<div style="margin-top:4pt;font-family:'Khmer OS Battambang';font-size:11pt">`);
+  html = html.replace(/<span class="orn">3<\/span>/g, hasFont('Tacteing') ? '<span style="font-family:Tacteing;font-size:20pt">3</span>' : '❀❀❀');
+  const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(e.title)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>${css}</style></head><body><div class="WordSection1">${html}</div></body></html>`;
+  const name = { voters:'បញ្ជីឈ្មោះសិស្សបោះឆ្នោត', cands:'បញ្ជីបេក្ខជន', result:'លទ្ធផលបោះឆ្នោត' }[printKind] + '_' + (e.y1 || '') + '.doc';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿', doc], { type:'application/msword' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('បានទាញយក Word');
+}
+
+/* backup */
+function backup(){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB)], { type:'application/json' })); a.download = 'បោះឆ្នោតសិស្ស_បម្រុង.json'; a.click(); }
+function restore(inp){ const f = inp.files[0]; if(!f) return; f.text().then(t => { try{ const j = JSON.parse(t); if(!j.els) throw 0; DB = j; save(); render(); toast('បានស្ដារ'); }catch(e){ toast('ឯកសារមិនត្រឹមត្រូវ'); } }); inp.value = ''; }
+
+/* Tacteing ornament fallback */
+function hasFont(f){ const c = document.createElement('canvas').getContext('2d'); c.font = '40px monospace'; const a = c.measureText('3ABC').width; c.font = `40px "${f}", monospace`; return c.measureText('3ABC').width !== a; }
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { if(!hasFont('Tacteing')) document.head.insertAdjacentHTML('beforeend', '<style>.page .orn{font-family:serif!important;font-size:12pt!important;letter-spacing:4px}.page .orn{color:transparent;position:relative}.page .orn::after{content:"❀❀❀";color:#000;position:absolute;left:50%;transform:translateX(-50%)}</style>'); });
+render();
+</script>
+</body>
+</html>
