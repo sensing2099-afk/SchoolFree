@@ -897,7 +897,6 @@ const PAGES=[
  {id:'f8',cat:'ឯកសារ & ការងារ',h:45,ic:'📜',t:'កិច្ចព្រមព្រៀងជាមួយនាយក',d:'កិច្ចព្រមព្រៀងសមិទ្ធកម្ម គ្រូបង្រៀន និង នាយក/នាយិកា'},
  {id:'f9',cat:'ការបង្រៀន',h:255,ic:'✏️',t:'កិច្ចតែងការបង្រៀន',d:'ប្រព័ន្ធរៀបចំកិច្ចតែងការបង្រៀន'},
  {id:'f10',cat:'សិស្ស',h:175,ic:'⚖️',t:'វាស់ BMI សិស្ស',d:'គ្រប់គ្រងទិន្នន័យ អាយុ ទម្ងន់ កម្ពស់ និង BMI របស់សិស្ស'},
- {id:'f11',cat:'ឯកសារ & ការងារ',h:225,ic:'🗒️',t:'កំណត់ហេតុប្រជុំ',d:'កំណត់ហេតុប្រជុំប្រចាំខែ និងបញ្ជីវត្តមាន ព្រមទាំងនាំចេញ Word / PDF'},
   {id:'f12',cat:'ការបង្រៀន',h:95,ic:'📖',t:'ស្ដង់ដាអំណាន',d:'កត់ត្រា និងបោះពុម្ពលទ្ធផលស្ដង់ដាអំណានប្រចាំខែ ព្រមទាំងនាំចេញ Word'},
   {id:'f13',cat:'ឯកសារ & ការងារ',h:350,ic:'📄',t:'កម្មវិធីកែPDF V1',d:'កែ និងបន្ថែមអក្សរខ្មែរ ហត្ថលេខា រូបភាពលើ PDF ព្រមទាំងបម្លែងទៅជា Word មិនដាច់អក្សរ'},
   {id:'f14',cat:'ការបង្រៀន',h:150,ic:'📝',t:'បំប្លែង PDF → Word',d:'បំប្លែង PDF ទៅជា Word ដោយរក្សាពុម្ពអក្សរ ទំហំ ពណ៌ និងទីតាំង • ដំណើរការក្នុង browser មិនផ្ញើឯកសារទៅណាទេ'},
@@ -1070,7 +1069,9 @@ function open(id){
   document.title=PAGES[i].t+' | សាលាបឋមសិក្សាព្រៃអារ';
 }
 function home(){document.body.classList.remove('in-app');delete document.body.dataset.app;document.title=SITE+' | សាលាបឋមសិក្សាព្រៃអារ'}
-function route(){const h=location.hash.slice(1);h&&h!='home'?open(h):home()}
+function route(){const h=location.hash.slice(1);
+  if(h==='f11'){ /* meeting minutes now live in f16 → tab របាយការណ៍ */ try{sessionStorage.setItem('f16view','report')}catch(e){} const f=$('i_f16'); try{if(f&&f.contentWindow&&f.contentWindow.setView)f.contentWindow.setView('report')}catch(e){} location.replace('#f16'); return }
+  h&&h!='home'?open(h):home()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
   if(e.target.closest('#hb'))location.hash='home'});
 window.addEventListener('hashchange',route);
@@ -1104,7 +1105,7 @@ f14:'<path class="e-w" d="M5 3h11l6 6v20H5z"/><path class="e-y" d="M9 15h6M9 19h
 f13:'<path class="e-w" d="M7 3h12l7 7v16a3 3 0 01-3 3H7a3 3 0 01-3-3V6a3 3 0 013-3z"/><path class="e-y" d="M19 3v7h7z"/><path class="e-ts" d="M9 15h8M9 19h5"/><path class="e-y" d="M15 26l1.200-4 8-8 2.800 2.800-8 8z"/>'
 };
 function ic(id){var p=PAGES.find(function(x){return x.id==id}),e=id=='f12'?'📗':(id=='folder'||!p)?'📁':p.ic;return '<span class="em" aria-hidden="true">'+e+'</span>'}
-const FG=['f3','f4','f5','f6','f7','f8','f10','f11','f12'],FN='កិច្ចការស្តង់ដារ';
+const FG=['f3','f4','f5','f6','f7','f8','f10','f12'],FN='កិច្ចការស្តង់ដារ';
 ART.folder='<path class="e-y" d="M3 9a3 3 0 013-3h7l3 3h10a3 3 0 013 3v13a3 3 0 01-3 3H6a3 3 0 01-3-3z"/><rect class="e-w" x="7" y="12" width="18" height="11" rx="2"/><rect class="e-t" x="10" y="14.500" width="5" height="3" rx="1"/><rect class="e-t" x="17" y="14.500" width="5" height="3" rx="1"/><rect class="e-t" x="10" y="19" width="5" height="2" rx="1"/><rect class="e-t" x="17" y="19" width="5" height="2" rx="1"/>';
 let FOLDER=false;
 const card=(p,k)=>`<button class="x-card" style="--i:${k}" data-c="${CC[p.cat]}" data-go="${p.id}"><span class="x-tag">${p.cat}</span><span class="x-ic" aria-hidden="true">${ic(p.id)}</span><span class="x-tx"><b>${p.t}</b><span class="x-d">${p.d}</span></span><span class="x-go">បើក<i aria-hidden="true">›</i></span></button>`;

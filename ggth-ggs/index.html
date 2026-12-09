@@ -516,7 +516,8 @@ function syncReport(){
   try{ localStorage.setItem('kht:global', JSON.stringify(G)); }catch(e){}
   loadReport(true); toast('បានយកឈ្មោះពីរចនាសម្ព័ន្ធ គ.គ.ថ ' + (c.cls ? 'ថ្នាក់ ' + kh(c.cls) : ''));
 }
-renderForm(); applyPaper(); setView(DB.view === 'report' ? 'report' : 'chart');
+let wantView = null; try{ wantView = sessionStorage.getItem('f16view'); sessionStorage.removeItem('f16view'); }catch(e){}
+renderForm(); applyPaper(); setView(wantView === 'report' || DB.view === 'report' ? 'report' : 'chart');
 </script>
 </body>
 </html>
