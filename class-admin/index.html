@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>រដ្ឋបាលថ្នាក់រៀន</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;600;700&family=Moul&family=Siemreap&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('rtb_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--panel2:#f7f8fc;--ink:#0b1220;--muted:#5b6578;--line:#e5e8f0;--line2:#d6dbe7;--brand:#1a1ae6;--soft:#eef0ff;--bad:#c0392b;
+  --ui:"Kantumruy Pro","Noto Sans Khmer","Khmer OS Siemreap",sans-serif;
+  --muol:"Khmer OS Muol Light","Khmer OS Muol","Moul",serif;
+  --body:"Khmer OS Battambang","Battambang",sans-serif;
+  --siem:"Khmer OS Siemreap","Siemreap",sans-serif}
+[data-theme=dark]{color-scheme:dark;--bg:#0d1220;--panel:#151c30;--panel2:#121a2c;--ink:#e8ecf6;--muted:#9aa6bd;--line:#262f47;--line2:#33405e;--brand:#8fa6ff;--soft:#1e2a52}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 16px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:18px;font-weight:700}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);padding:7px 13px;border-radius:10px;cursor:pointer;font-weight:600;min-height:38px;white-space:nowrap}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{color:#fff;filter:brightness(1.1)}
+.btn.sm{min-height:30px;padding:3px 9px;font-size:13px}
+.btn.bad{color:var(--bad)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;padding:14px 16px 50px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.nav{position:sticky;top:66px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;max-height:calc(100vh - 80px);overflow:auto}
+@media(max-width:900px){.nav{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}}
+.nav .g{font-size:11.5px;color:var(--muted);padding:8px 8px 2px;font-weight:600}
+.nav button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:7px 9px;border-radius:9px;cursor:pointer;font-size:14px;line-height:1.45}
+@media(max-width:900px){.nav button{width:auto;border:1px solid var(--line)}.nav .g{width:100%}}
+.nav button:hover{background:var(--panel2)}
+.nav button.on{background:var(--soft);color:var(--brand);font-weight:700}
+.nav button b{margin-left:auto;font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 7px;color:var(--muted);font-weight:600}
+.nav .n{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:11px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--brand);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.subtabs{display:flex;gap:6px;margin:-2px 0 12px;flex-wrap:wrap}
+.subtabs button{border:1px solid var(--line2);background:var(--panel);padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+.subtabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+label.f{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=date],input[type=number],input[type=month],select,textarea{border:1px solid var(--line2);border-radius:9px;padding:6px 9px;background:var(--panel);width:100%;font-size:15px}
+textarea{resize:vertical;line-height:1.6;min-height:70px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(26,26,230,.12)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.muted{color:var(--muted);font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:64vh}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1;white-space:nowrap}
+table.t td{padding:2px 4px;border-bottom:1px solid var(--line)}
+table.t td input,table.t td select{border-color:transparent;background:transparent;padding:4px 6px;font-size:14px}
+table.t td input:hover,table.t td select:hover{border-color:var(--line2)}
+.ent{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px}
+@media(max-width:1100px){.ent{grid-template-columns:1fr}}
+.elist{display:flex;flex-direction:column;gap:6px}
+.eitem{border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;background:var(--panel2);line-height:1.5}
+.eitem small{display:block;color:var(--muted)}
+.eitem.on{border-color:var(--brand);background:var(--soft)}
+.sub{border:1px dashed var(--line2);border-radius:10px;padding:8px;margin-top:8px}
+.sub h4{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.pv{background:repeating-linear-gradient(45deg,#8d978f 0 12px,#919b93 12px 24px);border-radius:14px;padding:14px;overflow:auto;max-height:78vh}
+.pv .page{margin:0 auto 14px;box-shadow:0 4px 18px rgba(0,0,0,.25);transform-origin:top center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14261e;color:#fff;padding:9px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;align-items:flex-start;justify-content:center;padding-top:60px;z-index:40}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border-radius:14px;padding:16px;width:min(640px,94vw)}
+#printArea{display:none}
+
+/* ===== A4 pages ===== */
+.page{width:210mm;height:297mm;background:#fff;color:#000;padding:12mm 14mm 12mm 16mm;font-family:var(--body);font-size:11pt;position:relative;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page p{margin:0}
+.page .muol{font-family:var(--muol);font-weight:normal}
+.page .siem{font-family:var(--siem)}
+.page .c{text-align:center}
+.page .orn{font-family:"Tacteing",serif;font-size:20pt;line-height:1}
+.page .bl{display:inline-block;border-bottom:1px dotted #000;min-height:1.2em;line-height:1.3;padding:0 3px;vertical-align:baseline}
+.page .dl{border-bottom:1px dotted #000;min-height:1.75em;line-height:1.75}
+.page table.pt{width:100%;border-collapse:collapse;table-layout:fixed}
+.page table.pt td,.page table.pt th{border:1px solid #000;padding:0 3px;vertical-align:middle;line-height:1.35;font-size:10pt;overflow:hidden}
+.page table.pt th{font-family:var(--siem);font-weight:normal;font-size:9.5pt;background:#f2f2f2;text-align:center;padding:2px}
+.page table.nb{width:100%;border-collapse:collapse}
+.page table.nb td{border:0;vertical-align:top;padding:0}
+/* cover */
+.page.cover{padding:12mm}
+.cv{height:100%;border:2.2pt solid #1a1ae6;display:flex;flex-direction:column;position:relative}
+.cv .hd{height:62mm;border-bottom:3pt double #1a1ae6;padding:3mm 5mm;position:relative}
+.cv .bd{flex:1;position:relative;text-align:center;overflow:hidden}
+.cv .wm{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:118mm;opacity:.13}
+.cv .ft{height:21mm;background:#1a1ae6;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--muol);font-size:20pt}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  #printArea .page{box-shadow:none;margin:0;page-break-after:always;break-after:page}
+  #printArea .page:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>📚 រដ្ឋបាលថ្នាក់រៀន</h1>
+  <select id="clsSel" style="width:auto;max-width:240px" title="ថ្នាក់"></select>
+  <button class="btn sm" onclick="addClass()">＋ ថ្នាក់ថ្មី</button>
+  <span class="sp"></span>
+  <button class="btn" onclick="toggleTheme()" title="ភ្លឺ / ងងឹត">🌓</button>
+  <button class="btn" onclick="backup()">💾 រក្សាទុកបម្រុង</button>
+  <label class="btn">📂 ស្ដារ<input type="file" accept=".json" hidden onchange="restore(this)"></label>
+</header>
+<div class="layout"><nav class="nav" id="nav"></nav><main id="main"></main></div>
+<div class="modal" id="mPaste"><div class="mbox">
+  <h3 style="margin:0 0 6px">📋 បិទភ្ជាប់បញ្ជីសិស្សពី Excel</h3>
+  <p class="muted" style="margin:0 0 8px">មួយបន្ទាត់ = សិស្សម្នាក់៖ <b>ឈ្មោះ</b> | <b>ភេទ</b> | <b>ថ្ងៃខែឆ្នាំកំណើត</b> (ភេទ និងថ្ងៃកំណើត មិនចាំបាច់)</p>
+  <textarea id="pTxt" rows="12"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="$('mPaste').classList.remove('on')">បោះបង់</button><button class="btn pri" onclick="doPaste()">បញ្ចូល</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<script>
+"use strict";
+// Khmer lunar calendar (based on the traditional Chhankitek rules, as in momentkh)
+const KH = (() => {
+  const LM = ['មិគសិរ','បុស្ស','មាឃ','ផល្គុន','ចេត្រ','ពិសាខ','ជេស្ឋ','អាសាឍ','ស្រាពណ៍','ភទ្របទ','អស្សុជ','កត្តិក','បឋមាសាឍ','ទុតិយាសាឍ'];
+  const ANIMAL = ['ជូត','ឆ្លូវ','ខាល','ថោះ','រោង','ម្សាញ់','មមី','មមែ','វក','រកា','ច','កុរ'];
+  const SAK = ['ឯកស័ក','ទោស័ក','ត្រីស័ក','ចត្វាស័ក','បញ្ចស័ក','ឆស័ក','សប្តស័ក','អដ្ឋស័ក','នព្វស័ក','សំរឹទ្ធិស័ក'];
+  const WD = ['អាទិត្យ','ចន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍'];
+  const SM = ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+  const num = n => String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
+  const aharkun = y => Math.floor((y * 292207 + 499) / 800) + 4;
+  const aharkunMod = y => (y * 292207 + 499) % 800;
+  const solarLeap = y => (800 - aharkunMod(y)) <= 207;
+  const avoman = y => (11 * aharkun(y) + 25) % 692;
+  const bodithey = y => { const a = aharkun(y); return (Math.floor((11 * a + 25) / 692) + a + 29) % 30; };
+  const memo = {};
+  function boditheyLeap(y) {
+    const av = avoman(y), b = bodithey(y);
+    let bl = (b >= 25 || b <= 5) ? 1 : 0, al = 0;
+    if (solarLeap(y)) { if (av <= 126) al = 1; }
+    else if (av <= 137) al = avoman(y + 1) === 0 ? 0 : 1;
+    if (b === 25 && bodithey(y + 1) === 5) bl = 0;
+    if (b === 24 && bodithey(y + 1) === 6) bl = 1;
+    return bl && al ? 3 : bl ? 1 : al ? 2 : 0;
+  }
+  function leap(y) { // 0 normal, 1 leap month, 2 leap day
+    if (memo[y] !== undefined) return memo[y];
+    const b = boditheyLeap(y);
+    let r = b === 3 ? 1 : (b === 1 || b === 2) ? b : (boditheyLeap(y - 1) === 3 ? 2 : 0);
+    return memo[y] = r;
+  }
+  const daysYear = y => [354, 384, 355][leap(y)];
+  function daysMonth(m, y) {
+    const l = leap(y);
+    if (m === 6 && l === 2) return 30;
+    if (m === 12 || m === 13) return l === 1 ? 30 : 0;
+    return m % 2 === 0 ? 29 : 30;
+  }
+  function nextMonth(m, y) {
+    if (m === 11) return 0;
+    if (m === 6) return leap(y) === 1 ? 12 : 7;
+    if (m === 12) return 13;
+    if (m === 13) return 8;
+    return m + 1;
+  }
+  const maybeBE = d => d.getMonth() <= 3 ? d.getFullYear() + 543 : d.getFullYear() + 544;
+  const DAY = 86400000;
+  const utc = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  function lunar(date) {
+    let ep = new Date(1900, 0, 1), m = 1, diff = Math.round((utc(date) - utc(ep)) / DAY);
+    for (;;) {
+      const ny = new Date(ep.getFullYear() + 1, ep.getMonth(), ep.getDate());
+      const n = daysYear(maybeBE(ny));
+      if (diff < n) break;
+      diff -= n; ep = new Date(ep.getTime() + n * DAY + 3 * 3600000); ep = new Date(ep.getFullYear(), ep.getMonth(), ep.getDate());
+    }
+    for (;;) {
+      const n = daysMonth(m, maybeBE(ep));
+      if (diff < n) break;
+      diff -= n; ep = new Date(ep.getFullYear(), ep.getMonth(), ep.getDate() + n);
+      m = nextMonth(m, maybeBE(ep));
+    }
+    return { month: m, day: diff };
+  }
+  function full(date) {
+    const L = lunar(date), Y = date.getFullYear(), mo = date.getMonth(), dd = date.getDate();
+    const beforeNY = mo < 3 || (mo === 3 && dd < 14);
+    const beforeSak = mo < 3 || (mo === 3 && dd < 16);
+    const ay = beforeNY ? Y - 1 : Y, sy = beforeSak ? Y - 1 : Y;
+    let be = Y + 544;
+    if (mo <= 2) be = Y + 543;
+    else if (mo <= 5 && (L.month === 4 || (L.month === 5 && L.day < 14) || L.month === 3)) be = Y + 543;
+    const lday = L.day < 15 ? num(L.day + 1) + 'កើត' : num(L.day - 14) + 'រោច';
+    return {
+      weekday: WD[date.getDay()], lday, lmonth: LM[L.month],
+      animal: ANIMAL[((ay - 2020) % 12 + 12) % 12], sak: SAK[((sy - 2019) % 10 + 10) % 10], be,
+      lunarLine: `ថ្ងៃ${WD[date.getDay()]} ${lday} ខែ${LM[L.month]} ឆ្នាំ${ANIMAL[((ay - 2020) % 12 + 12) % 12]} ${SAK[((sy - 2019) % 10 + 10) % 10]} ព.ស.${num(be)}`,
+      solar: `ថ្ងៃទី${num(String(dd).padStart(2, '0'))} ខែ${SM[mo]} ឆ្នាំ${num(Y)}`
+    };
+  }
+  return { full, num, WD, SM };
+})();
+
+
+const LOGO = 'data:image/jpeg;base64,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';
+const $ = id => document.getElementById(id);
+const kn = s => KH.num(String(s ?? ''));
+const toLat = s => String(s ?? '').replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+function toggleTheme(){ const d = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', d); try{ localStorage.setItem('rtb_theme', d); }catch(e){} }
+const MONTHS = ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+const monthName = v => { const m = /^(\d{4})-(\d{2})/.exec(v || ''); return m ? `${MONTHS[+m[2] - 1]} ឆ្នាំ${kn(m[1])}` : ''; };
+const dmy = v => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? kn(`${m[3]}/${m[2]}/${m[1]}`) : ''; };
+
+/* ================= data ================= */
+const KEY = 'radthabal_thnak_v1';
+function blankClass(){
+  const m = new Date().getMonth(), y = new Date().getFullYear();
+  return { id: uid(), tTitle:'លោកគ្រូ', teacher:'', phone:'', grade:'', sec:'', y1:String(m >= 8 ? y : y - 1),
+    district:'សំរោង', cluster:'បទុមសុរិយា', school:'ព្រៃអារ', place:'ព្រៃអារ', village:'', commune:'', province:'', director:'',
+    students:[], books:{} };
+}
+let DB = (() => { try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.classes && j.classes.length) return j; }catch(e){} const c = blankClass(); return { classes:[c], cur:c.id, tab:'info', sub:'rec' }; })();
+let saveT; function save(){ clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ toast('ទំហំផ្ទុកពេញ'); } }, 250); }
+const CL = () => DB.classes.find(c => c.id === DB.cur) || DB.classes[0];
+const clsLabel = c => (c.grade || c.sec) ? `${kn(c.grade)}${c.sec ? ' (' + c.sec + ')' : ''}` : '';
+const yr = c => c.y1 ? `${kn(c.y1)} - ${kn(+c.y1 + 1)}` : '២០.... - ២០....';
+const BK = (c, id) => (c.books[id] = c.books[id] || { rows: [], entries: [], meta: {} });
+const stu = (c, id) => c.students.find(s => s.id === id);
+
+/* ================= page model (rendered to HTML and Word) =================
+   blocks: {t:'hdr',kind,title,u} {t:'p',parts,al,ind,b,a,lh} {t:'dots',n,text,lh,left}
+           {t:'table',cols:[[head,w]],rows:[[cell]],rowH,head2} {t:'sign',left,right} {t:'gap',h}
+   parts:  string | {text,f,sz,color,u,b} | {blank:cm,val}                                   */
+const T = (text, o = {}) => ({ text, ...o });
+const B = (cm, val) => ({ blank: cm, val: val || '' });
+function dateLines(c, iso){
+  if(iso){ const [y, m, d] = iso.split('-').map(Number); const K = KH.full(new Date(y, m - 1, d));
+    return [[T(`ថ្ងៃ${K.weekday} ${K.lday} ខែ${K.lmonth} ឆ្នាំ${K.animal} ${K.sak} ព.ស ${kn(K.be)}`)], [T(`${c.place || ''} ${K.solar}`)]]; }
+  return [[T('ថ្ងៃ'), B(2), T('ខែ'), B(1.6), T('ឆ្នាំ'), B(1.8), T('ស័ក ព.ស ២៥៧......')], [T((c.place || '') + ' ថ្ងៃទី'), B(1.4), T('ខែ'), B(1.8), T('ឆ្នាំ២០២......')]];
+}
+function signBlk(c, iso, o = {}){
+  const dl = dateLines(c, iso);
+  const right = [ { parts: dl[0], al: 'c', sz: 10.5 }, { parts: dl[1], al: 'c', sz: 10.5 }, { parts: [T(o.rightTitle || 'គ្រូប្រចាំថ្នាក់', { f: 'muol' })], al: 'c', sz: 11 } ]
+    .concat(o.rightExtra || [{ parts: [T('\u00a0')], lh: 3.2 }, { parts: [T(o.rightName !== undefined ? o.rightName : c.teacher, { f: 'muol' })], al: 'c', sz: 11 }]);
+  const left = [{ parts: [T('\u00a0')], lh: 2.2 }, { parts: [T(o.l1 || 'បានឃើញ និងឯកភាព')], al: 'c', sz: 10.5 }, { parts: [T(o.l2 || 'នាយកសាលា', { f: 'muol' })], al: 'c', sz: 11 },
+    { parts: [T('\u00a0')], lh: 3.2 }, { parts: [T(o.l3 !== undefined ? o.l3 : c.director, { f: 'muol' })], al: 'c', sz: 11 }];
+  return { t: 'sign', left, right };
+}
+const HDR = (kind, title, o = {}) => ({ t: 'hdr', kind, title, ...o });
+/* long text → paragraphs, then dotted lines up to n lines */
+function textOrDots(text, n, o = {}){
+  const out = []; const lines = String(text || '').split(/\n/).filter(x => x.trim());
+  let used = 0;
+  lines.forEach(l => { out.push({ t: 'p', parts: [T(l)], ind: o.ind ?? 1, lh: 1.9, sz: o.sz || 11, left: o.left }); used += Math.max(1, Math.ceil(l.length / (o.cpl || 95))); });
+  if(n - used > 0) out.push({ t: 'dots', n: n - used, left: o.left });
+  return out;
+}
+
+/* ================= books ================= */
+const N = r => kn(r);
+const BOOKS = [
+ { id:'b1', no:1, title:'ទំនាក់ទំនងមាតាបិតាសិស្ស', kind:'entries', label:'សេចក្ដីជូនដំណឹង',
+   fields:[{k:'date',l:'កាលបរិច្ឆេទ',type:'date'},{k:'no',l:'លេខ',type:'text'},{k:'sid',l:'សិស្ស',type:'student'},{k:'days',l:'ចំនួនថ្ងៃអវត្តមាន',type:'num'},{k:'reply',l:'មតិឆ្លើយតបរបស់អាណាព្យាបាល',type:'area'}],
+   sum: (e, c) => (stu(c, e.sid) || {}).name || '(មិនទាន់ជ្រើសសិស្ស)',
+   page: (e, c) => { const s = stu(c, e.sid) || {}; return [
+     HDR('no', 'សេចក្ដីជូនដំណឹង', { u: true, no: e.no }),
+     { t:'p', ind:1.6, lh:2.1, parts:[T('ខ្ញុំបាទ/នាងខ្ញុំឈ្មោះ'), B(5.5, c.teacher), T(' ជាគ្រូប្រចាំថ្នាក់ទី'), B(2.6, clsLabel(c))] },
+     { t:'p', lh:2.1, parts:[T('នៃសាលាបឋមសិក្សា'), B(3.2, c.school), T(' ស្ថិតនៅភូមិ'), B(3, c.village), T(' ឃុំ'), B(3, c.commune)] },
+     { t:'p', lh:2.1, parts:[T('ស្រុក'), B(4, c.district), T(' ខេត្ត'), B(4, c.province), T('។')] },
+     { t:'p', al:'c', lh:2, b:.1, parts:[T('សូមជម្រាបជូន', { f:'muol', color:'1E8C3A', u:true })] },
+     { t:'p', ind:1.6, lh:2.1, parts:[T('លោក លោកស្រី ដែលជាឪពុកម្ដាយ ឬអាណាព្យាបាលរបស់សិស្សឈ្មោះ'), B(4.2, s.name)] },
+     { t:'p', lh:2.1, parts:[T('ភេទ'), B(1.2, s.sex === 'ស' ? 'ស្រី' : s.sex === 'ប' ? 'ប្រុស' : ''), T(' ជាសិស្សរៀនថ្នាក់ទី'), B(1.8, clsLabel(c)), T('។ ថ្មីៗនេះ សិស្សខាងលើបានឈប់មិនមករៀនចំនួន'), B(1.2, e.days ? kn(e.days) : ''), T('ថ្ងៃហើយ ដោយសាលាមិនបានដឹងមូលហេតុ។')] },
+     { t:'p', ind:1.6, lh:2.1, a:.15, parts:[T('អាស្រ័យហេតុនេះ សូមលោក លោកស្រីមេត្តាផ្ដល់ព័ត៌មាន និងជួយជំរុញកូនឱ្យមករៀនវិញ តាមរយៈសៀវភៅនេះ ឬមកជួបខ្ញុំបាទ/នាងខ្ញុំដោយផ្ទាល់។ សូមអរគុណ។')] },
+     signBlk(c, e.date, { rightExtra:[{ parts:[T('\u00a0')], lh:3 }, { parts:[T(c.teacher, { f:'muol' })], al:'c', sz:11 }, { parts:[T('លេខទូរសព្ទ ៖ '), B(3, c.phone)], al:'c', sz:10 }] }),
+     { t:'p', al:'c', lh:2, b:.5, parts:[T('មតិឆ្លើយតបរបស់អាណាព្យាបាលសិស្ស', { f:'muol', color:'C00000', u:true })] },
+     ...textOrDots(e.reply, 4, { ind: 0 }) ]; } },
+ { id:'b2', no:2, title:'វេនសម្រាប់សិស្ស', kind:'entries', label:'វេនសិស្ស',
+   fields:[{k:'date',l:'កាលបរិច្ឆេទ',type:'date'},{k:'sid',l:'សិស្ស',type:'student'},{k:'items',l:'ម៉ោង និងខ្លឹមសារ',type:'list',n:15,sub:[{k:'time',l:'ម៉ោង',w:120},{k:'txt',l:'កាលបរិច្ឆេទ មុខវិជ្ជា ចំណងជើងមេរៀន និងភារកិច្ច'}]}],
+   sum: (e, c) => `${(stu(c, e.sid) || {}).name || '—'} • ${dmy(e.date)}`,
+   page: (e, c) => { const s = stu(c, e.sid) || {}; const dl = dateLines(c, e.date); return [
+     HDR('std', 'សៀវភៅវេនសម្រាប់សិស្ស'),
+     { t:'p', lh:1.9, sz:10.5, parts: e.date ? [...dl[0], T('  ត្រូវនឹង'), ...dl[1].map(p => ({ ...p, text: p.text ? p.text.replace(c.place || '@@', '').trim() : p.text }))] : [T('ថ្ងៃ'), B(1.6), T('ខែ'), B(1.4), T('ឆ្នាំ'), B(1.6), T('ស័ក ព.ស ២៥៧'), B(1), T(' ត្រូវនឹងថ្ងៃទី'), B(1.2), T('ខែ'), B(1.6), T('ឆ្នាំ២០២....')] },
+     { t:'p', lh:1.9, sz:10.5, a:.1, parts:[T('ឈ្មោះសិស្ស ៖ '), B(6, s.name), T('  ភេទ ៖ '), B(2, s.sex === 'ស' ? 'ស្រី' : s.sex === 'ប' ? 'ប្រុស' : '')] },
+     { t:'table', rowH:.92, cols:[['ម៉ោង', 4.2], ['កាលបរិច្ឆេទ មុខវិជ្ជា ចំណងជើងមេរៀន និងភារកិច្ចត្រូវធ្វើ', 13.8]], rows: fill((e.items || []).map(r => [r.time, r.txt]), 16, 2) } ]; } },
+ { id:'b3', no:3, title:'ខ្ចី - សងសៀវភៅសិស្ស', kind:'rows', perPage:25, fromStudents:true, pageTitle:'បញ្ជីឈ្មោះសិស្សខ្ចីសៀវភៅ',
+   cols:[{k:'sid',l:'គោត្តនាម - នាម',type:'student',w:4.2},{k:'sex',l:'ភេទ',type:'sexAuto',w:1.3},{k:'km',l:'ភាសាខ្មែរ',w:2.6},{k:'ma',l:'គណិតវិទ្យា',w:2.6},{k:'so',l:'សិក្សាសង្គម',w:2.6},{k:'sc',l:'វិទ្យាសាស្ត្រ',w:2.6},{k:'ot',l:'ផ្សេងៗ',w:1.9}],
+   hint:'វាយ ✓ ឬកាលបរិច្ឆេទខ្ចី/សង ក្នុងក្រឡាមុខវិជ្ជា', num:true, rowH:.7 },
+ { id:'b4', no:4, title:'ផែនការគ្រូ', kind:'entries', label:'ផែនការប្រចាំខែ',
+   fields:[{k:'month',l:'ខែ',type:'month'},{k:'date',l:'ថ្ងៃចុះហត្ថលេខា',type:'date'},{k:'w1',l:'សប្ដាហ៍ទី១',type:'area'},{k:'w2',l:'សប្ដាហ៍ទី២',type:'area'},{k:'w3',l:'សប្ដាហ៍ទី៣',type:'area'},{k:'w4',l:'សប្ដាហ៍ទី៤',type:'area'}],
+   sum: e => monthName(e.month) || '(មិនទាន់ជ្រើសខែ)',
+   page: (e, c) => [ HDR('std', 'ផែនការសកម្មភាពគ្រូប្រចាំខែ' + (monthName(e.month) || '.....................')),
+     { t:'table', rowH:3.4, valign:'top', cols:[['សប្ដាហ៍', 7.6, 'muol'], ['ខ្លឹមសារ', 10.4, 'muol']], rows: ['១','២','៣','៤'].map((w, i) => [{ c: 'ទី' + w }, { lines: e['w' + (i + 1)], n: 4 }]) },
+     { t:'gap', h:.3 }, signBlk(c, e.date) ] },
+ { id:'b5', no:5, title:'ទទួល - ប្រគល់សម្ភារៈ', kind:'rows', perPage:15, pageTitle:'សៀវភៅទទួល ប្រគល់សម្ភារៈ', sign:true,
+   cols:[{k:'name',l:'ឈ្មោះសម្ភារៈ',w:4.8},{k:'qty',l:'ចំនួន',w:1.5},{k:'recv',l:'កាលបរិច្ឆេទទទួល',type:'date',w:2.8},{k:'ret',l:'កាលបរិច្ឆេទប្រគល់',type:'date',w:2.8},{k:'_s',l:'ហត្ថលេខា',type:'blank',w:3},{k:'note',l:'ផ្សេងៗ',w:1.7}], num:true, rowH:.82 },
+ { id:'b6', no:6, title:'ប្រជុំការងារផ្សេងៗ', kind:'entries', label:'កំណត់ហេតុប្រជុំ',
+   fields:[{k:'date',l:'កាលបរិច្ឆេទ',type:'date'},{k:'topic',l:'ស្ដីពី',type:'text'},{k:'chair',l:'ក្រោមអធិបតីភាពរបស់',type:'text'},{k:'role',l:'តួនាទី',type:'text'},{k:'a1',l:'របៀបវារៈ ១',type:'text'},{k:'a2',l:'របៀបវារៈ ២',type:'text'},{k:'a3',l:'របៀបវារៈ ៣',type:'text'},{k:'a4',l:'របៀបវារៈ ៤',type:'text'},{k:'content',l:'ខ្លឹមសារ និងសេចក្ដីសន្និដ្ឋាន',type:'area',rows:8}],
+   sum: e => `${e.topic || '(គ្មានប្រធានបទ)'} • ${dmy(e.date)}`,
+   page: (e, c) => { const dl = dateLines(c, e.date); return [ HDR('sch', 'ប្រជុំការងារ'),
+     { t:'p', lh:2, sz:10.5, parts:[...dl[0], T('  '), ...dl[1]] },
+     { t:'p', lh:2, sz:10.5, parts:[T('ប្រជុំនៅសាលា'), B(4, c.school), T(' ស្ដីពី'), B(9, e.topic)] },
+     { t:'p', lh:2, sz:10.5, parts:[T('ក្រោមអធិបតីភាពរបស់លោក ៖ '), B(6.5, e.chair), T(' ជា'), B(5, e.role)] },
+     { t:'p', lh:2, sz:10.5, ind:1, parts:[T('ព្រមទាំងលោកគ្រូ - អ្នកគ្រូដែលជាគ្រូបង្រៀននៅក្នុងសាលា'), B(5, c.school), T(' ទាំងអស់ដែលបានអញ្ជើញចូលរួម ។')] },
+     { t:'p', al:'c', lh:2, b:.1, parts:[T('របៀបវារៈនៃអង្គប្រជុំមាន', { f:'muol', color:'1E8C3A', u:true })] },
+     { t:'p', lh:2, sz:10.5, parts:[T('១. '), B(7.2, e.a1), T('   ៣. '), B(7.2, e.a3)] },
+     { t:'p', lh:2, sz:10.5, parts:[T('២. '), B(7.2, e.a2), T('   ៤. '), B(7.2, e.a4)] },
+     { t:'p', al:'c', lh:2, b:.1, parts:[T('ខ្លឹមសារ និងសេចក្ដីសន្និដ្ឋាននៃអង្គប្រជុំ', { f:'muol', color:'1F5FA8', u:true })] },
+     ...textOrDots(e.content, 15) ]; } },
+ { id:'b7', no:7, title:'ជួយសិស្សរៀនយឺត', kind:'entries', label:'លទ្ធផលប្រចាំខែ',
+   fields:[{k:'month',l:'ខែ',type:'month'},{k:'date',l:'ថ្ងៃចុះហត្ថលេខា',type:'date'},{k:'items',l:'ការជួយសិស្ស (៣ ដង/ទំព័រ)',type:'list',n:3,sub:[{k:'d',l:'កាលបរិច្ឆេទ',type:'date',w:150},{k:'sid',l:'សិស្ស',type:'student',w:170},{k:'txt',l:'ខ្លឹមសារ'},{k:'rec',l:'ចេញលេងលើកទី',w:90}]}],
+   sum: e => monthName(e.month) || '(មិនទាន់ជ្រើសខែ)',
+   page: (e, c) => [ HDR('std', 'លទ្ធផលជួយសិស្សរៀនយឺតប្រចាំខែ' + (monthName(e.month) || '.............')),
+     { t:'table', rowH:3.9, valign:'top', cols:[['កាលបរិច្ឆេទ', 5, 'muol'], ['ខ្លឹមសារ', 13, 'muol']], rows: [0, 1, 2].map(i => { const it = (e.items || [])[i] || {}; const s = stu(c, it.sid) || {};
+       return [{ c: dmy(it.d) || '......./......./.........' }, { paras: [ { parts:[T('សម្រាប់សិស្សឈ្មោះ '), B(7, s.name)] }, { lines: it.txt, n: 3 }, { parts:[T('នៅម៉ោងចេញលេងលើកទី '), B(4, it.rec ? kn(it.rec) : '')] } ] }]; }) },
+     { t:'gap', h:.2 }, signBlk(c, e.date) ] },
+ { id:'b8', no:8, title:'សម្រង់អត្ថបទ', kind:'rows', perPage:22, pageTitle:'សៀវភៅសម្រង់អត្ថបទ',
+   cols:[{k:'date',l:'កាលបរិច្ឆេទ',type:'date',w:3.2},{k:'time',l:'ម៉ោង',w:1.8},{k:'lesson',l:'មុខវិជ្ជា និងចំណងជើងមេរៀន',w:5.8},{k:'_s',l:'ហត្ថលេខា គ្រូបន្ទុកថ្នាក់',type:'blank',w:2.6},{k:'note',l:'ផ្សេងៗ',w:1.5}], num:true, rowH:.72 },
+ { id:'b9', no:9, title:'តាមដានសុខភាពសិស្ស', kind:'rows', perPage:22, fromStudents:true, pageTitle:'សៀវភៅតាមដានសុខភាពសិស្ស', metaMonth:true,
+   cols:[{k:'sid',l:'ឈ្មោះសិស្ស',type:'student',w:4},{k:'sex',l:'ភេទ',type:'sexAuto',w:1.1},{k:'dob',l:'ថ្ងៃខែឆ្នាំកំណើត',type:'dobAuto',w:2.6},{k:'age',l:'អាយុ',type:'ageAuto',w:1.2},{k:'wt',l:'ទម្ងន់ (គ.ក)',w:1.6,grp:1},{k:'ht',l:'កម្ពស់ (ស.ម)',w:1.6,grp:1},{k:'bmi',l:'ផលធៀប',type:'bmiAuto',w:2,grp:1},{k:'note',l:'ផ្សេងៗ',w:1.6}],
+   hint:'ផលធៀប (BMI) គណនាដោយស្វ័យប្រវត្តិ ពីទម្ងន់ និងកម្ពស់', num:true, rowH:.72 },
+ { id:'b10', no:10, title:'ពលកម្ម', kind:'entries', label:'ពលកម្មប្រចាំខែ',
+   fields:[{k:'month',l:'ខែ',type:'month'},{k:'no',l:'លេខ',type:'text'},{k:'items',l:'សកម្មភាព (៤ ដង/ទំព័រ)',type:'list',n:4,sub:[{k:'d',l:'ថ្ងៃខែឆ្នាំ',type:'date',w:140},{k:'time',l:'ម៉ោង',w:90},{k:'place',l:'ទីកន្លែង'},{k:'mat',l:'សម្ភារៈ'},{k:'ppl',l:'អ្នកចូលរួម'},{k:'res',l:'លទ្ធផល'},{k:'nm',l:'ឈ្មោះអ្នកចុះហត្ថលេខា'}]}],
+   sum: e => monthName(e.month) || '(មិនទាន់ជ្រើសខែ)',
+   page: (e, c) => [ HDR('no', 'សៀវភៅពលកម្មប្រចាំខែ' + (monthName(e.month) || '.......................'), { no: e.no }),
+     { t:'table', rowH:4.4, valign:'top', cols:[['ថ្ងៃទី ខែ ឆ្នាំ', 2.6], ['ម៉ោង', 2.6], ['ទីកន្លែង', 2.4], ['សម្ភារៈ', 2.2], ['អ្នកចូលរួម', 2.2], ['លទ្ធផល', 2.2], ['ហត្ថលេខា', 3]],
+       rows: [0, 1, 2, 3].map(i => { const it = (e.items || [])[i] || {}; return [{ c: dmy(it.d) || '....../....../........', mid: true }, it.time, it.place, it.mat, it.ppl, it.res, { paras: [{ parts:[T('\u00a0')], lh: 6 }, { parts:[T('ឈ្មោះ'), B(1.9, it.nm)], sz: 9.5 }] }]; }) } ] },
+ { id:'b11', no:11, title:'អនុសាសន៍អធិការកិច្ច', kind:'entries', label:'អធិការកិច្ច',
+   fields:[{k:'date',l:'កាលបរិច្ឆេទ',type:'date'},{k:'m1',l:'សមាជិកក្រុមអធិការកិច្ច ១',type:'text'},{k:'m2',l:'សមាជិក ២',type:'text'},{k:'m3',l:'សមាជិក ៣',type:'text'},{k:'m4',l:'សមាជិក ៤',type:'text'},{k:'good',l:'ចំណុចល្អ',type:'area'},{k:'imp',l:'ចំណុចកែលម្អ',type:'area'}],
+   sum: e => `អធិការកិច្ច • ${dmy(e.date) || '—'}`,
+   page: (e, c) => [ HDR('std', 'ក្រុមអធិការកិច្ច'),
+     { t:'p', lh:2.1, sz:10.5, left:.6, parts:[T('១. '), B(7.4, e.m1), T('   ២. '), B(7.4, e.m2)] },
+     { t:'p', lh:2.1, sz:10.5, left:.6, parts:[T('៣. '), B(7.4, e.m3), T('   ៤. '), B(7.4, e.m4)] },
+     { t:'p', al:'c', lh:2, b:.1, parts:[T('អនុសាសន៍', { f:'muol', color:'1E8C3A' })] },
+     { t:'p', lh:1.9, parts:[T('* ចំណុចល្អ', { f:'muol', color:'1F5FA8' })] }, ...textOrDots(e.good, 5, { left: 1.2, ind: 0, cpl: 85 }),
+     { t:'p', lh:1.9, b:.1, parts:[T('* ចំណុចកែលម្អ', { f:'muol', color:'C00000' })] }, ...textOrDots(e.imp, 5, { left: 1.2, ind: 0, cpl: 85 }),
+     { t:'gap', h:.2 },
+     signBlk(c, e.date, { l1:'យោបល់របស់គ្រូបង្រៀន', l2:'ឯកភាព និងព្យាយាមអនុវត្ត', l3: c.teacher, rightTitle:'ក្រុមអធិការកិច្ច',
+       rightExtra: [e.m1, e.m2, e.m3, e.m4].map((m, i) => ({ parts:[T(kn(i + 1) + '. '), B(6, m)], sz:10.5, lh:2.1, left:1.2 })) }) ] },
+ { id:'b12', no:12, title:'សម្រង់អវត្តមានសិស្សប្រចាំថ្ងៃ', kind:'rows', perPage:22, pageTitle:'សម្រង់អវត្តមានសិស្ស',
+   cols:[{k:'date',l:'កាលបរិច្ឆេទ',type:'date',w:2.6},{k:'time',l:'ម៉ោង',w:2},{k:'sid',l:'ឈ្មោះសិស្ស',type:'student',w:4.6},{k:'sex',l:'ភេទ',type:'sexAuto',w:1.2},{k:'per',l:'ច្បាប់ / អច្បាប់',type:'perm',w:3.2,split:['ច្បាប់','អច្បាប់']},{k:'_s',l:'ហត្ថលេខាគ្រូ',type:'blank',w:2.6},{k:'note',l:'ផ្សេងៗ',w:1.8}], rowH:.74 },
+];
+function fill(rows, n, w){ const r = rows.slice(0, n); while(r.length < n) r.push(Array(w).fill('')); return r; }
+
+/* rows-book → table page(s) */
+function age(dob){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dob || ''); if(!m) return ''; const d = new Date(), b = new Date(+m[1], m[2] - 1, +m[3]); let a = d.getFullYear() - b.getFullYear(); if(d < new Date(d.getFullYear(), b.getMonth(), b.getDate())) a--; return a >= 0 ? a : ''; }
+function bmi(w, h){ w = parseFloat(toLat(w)); h = parseFloat(toLat(h)); if(!(w > 0 && h > 0)) return ''; const v = w / Math.pow(h / 100, 2); return v.toFixed(1); }
+function cellVal(b, col, r, c){
+  const s = stu(c, r.sid) || {};
+  switch(col.type){
+    case 'student': return s.name || r.name || '';
+    case 'sexAuto': return s.sex || '';
+    case 'dobAuto': return dmy(s.dob);
+    case 'ageAuto': { const a = age(s.dob); return a === '' ? '' : kn(a); }
+    case 'bmiAuto': return kn(bmi(r.wt, r.ht));
+    case 'date': return dmy(r[col.k]);
+    case 'blank': return '';
+    default: return kn(r[col.k] || '');
+  }
+}
+function rowsPages(b, c, extraBlank){
+  const bk = BK(c, b.id), rows = bk.rows, pages = [], per = b.perPage;
+  const cols = []; b.cols.forEach(col => { if(col.split) col.split.forEach((sname, i) => cols.push({ ...col, l: sname, w: col.w / 2, _sp: i })); else cols.push(col); });
+  const tcols = (b.num ? [['ល.រ', 1]] : []).concat(cols.map(col => [col.l, col.w]));
+  const nPages = Math.max(1, Math.ceil(rows.length / per)) + (extraBlank || 0);
+  for(let p = 0; p < nPages; p++){
+    const slice = rows.slice(p * per, p * per + per);
+    const trs = [];
+    for(let i = 0; i < per; i++){
+      const r = slice[i];
+      const num = b.num ? [{ c: kn(p * per + i + 1) }] : [];
+      trs.push(num.concat(cols.map(col => r ? (col._sp !== undefined ? (r.per === col.split[col._sp] ? { c: '✓' } : '') : (['sexAuto','ageAuto','dateAuto'].includes(col.type) || col.type === 'date' ? { c: cellVal(b, col, r, c) } : cellVal(b, col, r, c))) : '')));
+    }
+    let head2 = null;
+    if(b.metaMonth){ head2 = { span: cols.map(col => col.grp ? 1 : 0), label: 'ខែ ' + (monthName(bk.meta.month) || '..................') }; }
+    if(b.id === 'b12') head2 = { span: cols.map(col => col._sp !== undefined ? 1 : 0), label: 'ប្រភេទ' };
+    const page = [HDR('std', b.pageTitle), { t: 'table', cols: tcols, rows: trs, rowH: b.rowH, head2, numCol: !!b.num }];
+    if(b.sign) page.push({ t: 'gap', h: .2 }, signBlk(c, ''));
+    pages.push(page);
+  }
+  return pages;
+}
+
+/* ================= HTML renderer ================= */
+const FONT = { muol: 'var(--muol)', siem: 'var(--siem)' };
+function hParts(parts, base = {}){
+  return parts.map(p => {
+    if(typeof p === 'string') p = T(p);
+    if(p.blank !== undefined) return `<span class="bl" style="min-width:${p.blank}cm">${esc(p.val) || '&nbsp;'}</span>`;
+    const st = [p.f ? `font-family:${FONT[p.f] || p.f}` : '', p.color ? `color:#${p.color}` : '', p.u ? 'text-decoration:underline' : '', p.sz ? `font-size:${p.sz}pt` : ''].filter(Boolean).join(';');
+    return st ? `<span style="${st}">${esc(p.text)}</span>` : esc(p.text);
+  }).join('');
+}
+function hPara(o){
+  const st = [`text-align:${o.al === 'c' ? 'center' : o.al === 'r' ? 'right' : 'left'}`, `line-height:${o.lh || 1.6}`, o.sz ? `font-size:${o.sz}pt` : '', o.ind ? `text-indent:${o.ind}cm` : '', o.left ? `padding-left:${o.left}cm` : '', o.b ? `margin-top:${o.b}cm` : '', o.a ? `margin-bottom:${o.a}cm` : ''].filter(Boolean).join(';');
+  return `<p style="${st}">${hParts(o.parts || [])}</p>`;
+}
+function hHeader(blk, c){
+  const lines = [['ការិយាល័យអប់រំ យុវជន និងកីឡា នៃរដ្ឋបាលស្រុក', c.district], ['កម្រងសាលារៀន ៖ ', c.cluster], ['សាលាបឋមសិក្សា ', c.school]];
+  if(blk.kind === 'std') lines.push(['ថ្នាក់ទី ', clsLabel(c)]); if(blk.kind === 'no') lines.push(['លេខ ', blk.no || '']);
+  return `<p class="c muol" style="font-size:12pt;line-height:1.6">ព្រះរាជាណាចក្រកម្ពុជា</p><p class="c muol" style="font-size:12pt;line-height:1.6">ជាតិ សាសនា ព្រះមហាក្សត្រ</p><p class="c"><span class="orn">3</span></p>
+    <img src="${LOGO}" style="width:13mm;display:block;margin-top:-2mm">
+    ${lines.map(([l, v]) => `<p style="font-size:10.5pt;line-height:1.7">${esc(l)}${v ? esc(kn(v)) : '<span class="bl" style="min-width:3.5cm">&nbsp;</span>'}</p>`).join('')}
+    <p class="c muol" style="font-size:14pt;color:#C00000;line-height:1.8;margin:1.5mm 0 2mm;${blk.u ? 'text-decoration:underline' : ''}">${esc(blk.title)}</p>`;
+}
+function hCell(cell){
+  if(cell === undefined || cell === null || cell === '') return '';
+  if(typeof cell === 'string') return esc(cell);
+  if(cell.c !== undefined) return `<div class="c">${esc(cell.c)}</div>`;
+  if('lines' in cell) return hLines(cell.lines, cell.n);
+  if(cell.paras) return cell.paras.map(p => 'lines' in p ? hLines(p.lines, p.n) : hPara({ lh: 1.8, ...p })).join('');
+  return '';
+}
+function hLines(text, n){ const t = String(text || '').split('\n').filter(x => x.trim()); let h = t.map(x => `<div style="line-height:1.75">${esc(x)}</div>`).join(''); const used = t.reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 60)), 0); for(let i = used; i < n; i++) h += '<div class="dl"></div>'; return h; }
+function hBlock(blk, c){
+  switch(blk.t){
+    case 'hdr': return hHeader(blk, c);
+    case 'p': return hPara(blk);
+    case 'gap': return `<div style="height:${blk.h}cm"></div>`;
+    case 'dots': return Array.from({ length: blk.n }, () => `<div class="dl" style="${blk.left ? `margin-left:${blk.left}cm` : ''}"></div>`).join('');
+    case 'sign': return `<table class="nb"><tr><td style="width:42%">${blk.left.map(hPara).join('')}</td><td>${blk.right.map(hPara).join('')}</td></tr></table>`;
+    case 'table': {
+      const tot = blk.cols.reduce((a, x) => a + x[1], 0);
+      let th = '';
+      if(blk.head2){
+        const sp = blk.head2.span, off = blk.numCol ? 1 : 0; let r1 = '', r2 = '', done = false;
+        blk.cols.forEach((col, i) => { const g = i >= off && sp[i - off];
+          if(g){ if(!done){ r1 += `<th colspan="${sp.filter(Boolean).length}">${esc(blk.head2.label)}</th>`; done = true; } r2 += `<th>${esc(col[0])}</th>`; }
+          else r1 += `<th rowspan="2">${esc(col[0])}</th>`; });
+        th = `<tr>${r1}</tr><tr>${r2}</tr>`;
+      } else th = `<tr>${blk.cols.map(col => `<th style="${col[2] === 'muol' ? 'font-family:var(--muol);font-size:10pt' : ''}">${esc(col[0])}</th>`).join('')}</tr>`;
+      return `<table class="pt"><colgroup>${blk.cols.map(col => `<col style="width:${(col[1] / tot * 100).toFixed(2)}%">`).join('')}</colgroup><thead>${th}</thead><tbody>${blk.rows.map(r => `<tr style="height:${blk.rowH}cm">${r.map(cell => `<td style="vertical-align:${blk.valign === 'top' && !(cell && cell.mid) && !(cell && cell.c !== undefined) ? 'top' : 'middle'};${blk.valign === 'top' ? 'padding:1mm 2mm' : ''}">${hCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+  }
+  return '';
+}
+function hCover(b, c){
+  return `<div class="page cover"><div class="cv">
+    <div class="hd"><img src="${LOGO}" style="position:absolute;left:8mm;top:8mm;width:24mm">
+      <div style="text-align:right;color:#1a1ae6;font-family:var(--muol);font-size:14pt;line-height:1.8;padding-top:2mm">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div style="text-align:right;color:#1a1ae6;padding-right:22mm"><span class="orn">3</span></div>
+      <div style="position:absolute;left:6mm;bottom:3mm;color:#1a1ae6;font-family:var(--muol);font-size:13pt;line-height:2">ការិយាល័យអប់រំ យុវជន និងកីឡាស្រុក${esc(c.district)}<br>សាលាបឋមសិក្សា${esc(c.school)}</div></div>
+    <div class="bd"><img class="wm" src="${LOGO}">
+      <div style="position:relative;padding-top:10mm">
+      <div class="muol" style="color:#e00000;font-size:24pt;line-height:2">សៀវភៅ</div>
+      <div class="muol" style="color:#1a1ae6;font-size:${b.title.length > 22 ? 25 : b.title.length > 15 ? 30 : 36}pt;line-height:1.7;margin-top:2mm">${esc(b.title)}</div>
+      <div class="muol" style="color:#1e8c3a;font-size:18pt;line-height:2;margin-top:8mm">ឈ្មោះគ្រូប្រចាំថ្នាក់</div>
+      <div class="muol" style="color:#1a1ae6;font-size:22pt;line-height:2;margin-top:3mm">${esc(c.tTitle)} ${c.teacher ? esc(c.teacher) : '<span style="font-family:var(--body);font-size:16pt">....................................</span>'}</div>
+      <div style="color:#1e8c3a;font-size:20pt;line-height:2;margin-top:4mm"><span class="muol">បង្រៀនថ្នាក់ទី </span><span class="muol" style="font-size:24pt">${c.grade ? esc(kn(c.grade)) : '......'} ( ${c.sec ? esc(c.sec) : '......'} )</span></div>
+      <div class="muol" style="color:#e67300;font-size:18pt;line-height:2;margin-top:6mm">លេខទូរសព្ទទំនាក់ទំនង</div>
+      <div style="color:#1a1ae6;font-size:16pt;font-weight:700;line-height:1.8">${c.phone ? esc(c.phone) : '....................................'}</div></div></div>
+    <div class="ft">ឆ្នាំសិក្សា ${yr(c)}</div></div></div>`;
+}
+function bookPages(b, c, opt){
+  let pages = [];
+  if(b.kind === 'rows') pages = rowsPages(b, c, opt.blank);
+  else { const ents = BK(c, b.id).entries.filter(e => !opt.sel || opt.sel.includes(e.id)); pages = ents.map(e => b.page(e, c)); for(let i = 0; i < (opt.blank || 0); i++) pages.push(b.page({}, c)); if(!pages.length) pages.push(b.page({}, c)); }
+  return pages;
+}
+function bookHtml(b, c, opt){
+  return (opt.cover ? hCover(b, c) : '') + bookPages(b, c, opt).map(pg => `<div class="page">${pg.map(x => hBlock(x, c)).join('')}</div>`).join('');
+}
+
+/* ================= Word renderer (docx library, loaded on demand) ================= */
+let docxP = null;
+function loadDocx(){ if(window.docx) return Promise.resolve(window.docx); return docxP || (docxP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'docx.min.js'; s.onload = () => ok(window.docx); s.onerror = () => { docxP = null; no(new Error('docx')); }; document.head.appendChild(s); })); }
+async function imgBytes(src, fade){
+  const im = new Image(); im.src = src; await im.decode();
+  const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const x = cv.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.globalAlpha = fade || 1; x.drawImage(im, 0, 0);
+  const b = await new Promise(r => cv.toBlob(r, 'image/png')); return new Uint8Array(await b.arrayBuffer());
+}
+async function exportWord(books, c, opt){
+  let D; try{ D = await loadDocx(); }catch(e){ return toast('មិនអាចផ្ទុកកម្មវិធី Word បាន — សូមភ្ជាប់អ៊ីនធឺណិតម្ដង'); }
+  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, ImageRun, WidthType, BorderStyle, AlignmentType, VerticalAlign, HeightRule, ShadingType,
+    TabStopType, LeaderType, Tab, UnderlineType, HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, HorizontalPositionAlign, TextWrappingType, PageBreak } = D;
+  const LOGOB = await imgBytes(LOGO), WMB = await imgBytes(LOGO, .14);
+  const MU = 'Khmer OS Muol Light', BT = 'Khmer OS Battambang', SI = 'Khmer OS Siemreap';
+  const cm = v => Math.round(v * 567), PW = 18;
+  const fnt = f => f === 'muol' ? MU : f === 'siem' ? SI : (f || BT);
+  const R = (text, o = {}) => new TextRun({ text: String(text ?? ''), font: { ascii: fnt(o.f), hAnsi: fnt(o.f), cs: fnt(o.f), eastAsia: fnt(o.f) }, size: Math.round((o.sz || 11) * 2), sizeComplexScript: Math.round((o.sz || 11) * 2),
+    color: o.color, bold: o.bold, underline: o.u ? {} : o.dot ? { type: UnderlineType.DOTTED } : undefined });
+  const AL = a => a === 'c' ? AlignmentType.CENTER : a === 'r' ? AlignmentType.RIGHT : AlignmentType.LEFT;
+  const runs = (parts, sz) => parts.map(p => { if(typeof p === 'string') p = T(p);
+    if(p.blank !== undefined) return p.val ? R(' ' + kn(p.val) + ' ', { sz, dot: true }) : R('.'.repeat(Math.max(4, Math.round(p.blank * 4.6))), { sz });
+    return R(p.text, { sz: p.sz || sz, f: p.f, color: p.color, u: p.u }); });
+  const para = (o) => new Paragraph({ children: runs(o.parts || [], o.sz || 11), alignment: AL(o.al), spacing: { before: cm(o.b || 0), after: cm(o.a || 0), line: Math.round((o.sz || 11) * 20 * (o.lh || 1.6)), lineRule: 'atLeast' },
+    indent: o.ind || o.left ? { firstLine: o.ind ? cm(o.ind) : undefined, left: o.left ? cm(o.left) : undefined } : undefined });
+  const dotP = (w, left) => new Paragraph({ children: [new TextRun({ children: [new Tab()] })], tabStops: [{ type: TabStopType.RIGHT, position: cm(w), leader: LeaderType.DOT }], spacing: { line: 400, lineRule: 'atLeast' }, indent: left ? { left: cm(left) } : undefined });
+  const linesP = (text, n, w) => { const t = String(text || '').split('\n').filter(x => x.trim()); const out = t.map(x => para({ parts: [T(x)], lh: 1.75, sz: 10.5 })); const used = t.reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 60)), 0); for(let i = used; i < n; i++) out.push(dotP(w)); return out.length ? out : [para({ parts: [T('')] })]; };
+  const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }, NOB = { top: none, bottom: none, left: none, right: none };
+  const l1 = { style: BorderStyle.SINGLE, size: 6, color: '000000' }, ALLB = { top: l1, bottom: l1, left: l1, right: l1 };
+  const nbTable = (cells, widths) => new Table({ width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: widths, borders: { ...NOB, insideHorizontal: none, insideVertical: none },
+    rows: [new TableRow({ children: cells.map((ch, i) => new TableCell({ borders: NOB, width: { size: widths[i], type: WidthType.DXA }, children: ch })) })] });
+  function header(blk){
+    const lines = [['ការិយាល័យអប់រំ យុវជន និងកីឡា នៃរដ្ឋបាលស្រុក', c.district], ['កម្រងសាលារៀន ៖ ', c.cluster], ['សាលាបឋមសិក្សា ', c.school]];
+    if(blk.kind === 'std') lines.push(['ថ្នាក់ទី ', clsLabel(c)]); if(blk.kind === 'no') lines.push(['លេខ ', blk.no || '']);
+    return [ para({ parts: [T('ព្រះរាជាណាចក្រកម្ពុជា', { f: 'muol' })], al: 'c', sz: 12, lh: 1.5 }), para({ parts: [T('ជាតិ សាសនា ព្រះមហាក្សត្រ', { f: 'muol' })], al: 'c', sz: 12, lh: 1.5 }),
+      para({ parts: [T('3', { f: 'Tacteing', sz: 20 })], al: 'c', lh: 1 }),
+      new Paragraph({ children: [new ImageRun({ type: 'png', data: LOGOB, transformation: { width: 46, height: 52 } })] }),
+      ...lines.map(([l, v]) => para({ parts: [T(l), v ? T(kn(v)) : B(3.5)], sz: 10.5, lh: 1.6 })),
+      para({ parts: [T(blk.title, { f: 'muol', color: 'C00000', u: blk.u })], al: 'c', sz: 14, lh: 1.6, b: .1, a: .15 }) ];
+  }
+  function cellKids(cell, w){
+    if(cell === undefined || cell === null || cell === '') return [para({ parts: [T('')], sz: 10, lh: 1.2 })];
+    if(typeof cell === 'string') return [para({ parts: [T(cell)], sz: 10, lh: 1.2 })];
+    if(cell.c !== undefined) return [para({ parts: [T(cell.c)], sz: 10, lh: 1.2, al: 'c' })];
+    if('lines' in cell) return linesP(cell.lines, cell.n, w);
+    if(cell.paras) return cell.paras.flatMap(p => 'lines' in p ? linesP(p.lines, p.n, w) : [para({ lh: 1.8, sz: 10.5, ...p })]);
+    return [para({ parts: [T('')] })];
+  }
+  function table(blk){
+    const tot = blk.cols.reduce((a, x) => a + x[1], 0), W = blk.cols.map(x => cm(x[1] / tot * PW));
+    const hc = (t, i, o = {}) => new TableCell({ borders: ALLB, width: { size: o.w || W[i], type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, shading: { type: ShadingType.CLEAR, color: 'auto', fill: 'F2F2F2' },
+      children: [para({ parts: [T(t, { f: o.f || 'siem' })], al: 'c', sz: o.f === 'muol' ? 10 : 9.5, lh: 1.3 })], rowSpan: o.rs, columnSpan: o.cs });
+    let head = [];
+    if(blk.head2){
+      const sp = blk.head2.span, off = blk.numCol ? 1 : 0, g = sp.filter(Boolean).length; const r1 = [], r2 = []; let done = false;
+      blk.cols.forEach((col, i) => { const isG = i >= off && sp[i - off];
+        if(isG){ if(!done){ const gw = blk.cols.reduce((a, cc, j) => a + (j >= off && sp[j - off] ? W[j] : 0), 0); r1.push(hc(blk.head2.label, i, { w: gw, cs: g })); done = true; } r2.push(hc(col[0], i)); }
+        else r1.push(hc(col[0], i, { rs: 2 })); });
+      head = [new TableRow({ tableHeader: true, children: r1 }), new TableRow({ tableHeader: true, children: r2 })];
+    } else head = [new TableRow({ tableHeader: true, height: { value: cm(.85), rule: HeightRule.ATLEAST }, children: blk.cols.map((col, i) => hc(col[0], i, { f: col[2] })) })];
+    const body = blk.rows.map(r => new TableRow({ height: { value: cm(blk.rowH), rule: blk.valign === 'top' ? HeightRule.ATLEAST : HeightRule.EXACT },
+      children: r.map((cell, i) => new TableCell({ borders: ALLB, width: { size: W[i], type: WidthType.DXA }, margins: { left: 60, right: 60, top: blk.valign === 'top' ? 40 : 0 },
+        verticalAlign: blk.valign === 'top' && !(cell && (cell.mid || cell.c !== undefined)) ? VerticalAlign.TOP : VerticalAlign.CENTER, children: cellKids(cell, W[i] / 567 - .3) })) }));
+    return new Table({ width: { size: W.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: W, rows: [...head, ...body] });
+  }
+  function blocks(pg){
+    const out = [];
+    pg.forEach(blk => {
+      if(blk.t === 'hdr') out.push(...header(blk));
+      else if(blk.t === 'p') out.push(para(blk));
+      else if(blk.t === 'gap') out.push(new Paragraph({ children: [], spacing: { before: 0, after: 0, line: cm(blk.h), lineRule: 'exact' } }));
+      else if(blk.t === 'dots') for(let i = 0; i < blk.n; i++) out.push(dotP(PW, blk.left));
+      else if(blk.t === 'sign') out.push(nbTable([blk.left.map(para), blk.right.map(para)], [cm(PW * .42), cm(PW * .58)]));
+      else if(blk.t === 'table') out.push(table(blk));
+    });
+    return out;
+  }
+  function cover(b){
+    const BLUE = '1A1AE6', bb = { style: BorderStyle.SINGLE, size: 18, color: BLUE }, dbl = { style: BorderStyle.DOUBLE, size: 6, color: BLUE }, W = cm(18.6);
+    const head = nbTable([[new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: 'png', data: LOGOB, transformation: { width: 80, height: 90 } })] })],
+      [para({ parts: [T('ព្រះរាជាណាចក្រកម្ពុជា', { f: 'muol', color: BLUE })], al: 'r', sz: 14, lh: 1.6, b: .1 }), para({ parts: [T('ជាតិ សាសនា ព្រះមហាក្សត្រ', { f: 'muol', color: BLUE })], al: 'r', sz: 14, lh: 1.6 }),
+       para({ parts: [T('3', { f: 'Tacteing', sz: 24, color: BLUE })], al: 'r', lh: 1 })]], [cm(4.2), W - 240 - cm(4.2)]);
+    const tsz = b.title.length > 22 ? 25 : b.title.length > 15 ? 30 : 36;
+    const body = [
+      new Paragraph({ children: [new ImageRun({ type: 'png', data: WMB, transformation: { width: 330, height: 372 }, floating: { horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, align: HorizontalPositionAlign.CENTER },
+        verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: cm(10.6) * 635 }, behindDocument: true, allowOverlap: true, layoutInCell: false, wrap: { type: TextWrappingType.NONE } } })] }),
+      para({ parts: [T('សៀវភៅ', { f: 'muol', color: 'E00000' })], al: 'c', sz: 24, lh: 1.6, b: 1.2 }),
+      para({ parts: [T(b.title, { f: 'muol', color: BLUE })], al: 'c', sz: tsz, lh: 1.5, b: .3 }),
+      para({ parts: [T('ឈ្មោះគ្រូប្រចាំថ្នាក់', { f: 'muol', color: '1E8C3A' })], al: 'c', sz: 18, lh: 1.6, b: 1 }),
+      para({ parts: [T(c.tTitle + ' ', { f: 'muol', color: BLUE }), c.teacher ? T(c.teacher, { f: 'muol', color: BLUE }) : T('................................', { color: BLUE, sz: 16 })], al: 'c', sz: 22, lh: 1.6, b: .5 }),
+      para({ parts: [T('បង្រៀនថ្នាក់ទី  ', { f: 'muol', color: '1E8C3A' }), T((c.grade ? kn(c.grade) : '......') + ' ( ' + (c.sec || '......') + ' )', { f: 'muol', color: '1E8C3A', sz: 24 })], al: 'c', sz: 20, lh: 1.6, b: .7 }),
+      para({ parts: [T('លេខទូរសព្ទទំនាក់ទំនង', { f: 'muol', color: 'E67300' })], al: 'c', sz: 18, lh: 1.6, b: .9 }),
+      para({ parts: [T(c.phone || '....................................', { color: BLUE })], al: 'c', sz: 16, lh: 1.5 }),
+    ];
+    const row = (children, h, extra = {}) => new TableRow({ height: { value: cm(h), rule: HeightRule.EXACT }, children: [new TableCell({ width: { size: W, type: WidthType.DXA }, children, ...extra })] });
+    return [new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W], rows: [
+      row([head, para({ parts: [T('ការិយាល័យអប់រំ យុវជន និងកីឡាស្រុក' + (c.district || ''), { f: 'muol', color: BLUE })], sz: 13, lh: 1.8, left: .5, b: .1 }), para({ parts: [T('សាលាបឋមសិក្សា' + (c.school || ''), { f: 'muol', color: BLUE })], sz: 13, lh: 1.8, left: .5 })], 6.6,
+        { borders: { top: bb, left: bb, right: bb, bottom: dbl }, margins: { left: 120, right: 160, top: 120 } }),
+      row(body, 17.6, { borders: { top: dbl, left: bb, right: bb, bottom: bb } }),
+      row([para({ parts: [T('ឆ្នាំសិក្សា ' + yr(c), { f: 'muol', color: 'FFFFFF' })], al: 'c', sz: 20, lh: 1.5 })], 2.1, { borders: { top: bb, left: bb, right: bb, bottom: bb }, shading: { type: ShadingType.CLEAR, color: 'auto', fill: BLUE }, verticalAlign: VerticalAlign.CENTER }) ] }),
+      new Paragraph({ children: [], spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' } })];
+  }
+  const A4 = { width: 11906, height: 16838 };
+  const sections = [];
+  books.forEach(b => {
+    if(opt.cover) sections.push({ properties: { page: { size: A4, margin: { top: cm(1.2), bottom: cm(1), left: cm(1.2), right: cm(1.2) } } }, children: cover(b) });
+    bookPages(b, c, opt).forEach(pg => sections.push({ properties: { page: { size: A4, margin: { top: cm(1.2), bottom: cm(1), left: cm(1.6), right: cm(1.4) } } }, children: blocks(pg) }));
+  });
+  const doc = new Document({ creator: c.school ? 'សាលាបឋមសិក្សា' + c.school : 'រដ្ឋបាលថ្នាក់រៀន', styles: { default: { document: { run: { font: { ascii: BT, hAnsi: BT, cs: BT, eastAsia: BT }, size: 22 } } } }, sections });
+  const blob = await Packer.toBlob(doc);
+  const name = (books.length === 1 ? books[0].title.replace(/\s*-\s*/g, '-') : 'រដ្ឋបាលថ្នាក់រៀន_ទាំងអស់') + (clsLabel(c) ? '_ថ្នាក់' + toLat(c.grade) + (c.sec || '') : '') + '.docx';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('បានទាញយក Word');
+}
+
+/* ================= UI ================= */
+function renderNav(){
+  const c = CL();
+  const cnt = b => b.kind === 'rows' ? BK(c, b.id).rows.length : BK(c, b.id).entries.length;
+  $('nav').innerHTML = `<div class="g">ការកំណត់</div>
+    <button class="${DB.tab === 'info' ? 'on' : ''}" onclick="go('info')">⚙️ ព័ត៌មានថ្នាក់ និងគ្រូ</button>
+    <button class="${DB.tab === 'stu' ? 'on' : ''}" onclick="go('stu')">👥 បញ្ជីឈ្មោះសិស្ស <b>${kn(c.students.length)}</b></button>
+    <button class="${DB.tab === 'all' ? 'on' : ''}" onclick="go('all')">🖨 បោះពុម្ពទាំងអស់</button>
+    <div class="g">សៀវភៅរដ្ឋបាល (១២)</div>
+    ${BOOKS.map(b => `<button class="${DB.tab === b.id ? 'on' : ''}" onclick="go('${b.id}')"><span class="n">${kn(b.no)}</span>${esc(b.title)}${cnt(b) ? ` <b>${kn(cnt(b))}</b>` : ''}</button>`).join('')}`;
+  $('clsSel').innerHTML = DB.classes.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>ថ្នាក់ ${clsLabel(x) || '?'} ${x.teacher ? '• ' + esc(x.teacher) : ''}</option>`).join('');
+}
+$('clsSel').onchange = e => { DB.cur = e.target.value; save(); render(); };
+function go(t){ DB.tab = t; if(t !== DB._lastTab) DB.sub = 'rec'; DB._lastTab = t; save(); render(); scrollTo({ top: 0 }); }
+function render(){ renderNav(); const b = BOOKS.find(x => x.id === DB.tab); if(DB.tab === 'stu') rStudents(); else if(DB.tab === 'all') rAll(); else if(b) rBook(b); else rInfo(); }
+function addClass(){ const o = CL(), n = blankClass(); ['district','cluster','school','place','village','commune','province','director','y1'].forEach(k => n[k] = o[k]); DB.classes.push(n); DB.cur = n.id; DB.tab = 'info'; save(); render(); toast('បានបង្កើតថ្នាក់ថ្មី'); }
+function setC(k, v, re){ CL()[k] = v; save(); renderNav(); if(re) render(); }
+
+function rInfo(){
+  const c = CL();
+  const inp = (k, l, ph = '') => `<label class="f">${l}<input type="text" value="${esc(c[k])}" placeholder="${esc(ph)}" oninput="setC('${k}',this.value)"></label>`;
+  $('main').innerHTML = `<div class="card"><h2>⚙️ ព័ត៌មានគ្រូ និងថ្នាក់</h2><div class="grid">
+      <label class="f">ងារ<select onchange="setC('tTitle',this.value)">${['លោកគ្រូ','អ្នកគ្រូ'].map(t => `<option ${c.tTitle === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      ${inp('teacher', 'ឈ្មោះគ្រូប្រចាំថ្នាក់')}${inp('phone', 'លេខទូរសព្ទ', '012 345 678')}
+      ${inp('grade', 'ថ្នាក់ទី', 'ឧ. ២')}${inp('sec', 'ក្រុម', 'ឧ. ក')}
+      <label class="f">ឆ្នាំសិក្សា (ចាប់ផ្ដើម)<input type="text" value="${esc(c.y1)}" oninput="setC('y1',toLat(this.value))"></label>
+    </div></div>
+    <div class="card"><h2>🏫 ព័ត៌មានសាលា</h2><div class="grid">
+      ${inp('district', 'ស្រុក (ការិយាល័យអប់រំ)')}${inp('cluster', 'កម្រងសាលារៀន')}${inp('school', 'សាលាបឋមសិក្សា')}
+      ${inp('village', 'ភូមិ')}${inp('commune', 'ឃុំ')}${inp('province', 'ខេត្ត')}
+      ${inp('place', 'ទីកន្លែងចុះហត្ថលេខា')}${inp('director', 'ឈ្មោះនាយកសាលា')}
+    </div><p class="muted" style="margin:8px 0 0">ព័ត៌មាននេះបំពេញដោយស្វ័យប្រវត្តិលើក្រប និងក្បាលទំព័រនៃសៀវភៅទាំង ១២។ ថ្ងៃខែចន្ទគតិ គណនាពីកាលបរិច្ឆេទដែលអ្នកជ្រើស។</p>
+    <div class="row" style="margin-top:10px"><button class="btn sm bad" onclick="delClass()">🗑 លុបថ្នាក់នេះ</button></div></div>`;
+}
+function delClass(){ if(!confirm('លុបថ្នាក់នេះ ព្រមទាំងទិន្នន័យសៀវភៅទាំងអស់?')) return; DB.classes = DB.classes.filter(x => x !== CL()); if(!DB.classes.length) DB.classes.push(blankClass()); DB.cur = DB.classes[0].id; save(); render(); }
+
+/* students */
+function rStudents(){
+  const c = CL();
+  $('main').innerHTML = `<div class="card"><h2>👥 បញ្ជីឈ្មោះសិស្ស<span class="sp"></span>
+      <button class="btn sm" onclick="$('mPaste').classList.add('on')">📋 បិទភ្ជាប់ពី Excel</button><button class="btn sm" onclick="sortStu()">↕ តម្រៀបតាមឈ្មោះ</button></h2>
+    <p class="muted" style="margin:0 0 8px">បញ្ជីនេះប្រើក្នុងសៀវភៅ ខ្ចីសងសៀវភៅ តាមដានសុខភាព អវត្តមាន ទំនាក់ទំនងមាតាបិតា ។ល។ សរុប ${kn(c.students.length)} នាក់ (ស្រី ${kn(c.students.filter(s => s.sex === 'ស').length)})</p>
+    <div class="tw"><table class="t"><thead><tr><th style="width:50px">ល.រ</th><th>គោត្តនាម និងនាម</th><th style="width:90px">ភេទ</th><th style="width:170px">ថ្ងៃខែឆ្នាំកំណើត</th><th style="width:70px">អាយុ</th><th style="width:44px"></th></tr></thead><tbody>
+    ${c.students.map((s, i) => `<tr><td>${kn(i + 1)}</td><td><input type="text" value="${esc(s.name)}" oninput="setS(${i},'name',this.value)"></td>
+      <td><select onchange="setS(${i},'sex',this.value)"><option value="ប" ${s.sex === 'ប' ? 'selected' : ''}>ប្រុស</option><option value="ស" ${s.sex === 'ស' ? 'selected' : ''}>ស្រី</option></select></td>
+      <td><input type="date" value="${esc(s.dob)}" onchange="setS(${i},'dob',this.value,true)"></td><td>${kn(age(s.dob))}</td>
+      <td><button class="btn sm bad" onclick="delS(${i})">✕</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">មិនទាន់មានសិស្ស</td></tr>'}</tbody></table></div>
+    <form class="row" style="margin-top:10px" onsubmit="addS(event)"><input type="text" id="nsName" placeholder="ឈ្មោះសិស្សថ្មី" style="flex:2;min-width:180px"><select id="nsSex" style="width:auto"><option value="ប">ប្រុស</option><option value="ស">ស្រី</option></select><input type="date" id="nsDob" style="width:auto"><button class="btn pri">＋ បន្ថែម</button></form></div>`;
+}
+function setS(i, k, v, re){ CL().students[i][k] = v; save(); if(re) rStudents(); else renderNav(); }
+function delS(i){ if(!confirm('លុបសិស្សនេះ?')) return; CL().students.splice(i, 1); save(); render(); }
+function addS(ev){ ev.preventDefault(); const n = $('nsName').value.trim(); if(!n) return; CL().students.push({ id: uid(), name: n, sex: $('nsSex').value, dob: $('nsDob').value }); save(); render(); setTimeout(() => $('nsName').focus(), 0); }
+function sortStu(){ CL().students.sort((a, b) => a.name.localeCompare(b.name, 'km')); save(); render(); }
+function parseDob(s){ s = toLat(s).trim(); let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s); if(m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`; m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(s); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; }
+function doPaste(){
+  const c = CL(); let n = 0;
+  $('pTxt').value.split(/\r?\n/).forEach(line => { let p = line.split('\t'); if(p.length === 1) p = line.split(/\s*[,;]\s*/); p = p.map(x => x.trim());
+    if(/^[\d០-៩]+$/.test(p[0]) && p.length > 1) p.shift(); if(!p[0] || /ឈ្មោះ|name/i.test(p[0])) return;
+    let sex = '', dob = ''; p.slice(1).forEach(x => { if(/^(ស|ស្រី|f)/i.test(x)) sex = 'ស'; else if(/^(ប|ប្រុស|m)/i.test(x)) sex = 'ប'; else if(parseDob(x)) dob = parseDob(x); });
+    c.students.push({ id: uid(), name: p[0], sex: sex || 'ប', dob }); n++; });
+  save(); $('mPaste').classList.remove('on'); $('pTxt').value = ''; render(); toast(`បានបញ្ចូល ${kn(n)} នាក់`);
+}
+
+/* book view */
+function rBook(b){
+  const c = CL();
+  $('main').innerHTML = `<div class="card"><h2><span class="nav" style="all:unset"><span class="n" style="display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;font-size:12px">${kn(b.no)}</span></span> សៀវភៅ${esc(b.title)}</h2>
+    <div class="subtabs"><button class="${DB.sub !== 'pv' ? 'on' : ''}" onclick="DB.sub='rec';save();rBook(BOOKS.find(x=>x.id==='${b.id}'))">📝 កត់ត្រា</button><button class="${DB.sub === 'pv' ? 'on' : ''}" onclick="DB.sub='pv';save();rBook(BOOKS.find(x=>x.id==='${b.id}'))">🖨 មើល / បោះពុម្ព / Word</button></div>
+    <div id="bookBody"></div></div>`;
+  if(DB.sub === 'pv') rPreview(b); else if(b.kind === 'rows') rRows(b); else rEntries(b);
+}
+const stuOpts = (c, v) => `<option value="">— ជ្រើសសិស្ស —</option>` + c.students.map(s => `<option value="${s.id}" ${s.id === v ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+function rRows(b){
+  const c = CL(), bk = BK(c, b.id);
+  const head = (b.num ? '<th style="width:46px">ល.រ</th>' : '') + b.cols.map(col => `<th>${esc(col.l)}</th>`).join('') + '<th style="width:40px"></th>';
+  const cellInp = (col, r, i) => {
+    if(col.type === 'student') return c.students.length ? `<select onchange="setR('${b.id}',${i},'sid',this.value,true)">${stuOpts(c, r.sid)}</select>` : `<input type="text" value="${esc(r.name)}" placeholder="ឈ្មោះ" oninput="setR('${b.id}',${i},'name',this.value)">`;
+    if(['sexAuto','dobAuto','ageAuto','bmiAuto'].includes(col.type)) return `<span class="muted" style="padding:0 6px">${esc(cellVal(b, col, r, c))}</span>`;
+    if(col.type === 'blank') return '<span class="muted" style="padding:0 6px">(ចុះហត្ថលេខាលើក្រដាស)</span>';
+    if(col.type === 'date') return `<input type="date" value="${esc(r[col.k])}" onchange="setR('${b.id}',${i},'${col.k}',this.value)">`;
+    if(col.type === 'perm') return `<select onchange="setR('${b.id}',${i},'per',this.value)">${['', 'ច្បាប់', 'អច្បាប់'].map(o => `<option ${r.per === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+    return `<input type="text" value="${esc(r[col.k])}" oninput="setR('${b.id}',${i},'${col.k}',this.value${col.k === 'wt' || col.k === 'ht' ? ',true' : ''})" ${col.k === 'qty' || col.k === 'wt' || col.k === 'ht' ? 'style="max-width:110px"' : ''}>`;
+  };
+  $('bookBody').innerHTML = `<div class="row" style="margin-bottom:8px">
+      ${b.metaMonth ? `<label class="f" style="flex-direction:row;align-items:center;gap:6px">ខែវាស់<input type="month" value="${esc(bk.meta.month)}" onchange="BK(CL(),'${b.id}').meta.month=this.value;save()" style="width:auto"></label>` : ''}
+      ${b.fromStudents ? `<button class="btn sm" onclick="rowsFromStudents('${b.id}')">👥 បញ្ចូលសិស្សទាំងអស់ពីបញ្ជី</button>` : ''}
+      <button class="btn sm pri" onclick="addR('${b.id}')">＋ បន្ថែមជួរ</button>${bk.rows.length ? `<button class="btn sm bad" onclick="clearR('${b.id}')">↺ លុបទាំងអស់</button>` : ''}
+      <span class="muted">${b.hint ? esc(b.hint) + ' • ' : ''}${kn(b.perPage)} ជួរ/ទំព័រ</span></div>
+    <div class="tw"><table class="t"><thead><tr>${head}</tr></thead><tbody>
+      ${bk.rows.map((r, i) => `<tr>${b.num ? `<td>${kn(i + 1)}</td>` : ''}${b.cols.map(col => `<td>${cellInp(col, r, i)}</td>`).join('')}<td><button class="btn sm bad" onclick="delR('${b.id}',${i})">✕</button></td></tr>`).join('') || `<tr><td colspan="${b.cols.length + 2}" class="muted" style="text-align:center;padding:20px">មិនទាន់មានទិន្នន័យ — ចុច «＋ បន្ថែមជួរ»${b.fromStudents ? ' ឬ «បញ្ចូលសិស្សទាំងអស់»' : ''}</td></tr>`}</tbody></table></div>`;
+}
+function setR(bid, i, k, v, re){ BK(CL(), bid).rows[i][k] = v; save(); if(re) rRows(BOOKS.find(x => x.id === bid)); }
+function addR(bid){ const r = { id: uid() }; if(bid === 'b12' || bid === 'b8') r.date = new Date().toISOString().slice(0, 10); BK(CL(), bid).rows.push(r); save(); renderNav(); rRows(BOOKS.find(x => x.id === bid)); }
+function delR(bid, i){ BK(CL(), bid).rows.splice(i, 1); save(); renderNav(); rRows(BOOKS.find(x => x.id === bid)); }
+function clearR(bid){ if(!confirm('លុបជួរទាំងអស់ក្នុងសៀវភៅនេះ?')) return; BK(CL(), bid).rows = []; save(); renderNav(); rRows(BOOKS.find(x => x.id === bid)); }
+function rowsFromStudents(bid){ const c = CL(), bk = BK(c, bid); if(!c.students.length) return toast('សូមបញ្ចូលបញ្ជីសិស្សជាមុនសិន'); let n = 0; c.students.forEach(s => { if(!bk.rows.some(r => r.sid === s.id)){ bk.rows.push({ id: uid(), sid: s.id }); n++; } }); save(); renderNav(); rRows(BOOKS.find(x => x.id === bid)); toast(`បានបញ្ចូល ${kn(n)} នាក់`); }
+
+let curEnt = {};
+function rEntries(b){
+  const c = CL(), bk = BK(c, b.id);
+  if(!bk.entries.find(e => e.id === curEnt[b.id])) curEnt[b.id] = bk.entries.length ? bk.entries[bk.entries.length - 1].id : null;
+  const e = bk.entries.find(x => x.id === curEnt[b.id]);
+  $('bookBody').innerHTML = `<div class="ent"><div><button class="btn pri sm" style="width:100%;margin-bottom:8px" onclick="addE('${b.id}')">＋ ${esc(b.label)}ថ្មី</button>
+      <div class="elist">${bk.entries.map((x, i) => `<div class="eitem ${x.id === curEnt[b.id] ? 'on' : ''}" onclick="curEnt['${b.id}']='${x.id}';rEntries(BOOKS.find(z=>z.id==='${b.id}'))"><b>${kn(i + 1)}.</b> ${esc(b.sum(x, c))}<small>${esc(b.label)}</small></div>`).join('') || '<p class="muted">មិនទាន់មាន — ចុច «＋» ដើម្បីបង្កើត</p>'}</div></div>
+    <div>${e ? entryForm(b, e, c) : '<p class="muted">ជ្រើស ឬបង្កើតមួយថ្មី ដើម្បីកត់ត្រា។ អាចបោះពុម្ពទំព័រទទេបានក្នុងផ្ទាំង «មើល / បោះពុម្ព»។</p>'}</div></div>`;
+}
+function entryForm(b, e, c){
+  const f = fd => {
+    const on = `oninput="setE('${b.id}','${fd.k}',this.value)"`;
+    if(fd.type === 'date') return `<label class="f">${fd.l}<input type="date" value="${esc(e[fd.k])}" onchange="setE('${b.id}','${fd.k}',this.value,true)"></label>`;
+    if(fd.type === 'month') return `<label class="f">${fd.l}<input type="month" value="${esc(e[fd.k])}" onchange="setE('${b.id}','${fd.k}',this.value,true)"></label>`;
+    if(fd.type === 'num') return `<label class="f">${fd.l}<input type="number" min="0" value="${esc(e[fd.k])}" ${on}></label>`;
+    if(fd.type === 'student') return `<label class="f">${fd.l}<select onchange="setE('${b.id}','${fd.k}',this.value,true)">${stuOpts(c, e[fd.k])}</select></label>`;
+    if(fd.type === 'area') return `<label class="f" style="grid-column:1/-1">${fd.l}<textarea rows="${fd.rows || 3}" ${on}>${esc(e[fd.k])}</textarea></label>`;
+    if(fd.type === 'list'){
+      const items = e[fd.k] = e[fd.k] || [];
+      while(items.length < fd.n) items.push({});
+      return `<div class="sub" style="grid-column:1/-1"><h4>${fd.l}</h4><div class="tw" style="max-height:none"><table class="t"><thead><tr><th style="width:36px">#</th>${fd.sub.map(s => `<th ${s.w ? `style="width:${s.w}px"` : ''}>${esc(s.l)}</th>`).join('')}</tr></thead><tbody>
+        ${items.slice(0, fd.n).map((it, i) => `<tr><td>${kn(i + 1)}</td>${fd.sub.map(s => `<td>${s.type === 'date' ? `<input type="date" value="${esc(it[s.k])}" onchange="setL('${b.id}','${fd.k}',${i},'${s.k}',this.value)">` : s.type === 'student' ? `<select onchange="setL('${b.id}','${fd.k}',${i},'${s.k}',this.value)">${stuOpts(c, it[s.k])}</select>` : `<input type="text" value="${esc(it[s.k])}" oninput="setL('${b.id}','${fd.k}',${i},'${s.k}',this.value)">`}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+    }
+    return `<label class="f">${fd.l}<input type="text" value="${esc(e[fd.k])}" ${on}></label>`;
+  };
+  return `<div class="grid">${b.fields.map(f).join('')}</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" onclick="DB.sub='pv';save();rBook(BOOKS.find(x=>x.id==='${b.id}'))">🖨 មើលទំព័រនេះ</button><button class="btn sm" onclick="dupE('${b.id}')">⧉ ចម្លង</button><span class="sp"></span><button class="btn sm bad" onclick="delE('${b.id}')">🗑 លុប</button></div>`;
+}
+const curE = bid => BK(CL(), bid).entries.find(x => x.id === curEnt[bid]);
+function setE(bid, k, v, re){ const e = curE(bid); if(!e) return; e[k] = v; save(); if(re) rEntries(BOOKS.find(x => x.id === bid)); }
+function setL(bid, k, i, sk, v){ const e = curE(bid); e[k][i][sk] = v; save(); }
+function addE(bid){ const e = { id: uid() }; if(['b1','b2','b6','b11'].includes(bid)) e.date = new Date().toISOString().slice(0, 10); if(['b4','b7','b10'].includes(bid)) e.month = new Date().toISOString().slice(0, 7); BK(CL(), bid).entries.push(e); curEnt[bid] = e.id; save(); renderNav(); rEntries(BOOKS.find(x => x.id === bid)); }
+function dupE(bid){ const e = JSON.parse(JSON.stringify(curE(bid))); e.id = uid(); BK(CL(), bid).entries.push(e); curEnt[bid] = e.id; save(); renderNav(); rEntries(BOOKS.find(x => x.id === bid)); toast('បានចម្លង'); }
+function delE(bid){ if(!confirm('លុបមួយនេះ?')) return; const bk = BK(CL(), bid); bk.entries = bk.entries.filter(x => x.id !== curEnt[bid]); save(); renderNav(); rEntries(BOOKS.find(x => x.id === bid)); }
+
+/* preview / print */
+const PO = {};
+function rPreview(b){
+  const c = CL(), o = PO[b.id] = PO[b.id] || { cover: true, blank: 0 };
+  const html = bookHtml(b, c, o);
+  $('bookBody').innerHTML = `<div class="row" style="margin-bottom:10px">
+      <label class="row" style="gap:4px;cursor:pointer"><input type="checkbox" ${o.cover ? 'checked' : ''} onchange="PO['${b.id}'].cover=this.checked;rPreview(BOOKS.find(x=>x.id==='${b.id}'))"> ក្រប</label>
+      <label class="row" style="gap:4px">ទំព័រទទេបន្ថែម <input type="number" min="0" max="100" value="${o.blank}" style="width:70px" onchange="PO['${b.id}'].blank=Math.max(0,+this.value||0);rPreview(BOOKS.find(x=>x.id==='${b.id}'))"></label>
+      <span class="sp"></span><button class="btn sm" onclick="exportWord([BOOKS.find(x=>x.id==='${b.id}')],CL(),PO['${b.id}'])">⬇ Word</button><button class="btn sm pri" onclick="doPrint(bookHtml(BOOKS.find(x=>x.id==='${b.id}'),CL(),PO['${b.id}']))">🖨 បោះពុម្ព / PDF</button></div>
+    <p class="muted" style="margin:0 0 8px">ទំព័រទទេបន្ថែម សម្រាប់បោះពុម្ពជាសៀវភៅទទេ សរសេរដោយដៃ • ពេលបោះពុម្ព៖ A4 • Margins: None • បិទ Headers and footers</p>
+    <div class="pv" id="pvBox">${html}</div>`;
+  fitPv();
+}
+function fitPv(){ const box = $('pvBox'); if(!box) return; const w = box.clientWidth - 28, k = Math.min(1, w / (210 * 3.78)); box.querySelectorAll('.page').forEach(p => { p.style.zoom = k; }); }
+addEventListener('resize', fitPv);
+function rAll(){
+  const c = CL(), o = PO.all = PO.all || { cover: true, blank: 0, books: BOOKS.map(b => b.id) };
+  $('main').innerHTML = `<div class="card"><h2>🖨 បោះពុម្ព / Word ទាំងអស់</h2>
+    <p class="muted" style="margin:0 0 8px">ជ្រើសសៀវភៅដែលចង់បោះពុម្ព ឬនាំចេញក្នុងឯកសារតែមួយ</p>
+    <div class="grid">${BOOKS.map(b => `<label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" ${o.books.includes(b.id) ? 'checked' : ''} onchange="togAll('${b.id}',this.checked)"> ${kn(b.no)}. ${esc(b.title)}</label>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><label class="row" style="gap:4px"><input type="checkbox" ${o.cover ? 'checked' : ''} onchange="PO.all.cover=this.checked"> រួមទាំងក្រប</label>
+      <label class="row" style="gap:4px">ទំព័រទទេបន្ថែម/សៀវភៅ <input type="number" min="0" max="50" value="${o.blank}" style="width:70px" onchange="PO.all.blank=Math.max(0,+this.value||0)"></label>
+      <span class="sp"></span><button class="btn" onclick="exportWord(BOOKS.filter(b=>PO.all.books.includes(b.id)),CL(),PO.all)">⬇ Word</button><button class="btn pri" onclick="doPrint(BOOKS.filter(b=>PO.all.books.includes(b.id)).map(b=>bookHtml(b,CL(),PO.all)).join(''))">🖨 បោះពុម្ព / PDF</button></div></div>`;
+}
+function togAll(id, on){ const s = new Set(PO.all.books); on ? s.add(id) : s.delete(id); PO.all.books = BOOKS.map(b => b.id).filter(x => s.has(x)); }
+function doPrint(html){ $('printArea').innerHTML = html; (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => window.print(), 80)); }
+addEventListener('afterprint', () => { $('printArea').innerHTML = ''; });
+
+function backup(){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB)], { type:'application/json' })); a.download = 'រដ្ឋបាលថ្នាក់រៀន_បម្រុង.json'; a.click(); }
+function restore(inp){ const f = inp.files[0]; if(!f) return; f.text().then(t => { try{ const j = JSON.parse(t); if(!j.classes) throw 0; DB = j; save(); render(); toast('បានស្ដារ'); }catch(e){ toast('ឯកសារមិនត្រឹមត្រូវ'); } }); inp.value = ''; }
+function hasFont(f){ const x = document.createElement('canvas').getContext('2d'); x.font = '40px monospace'; const a = x.measureText('3ABC').width; x.font = `40px "${f}", monospace`; return x.measureText('3ABC').width !== a; }
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { if(!hasFont('Tacteing')) document.head.insertAdjacentHTML('beforeend', '<style>.page .orn{font-family:serif!important;font-size:11pt!important;letter-spacing:3px;color:transparent;position:relative;display:inline-block;min-width:16mm}.page .orn::after{content:"❀❀❀";color:inherit;position:absolute;left:50%;transform:translateX(-50%)}.cv .orn::after{color:#1a1ae6}.page:not(.cover) .orn::after{color:#000}</style>'); });
+render();
+</script>
+</body>
+</html>
