@@ -1,5 +1,5 @@
 // Hub cache: page = network-first (always fresh when online); apps/assets/tools = stale-while-revalidate (instant)
-const C = 'hub-v3';
+const C = 'hub-v4';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['/', '/assets/seal.webp'])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -11,7 +11,7 @@ self.addEventListener('fetch', e => {
   }
   // tool pages (opened directly or inside the hub iframe): network-first, so an update shows at once; cache = offline fallback
   if ((r.mode === 'navigate' || r.destination === 'iframe' || r.destination === 'document') && /^\/(apps|pdf-to-word|rup-pheap-chbas|ggth-ggs|id-card-komar)\//.test(u.pathname)) {
-    e.respondWith(caches.open(C).then(c => fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => c.match(r, { ignoreSearch: true }))));
+    e.respondWith(caches.open(C).then(c => fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => c.match(r, { ignoreSearch: true }))));
     return;
   }
   if (/^\/(apps|assets|pdf-to-word|rup-pheap-chbas|ggth-ggs|id-card-komar)\//.test(u.pathname)) {
