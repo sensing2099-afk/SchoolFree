@@ -55,6 +55,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14261e;color:#fff;padding:9px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 #printArea{display:none}
+.hidden{display:none!important}
+#reportView{padding:10px 16px 16px}
+.repbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#repFrame{width:100%;height:calc(100vh - 140px);min-height:520px;border:1px solid var(--line);border-radius:14px;background:#e9ecf2;display:block}
 
 /* ===== sheet: designed on A3 (420 x 297 mm), scaled by --k (A4 = 0.70711) ===== */
 .sheet{--k:1;position:relative;width:calc(420mm * var(--k));height:calc(297mm * var(--k));background:#fff;color:#000;font-family:var(--body);overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.25);
@@ -87,18 +91,25 @@ svg.lines{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:n
 <body>
 <header class="top">
   <h1>រៀបចំរចនាសម្ព័ន្ធ គ.គ.ថ និង គ.គ.ស</h1>
-  <div class="seg" id="modeSeg"><button data-m="ggth">គ.គ.ថ (ថ្នាក់រៀន)</button><button data-m="ggs">គ.គ.ស (សាលារៀន)</button></div>
+  <div class="seg" id="viewSeg"><button data-v="chart">🏛️ រចនាសម្ព័ន្ធ</button><button data-v="report">📋 របាយការណ៍</button></div>
+  <div class="seg chartOnly" id="modeSeg"><button data-m="ggth">គ.គ.ថ (ថ្នាក់រៀន)</button><button data-m="ggs">គ.គ.ស (សាលារៀន)</button></div>
   <span class="sp"></span>
   <button class="btn" onclick="toggleTheme()" title="ភ្លឺ / ងងឹត">🌓</button>
-  <div class="seg" id="paperSeg" title="ទំហំក្រដាស"><button data-p="A4">A4</button><button data-p="A3">A3</button></div>
-  <button class="btn" onclick="exportDocx()">⬇ Word</button>
-  <button class="btn pri" onclick="doPrint()">🖨 បោះពុម្ព / PDF (<span id="paperLbl">A4</span>)</button>
+  <div class="seg chartOnly" id="paperSeg" title="ទំហំក្រដាស"><button data-p="A4">A4</button><button data-p="A3">A3</button></div>
+  <button class="btn chartOnly" onclick="exportDocx()">⬇ Word</button>
+  <button class="btn pri chartOnly" onclick="doPrint()">🖨 បោះពុម្ព / PDF (<span id="paperLbl">A4</span>)</button>
 </header>
-<div class="wrap">
+<div class="wrap chartOnly">
   <aside class="form" id="form"></aside>
   <section><div class="stage" id="stage"><div class="scaler" id="scaler"></div></div>
     <p class="muted">ចុច «បោះពុម្ព / PDF» → ជ្រើស Save as PDF • ទំហំក្រដាស <span id="paperLbl2">A4</span> • ផ្ដេក (Landscape) • Margins: None • បិទ Headers and footers • បើក «Background graphics»</p></section>
 </div>
+<section id="reportView" class="hidden">
+  <div class="repbar"><b>📋 របាយការណ៍ — កំណត់ហេតុប្រជុំប្រចាំខែ និងបញ្ជីវត្តមាន</b><span class="sp"></span>
+    <button class="btn sm" onclick="syncReport()" title="យកឈ្មោះប្រធាន គ.គ.ថ គ្រូបន្ទុកថ្នាក់ និងថ្នាក់ ពីរចនាសម្ព័ន្ធ">↻ យកឈ្មោះពីរចនាសម្ព័ន្ធ គ.គ.ថ</button>
+    <button class="btn sm" onclick="loadReport(true)">⟳ ផ្ទុកឡើងវិញ</button></div>
+  <iframe id="repFrame" title="របាយការណ៍"></iframe>
+</section>
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
@@ -470,7 +481,42 @@ function exportDocx(){
 function hasFont(f){ const c = document.createElement('canvas').getContext('2d'); const t = '3ABCabc'; c.font = '40px monospace'; const a = c.measureText(t).width; c.font = `40px "${f}", monospace`; return c.measureText(t).width !== a; }
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { try{ if(!hasFont('Tacteing')) document.head.insertAdjacentHTML('beforeend', '<style>.nat .orn{font-family:serif!important;font-size:calc(13pt * var(--k))!important;letter-spacing:4px;color:transparent;position:relative}.nat .orn::after{content:"❀❀❀";color:#000;position:absolute;left:50%;transform:translateX(-50%)}</style>'); }catch(e){} renderPreview(); });
 document.querySelectorAll('#paperSeg button').forEach(b => b.onclick = () => { DB.paper = b.dataset.p; save(); applyPaper(); toast('ទំហំក្រដាស ' + DB.paper + ' ផ្ដេក'); });
-renderForm(); applyPaper();
+/* ---------- view: structure | report (monthly meeting minutes, same data as the hub's f11) ---------- */
+let repLoaded = false, repURL = null;
+async function loadReport(force){
+  if(repLoaded && !force) return;
+  const f = $('repFrame'); repLoaded = true;
+  try{
+    const P = (window.parent !== window && typeof window.parent.prep === 'function') ? window.parent.prep : null;
+    if(P){ // inside the hub: same look as opening it from the hub
+      const h = await fetch('/apps/f11.html', { cache: force ? 'no-cache' : 'default' }).then(r => { if(!r.ok) throw 0; return r.text(); });
+      if(repURL) URL.revokeObjectURL(repURL);
+      repURL = URL.createObjectURL(new Blob([P(h, 'f11')], { type:'text/html;charset=utf-8' })); f.src = repURL;
+    } else f.src = '/apps/f11.html' + (force ? '?r=' + Date.now() : '');
+  }catch(e){ f.src = '/apps/f11.html'; }
+}
+function setView(v){
+  DB.view = v; save();
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('.chartOnly').forEach(e => e.classList.toggle('hidden', v !== 'chart'));
+  $('reportView').classList.toggle('hidden', v !== 'report');
+  if(v === 'report') loadReport(); else renderPreview();
+}
+document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => setView(b.dataset.v));
+function syncReport(){
+  const c = (cur().mode === 'ggth' ? cur() : null) || DB.charts.find(x => x.mode === 'ggth');
+  if(!c) return toast('មិនទាន់មានរចនាសម្ព័ន្ធ គ.គ.ថ');
+  let G = {}; try{ G = JSON.parse(localStorage.getItem('kht:global')) || {}; }catch(e){}
+  const fem = t => /ស្រី|នាង|កញ្ញា/.test(t || '');
+  const ch = c.people.chair, te = c.people.teacher; let n = 0;
+  if(ch.name){ G.kkt = ch.name; G.kktT = fem(ch.title) ? 'លោកស្រី' : 'លោក'; n++; }
+  if(te && te.name){ G.tch = te.name; G.tchT = fem(te.title) ? 'អ្នកគ្រូ' : 'លោកគ្រូ'; n++; }
+  const m = /^([០-៩0-9]+)\s*(.*)$/.exec((c.cls || '').trim()); if(m){ G.gr = kh(m[1]); if(m[2]) G.sec = m[2]; n++; }
+  if(!n) return toast('សូមបំពេញឈ្មោះប្រធាន គ.គ.ថ / គ្រូបន្ទុកថ្នាក់ ក្នុងរចនាសម្ព័ន្ធជាមុនសិន');
+  try{ localStorage.setItem('kht:global', JSON.stringify(G)); }catch(e){}
+  loadReport(true); toast('បានយកឈ្មោះពីរចនាសម្ព័ន្ធ គ.គ.ថ ' + (c.cls ? 'ថ្នាក់ ' + kh(c.cls) : ''));
+}
+renderForm(); applyPaper(); setView(DB.view === 'report' ? 'report' : 'chart');
 </script>
 </body>
 </html>
