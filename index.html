@@ -1047,7 +1047,7 @@ function prep(h,id){
 /* cache decoded app pages; warm one on hover/touch so opening is instant */
 const URLS={};
 const STATIC={f14:'/pdf-to-word/',f15:'/rup-pheap-chbas/',f16:'/ggth-ggs/',f17:'/id-card-komar/',f18:'/bos-chhnaot/',f19:'/class-admin/'};
-const APPV='v3';
+const APPV='v4';
 function blobFor(id){ // returns a Promise of the iframe URL; app pages load on demand from /apps/
   if(STATIC[id])return Promise.resolve(STATIC[id]);
   return URLS[id]||(URLS[id]=fetch('/apps/'+id+'.html?'+APPV).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(h=>URL.createObjectURL(new Blob([prep(h,id)],{type:'text/html;charset=utf-8'}))).catch(e=>{delete URLS[id];throw e}));

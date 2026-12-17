@@ -58,7 +58,10 @@
   .st-under{background:var(--peach); color:#7a3b00;}
   .st-normal{background:var(--green); color:#0d3d1a;}
   .st-over{background:var(--yellow); color:#5c5200;}
-  .st-obese{background:var(--red); color:#fff;}
+  .st-obese{background:#C00000; color:#fff;}
+  .st-thin{background:var(--peach); color:#7a3b00;}
+  .st-sthin{background:#F4B084; color:#5a1d00;}
+  td select.sm{padding:4px 3px; font-size:12.5px;}
   .table-scroll{overflow-x:auto; max-height:560px; overflow-y:auto; border:1px solid var(--line); border-radius:8px;}
   .del-btn{background:none; border:none; color:#b42318; font-size:16px; cursor:pointer; padding:2px 6px;}
   .summary-grid{display:grid; grid-template-columns:1.4fr 1fr; gap:20px;}
@@ -161,36 +164,44 @@
     <h2>២. បញ្ជីសិស្ស <span class="badge-count" id="countBadge">0 នាក់</span></h2>
     <div class="toolbar">
       <button class="btn-primary" onclick="addRow()">+ បន្ថែមសិស្ស</button>
-      <button class="btn-gray" onclick="toggleBulk()">បិទ/បើក បិទភ្ជាប់ពី Excel</button>
-      <button class="btn-gray" onclick="document.getElementById('importFile').click()">នាំសិស្សចូល ពីឯកសារ (Excel/CSV)</button>
+      <button class="btn-gray" onclick="document.getElementById('importFile').click()">📥 នាំចូល ឈ្មោះ ភេទ ថ្ងៃកំណើត (Excel/CSV)</button>
       <input type="file" id="importFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importFromFile(event)">
-      <button class="btn-green" onclick="exportExcel()">នាំចេញជា Excel (.xlsx)</button>
+      <button class="btn-gray" onclick="toggleBulk()">បិទ/បើក បិទភ្ជាប់ពី Excel</button>
+      <button class="btn-green" onclick="exportForm()">📤 នាំចេញ Excel (ទម្រង់ Students' Data)</button>
+      <button class="btn-gray" onclick="exportExcel()">នាំចេញរបាយការណ៍ BMI</button>
       <button class="btn-red" onclick="clearAll()">សម្អាតទាំងអស់</button>
     </div>
-    <p class="note">ការនាំចូលពីឯកសារ Excel/CSV៖ តម្រូវជួរឈរតាមលំដាប់ ឈ្មោះ, ភេទ(ស្រី/ប្រុស), ថ្ងៃខែឆ្នាំកំណើត(mm-dd-yyyy ឬ mm/dd/yyyy)។ ទម្ងន់ និងកម្ពស់ អាចបំពេញនៅក្នុងតារាងផ្ទាល់នៅពេលក្រោយ។ បើមានជួរក្បាលតារាង (ឈ្មោះ...) កម្មវិធីនឹងរំលងជួរដំបូងស្វ័យប្រវត្តិ។</p>
+    <p class="note">នាំចូល៖ រកជួរឈរ «ឈ្មោះ / Name», «ភេទ / Sex», «ថ្ងៃខែឆ្នាំកំណើត / Date of Birth» ដោយស្វ័យប្រវត្តិ (ប្រើបានទាំងឯកសារ Students' Data) — បើគ្មានក្បាល យកជួរឈរ ១-៣ តាមលំដាប់ ឈ្មោះ ភេទ ថ្ងៃកំណើត។ កម្ពស់បញ្ចូលជា cm (ឬ m ក៏បាន)។ អាយុ BMI ចំណាត់ថ្នាក់ គណនាស្វ័យប្រវត្តិ។</p>
     <div id="bulkBox" style="display:none; margin-bottom:14px;">
-      <label>បិទភ្ជាប់ជួរដេកពី Excel (លំដាប់ជួរឈរ៖ ឈ្មោះ&#9;ភេទ(ស្រី/ប្រុស)&#9;ថ្ងៃខែឆ្នាំកំណើត(mm-dd-yyyy ឬ mm/dd/yyyy))</label>
-      <textarea id="bulkText" rows="5" placeholder="កែន ចាន់ដារ៉ាទីន&#9;ស្រី&#9;03-12-2015"></textarea>
+      <label>បិទភ្ជាប់ជួរដេកពី Excel (លំដាប់ជួរឈរ៖ ឈ្មោះ&#9;ភេទ(ស/ប ឬ ស្រី/ប្រុស)&#9;ថ្ងៃខែឆ្នាំកំណើត(dd/mm/yyyy))</label>
+      <textarea id="bulkText" rows="5" placeholder="កែន ចាន់ដារ៉ាទីន&#9;ស&#9;22/09/2015"></textarea>
       <div style="margin-top:8px;"><button class="btn-primary" onclick="importBulk()">នាំចូល</button></div>
     </div>
     <div class="table-scroll">
       <table id="studentTable">
         <thead>
           <tr>
-            <th style="width:36px;">ល.រ</th>
-            <th style="min-width:170px;">គោត្តនាម-នាម</th>
-            <th style="width:70px;">ភេទ</th>
-            <th style="width:140px;">ថ្ងៃខែឆ្នាំកំណើត</th>
-            <th style="width:90px;">អាយុ</th>
-            <th style="width:90px;">ទម្ងន់ (Kg)</th>
-            <th style="width:90px;">កម្ពស់ (m)</th>
-            <th style="width:80px;">BMI</th>
-            <th style="width:110px;">សន្និដ្ឋាន</th>
-            <th style="width:36px;"></th>
+            <th rowspan="2" style="width:36px;">ល.រ</th>
+            <th rowspan="2" style="min-width:170px;">ឈ្មោះ</th>
+            <th rowspan="2" style="width:62px;">ភេទ</th>
+            <th rowspan="2" style="width:135px;">ថ្ងៃខែឆ្នាំកំណើត</th>
+            <th rowspan="2" style="width:70px;">អាយុ</th>
+            <th rowspan="2" style="width:80px;">កម្ពស់ (cm)</th>
+            <th rowspan="2" style="width:80px;">ទម្ងន់ (kg)</th>
+            <th rowspan="2" style="width:60px;">BMI</th>
+            <th rowspan="2" style="width:110px;">ចំណាត់ថ្នាក់<br>អាហារូបត្ថម្ភ</th>
+            <th colspan="3">ភ្នែក</th>
+            <th colspan="3">ត្រចៀក</th>
+            <th rowspan="2" style="width:32px;"></th>
+          </tr>
+          <tr>
+            <th style="width:78px;">ស្តាំ</th><th style="width:78px;">ឆ្វេង</th><th style="width:130px;">ស្ថានភាព</th>
+            <th style="width:70px;">ស្តាំ</th><th style="width:70px;">ឆ្វេង</th><th style="width:130px;">ស្ថានភាព</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
       </table>
+    </div>
     </div>
   </div>
 
@@ -200,10 +211,11 @@
       <div id="summaryText"></div>
       <div>
         <div class="legend">
-          <div class="legend-item"><span class="swatch" style="background:var(--peach)"></span>ខ្វះទម្ងន់ (BMI z &lt; -2SD)</div>
-          <div class="legend-item"><span class="swatch" style="background:var(--green)"></span>ទម្ងន់ធម្មតា (-2SD ដល់ +1SD)</div>
+          <div class="legend-item"><span class="swatch" style="background:#C00000"></span>ធាត់ (z &gt; +2SD)</div>
           <div class="legend-item"><span class="swatch" style="background:var(--yellow)"></span>លើសទម្ងន់ (+1SD ដល់ +2SD)</div>
-          <div class="legend-item"><span class="swatch" style="background:var(--red)"></span>លើសទម្ងន់ខ្លាំង (BMI z &gt; +2SD)</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--green)"></span>ទម្ងន់ធម្មតា (-2SD ដល់ +1SD)</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--peach)"></span>ស្គម (-3SD ដល់ -2SD)</div>
+          <div class="legend-item"><span class="swatch" style="background:#F4B084"></span>ស្គមខ្លាំង (z &lt; -3SD)</div>
         </div>
         <p class="note">ការវាយតម្លៃប្រើតារាងយោង WHO BMI‑for‑age (2007 Reference, 5–19 ឆ្នាំ)។ សិស្សដែលអាយុក្រៅពី ៥ ដល់ ១៩ ឆ្នាំ នឹងបង្ហាញសញ្ញា "N/A"។</p>
       </div>
@@ -367,7 +379,7 @@ let seq = 1;
 function loadState(){
   try{
     const saved = JSON.parse(localStorage.getItem('bmiTool_students')||'null');
-    if(saved && Array.isArray(saved)) students = saved;
+    if(saved && Array.isArray(saved)) students = saved.map(x => Object.assign({eyeR:'1.0', eyeL:'1.0', eyeSt:'', earR:'ជាប់', earL:'ជាប់', earSt:''}, x));
     const hdr = JSON.parse(localStorage.getItem('bmiTool_header')||'null');
     if(hdr){
       Object.keys(hdr).forEach(k=>{ const el=document.getElementById(k); if(el) el.value=hdr[k]; });
@@ -388,10 +400,17 @@ function saveState(){
   localStorage.setItem('bmiTool_header', JSON.stringify(hdr));
 }
 
-function addRow(){
-  students.push({id:seq++, name:'', sex:'ស្រី', birth:'', weight:'', height:''});
-  render();
+const EYE_OPTS = ['1.0','0.7','0.3'];
+const EYE_ST = ['','គ្មានបញ្ហា','ទទួលវ៉ែនតា','ព្យាបាលជំងឺភ្នែក','មិនបានទៅជួបពេទ្យ'];
+const EAR_OPTS = ['ជាប់','ធ្លាក់'];
+const EAR_ST = ['','គ្មានបញ្ហា','ឧបករណ៍ជំនួយ','ព្យាបាលត្រចៀក','មិនបានទៅជួបពេទ្យ'];
+const CATS = ['ធាត់','លើសទម្ងន់','ទម្ងន់ធម្មតា','ស្គម','ស្គមខ្លាំង'];
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function blankStudent(o = {}){
+  return Object.assign({id:seq++, name:'', sex:'ស្រី', birth:'', weight:'', height:'', eyeR:'1.0', eyeL:'1.0', eyeSt:'', earR:'ជាប់', earL:'ជាប់', earSt:''}, o);
 }
+function addRow(){ students.push(blankStudent()); render(); }
 
 function removeRow(id){
   students = students.filter(s=>s.id!==id);
@@ -411,48 +430,80 @@ function toggleBulk(){
 }
 
 function normalizeSex(sexRaw){
-  const s = String(sexRaw||'').trim();
-  if(s.includes('ប្រុស') || /^m/i.test(s)) return 'ប្រុស';
+  const s = String(sexRaw ?? '').trim();
+  if(s.includes('ប្រុស') || s === 'ប' || /^m/i.test(s) || s === '0') return 'ប្រុស';
   return 'ស្រី';
 }
 
 function excelSerialToISO(serial){
-  // Excel date serial (1900 date system) -> YYYY-MM-DD
-  const utcDays = Math.floor(serial - 25569);
-  const utcMs = utcDays * 86400 * 1000;
-  const d = new Date(utcMs);
+  const d = new Date(Math.round((serial - 25569) * 86400 * 1000));
   return d.toISOString().slice(0,10);
 }
+const KH_NUM = s => String(s).replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d));
+function isoLocal(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 
+// dd/mm/yyyy (Cambodian order) • yyyy-mm-dd • Excel serial • Date
 function normalizeBirthValue(v){
   if(v===null || v===undefined || v==='') return '';
-  if(v instanceof Date){
-    return v.toISOString().slice(0,10);
+  if(v instanceof Date){ return isNaN(v) ? '' : v.toISOString().slice(0,10); }
+  const s = KH_NUM(String(v).trim());
+  let m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+  if(m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if(m){
+    let [ , a, b, y] = m; // day first; swap only if the 2nd part can't be a month
+    if(+b > 12 && +a <= 12) [a, b] = [b, a];
+    return `${y}-${b.padStart(2,'0')}-${a.padStart(2,'0')}`;
   }
-  const s = String(v).trim();
-  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  const mdy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-  if(mdy){
-    const [,mm,dd,yyyy] = mdy;
-    return `${yyyy}-${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`;
+  if(/^\d+(\.\d+)?$/.test(s) && +s > 3000) return excelSerialToISO(parseFloat(s));
+  return '';
+}
+
+function cellVal(cell){
+  let v = cell.value;
+  if(v && typeof v === 'object' && !(v instanceof Date)){
+    if(v.result !== undefined) v = v.result;
+    else if(v.richText) v = v.richText.map(t => t.text).join('');
+    else if(v.text !== undefined) v = v.text;
   }
-  if(/^\d+(\.\d+)?$/.test(s)){
-    return excelSerialToISO(parseFloat(s));
-  }
-  return s;
+  return v;
+}
+
+/* find the header columns (name / sex / birth, optionally height / weight) */
+function findCols(rows){
+  const tests = {
+    name: t => /ឈ្មោះ|គោត្តនាម|^name$/i.test(t) && !/សាលា|school/i.test(t),
+    sex: t => /^ភេទ|^sex/i.test(t),
+    birth: t => /ថ្ងៃខែឆ្នាំកំណើត|ថ្ងៃកំណើត|date of birth|birth|dob/i.test(t),
+    height: t => /កម្ពស់|height/i.test(t),
+    weight: t => /ទម្ងន់|weight/i.test(t)
+  };
+  const col = {}; let last = -1;
+  rows.slice(0, 15).forEach((r, ri) => r.forEach((v, ci) => {
+    const t = String(v ?? '').trim(); if(!t) return;
+    for(const k in tests) if(col[k] === undefined && tests[k](t)){ col[k] = ci; last = Math.max(last, ri); }
+  }));
+  if(col.name !== undefined && col.sex !== undefined && col.birth !== undefined) return { col, start: last + 1 };
+  return { col: { name: 0, sex: 1, birth: 2 }, start: 0 };
 }
 
 function addStudentsFromRows(rows){
+  const { col, start } = findCols(rows);
   let added = 0;
-  rows.forEach(cols => {
-    if(!cols || cols.length < 3) return;
-    const name = String(cols[0]||'').trim();
-    if(!name || name==='ឈ្មោះ' || name==='ឈ្មោះ-នាមត្រកូល') return;
-    const sex = normalizeSex(cols[1]);
-    const birth = normalizeBirthValue(cols[2]);
-    students.push({id:seq++, name, sex, birth, weight:'', height:''});
-    added++;
+  const known = new Set(students.filter(s => s.name).map(s => s.name.replace(/\s+/g, '')));
+  students = students.filter(s => s.name || s.birth || s.weight || s.height);
+  rows.slice(start).forEach(r => {
+    const name = String(r[col.name] ?? '').trim();
+    if(!name || /^(ឈ្មោះ|name)/i.test(name) || /^[\d.]+$/.test(name)) return;
+    const birth = normalizeBirthValue(r[col.birth]);
+    if(!birth && !String(r[col.sex] ?? '').trim()) return; // not a student row (signature lines…)
+    if(known.has(name.replace(/\s+/g, ''))) return;
+    const o = { name, sex: normalizeSex(r[col.sex]), birth };
+    if(col.height !== undefined && +r[col.height] > 0) o.height = String(r[col.height]);
+    if(col.weight !== undefined && +r[col.weight] > 0) o.weight = String(r[col.weight]);
+    students.push(blankStudent(o)); known.add(name.replace(/\s+/g, '')); added++;
   });
+  if(!students.length) students.push(blankStudent());
   return added;
 }
 
@@ -461,35 +512,25 @@ async function importFromFile(event){
   if(!file) return;
   const ext = file.name.split('.').pop().toLowerCase();
   try{
+    let rows = [];
     if(ext === 'csv'){
       const text = await file.text();
-      const lines = text.split(/\r?\n/).filter(l=>l.trim()!=='');
-      const rows = lines.map(line => {
-        const delim = line.includes('\t') ? '\t' : ',';
-        return line.split(delim).map(c=>c.trim());
-      });
-      const added = addStudentsFromRows(rows);
-      alert(`នាំចូលបានជោគជ័យ ${added} នាក់`);
+      rows = text.split(/\r?\n/).filter(l=>l.trim()!=='').map(line => line.split(line.includes('\t') ? '\t' : ',').map(c=>c.trim()));
     } else {
-      const buf = await file.arrayBuffer();
       const wb = new ExcelJS.Workbook();
-      await wb.xlsx.load(buf);
-      const ws = wb.worksheets[0];
-      const rows = [];
-      ws.eachRow(row => {
-        const vals = [];
-        for(let i=1;i<=3;i++){
-          const cell = row.getCell(i);
-          let v = cell.value;
-          if(v && typeof v === 'object' && v.result!==undefined) v = v.result;
-          if(v && typeof v === 'object' && v.text!==undefined) v = v.text;
-          vals.push(v);
-        }
+      await wb.xlsx.load(await file.arrayBuffer());
+      const ws = wb.worksheets.find(w => /student/i.test(w.name)) || wb.worksheets[0];
+      const nc = Math.min(ws.columnCount || 15, 15); let blank = 0;
+      for(let rn = 1; rn <= ws.rowCount && blank < 50; rn++){   // stop after 50 empty rows (sheets often have formulas down to row 10000)
+        const row = ws.getRow(rn); const vals = [];
+        for(let i = 1; i <= nc; i++) vals.push(cellVal(row.getCell(i)));
+        const hasText = vals.some(v => typeof v === 'string' ? v.trim() : v instanceof Date);
+        blank = hasText ? 0 : blank + 1;
         rows.push(vals);
-      });
-      const added = addStudentsFromRows(rows);
-      alert(`នាំចូលបានជោគជ័យ ${added} នាក់`);
+      }
     }
+    const added = addStudentsFromRows(rows);
+    alert(`នាំចូលបានជោគជ័យ ${added} នាក់ (ឈ្មោះ ភេទ ថ្ងៃខែឆ្នាំកំណើត)`);
     render();
   }catch(err){
     alert('មានបញ្ហាក្នុងការនាំចូលឯកសារ៖ ' + err.message);
@@ -501,18 +542,9 @@ async function importFromFile(event){
 function importBulk(){
   const txt = document.getElementById('bulkText').value.trim();
   if(!txt) return;
-  const lines = txt.split('\n');
-  lines.forEach(line=>{
-    const cols = line.split('\t');
-    if(cols.length<3) return;
-    const [name, sexRaw, birthRaw] = cols;
-    let sex = sexRaw.trim();
-    if(sex.includes('ប្រុស') || sex.toLowerCase().startsWith('m')) sex='ប្រុស'; else sex='ស្រី';
-    const birth = normalizeBirthValue(birthRaw.trim());
-    students.push({id:seq++, name:name.trim(), sex, birth, weight:'', height:''});
-  });
+  const added = addStudentsFromRows(txt.split('\n').map(l => l.split('\t')));
   document.getElementById('bulkText').value='';
-  render();
+  render(); alert(`នាំចូលបាន ${added} នាក់`);
 }
 
 function ageInMonths(birthStr, refStr){
@@ -521,17 +553,13 @@ function ageInMonths(birthStr, refStr){
   const r = new Date(refStr+'T00:00:00');
   if(isNaN(b) || isNaN(r)) return null;
   let months = (r.getFullYear()-b.getFullYear())*12 + (r.getMonth()-b.getMonth());
-  let dayDiff = r.getDate()-b.getDate();
-  let extra = dayDiff/30.4375;
-  return months + extra;
+  return months + (r.getDate()-b.getDate())/30.4375;
 }
-
+function ageYears(monthsFloat){ return monthsFloat===null ? null : Math.floor(monthsFloat / 12 + 1e-9); }
 function ageLabel(monthsFloat){
   if(monthsFloat===null) return '-';
-  const totalMonths = Math.round(monthsFloat);
-  const y = Math.floor(totalMonths/12);
-  const m = totalMonths%12;
-  return y + 'ឆ្នាំ ' + m + 'ខែ';
+  const totalMonths = Math.floor(monthsFloat);
+  return Math.floor(totalMonths/12) + 'ឆ្នាំ ' + (totalMonths%12) + 'ខែ';
 }
 
 function lmsAt(sex, months){
@@ -553,15 +581,18 @@ function bmiZ(bmi, L, M, S){
   return (Math.pow(bmi/M, L)-1)/(L*S);
 }
 
+/* WHO 2007 BMI-for-age, 5 classes as on the Students' Data form */
 function classify(z){
-  if(z<-2) return {label:'ខ្វះទម្ងន់', cls:'st-under', fill:'FFF8CBAD'};
-  if(z<=1) return {label:'ទម្ងន់ធម្មតា', cls:'st-normal', fill:'FF92D050'};
-  if(z<=2) return {label:'លើសទម្ងន់', cls:'st-over', fill:'FFFFFF00'};
-  return {label:'លើសទម្ងន់ខ្លាំង', cls:'st-obese', fill:'FFFF0000'};
+  if(z>2)   return {label:'ធាត់',        i:0, cls:'st-obese', fill:'FFC00000'};
+  if(z>1)   return {label:'លើសទម្ងន់',    i:1, cls:'st-over',  fill:'FFFFFF00'};
+  if(z>=-2) return {label:'ទម្ងន់ធម្មតា', i:2, cls:'st-normal', fill:'FF92D050'};
+  if(z>=-3) return {label:'ស្គម',         i:3, cls:'st-thin',  fill:'FFF8CBAD'};
+  return          {label:'ស្គមខ្លាំង',    i:4, cls:'st-sthin', fill:'FFF4B084'};
 }
+function heightM(h){ h = parseFloat(h); if(!(h>0)) return NaN; return h > 3 ? h/100 : h; } // cm or m
 
 function computeRow(s){
-  const w = parseFloat(s.weight), h = parseFloat(s.height);
+  const w = parseFloat(s.weight), h = heightM(s.height);
   const ref = document.getElementById('hdrMeasureDate').value;
   const months = ageInMonths(s.birth, ref);
   let bmi=null, z=null, status=null;
@@ -574,30 +605,37 @@ function computeRow(s){
   return {months, bmi, z, status};
 }
 
+const optHtml = (list, v) => list.map(o => `<option value="${o}" ${o===v?'selected':''}>${o||'—'}</option>`).join('');
 function render(){
   const tbody = document.getElementById('tbody');
   tbody.innerHTML='';
   students.forEach((s, idx)=>{
-    const {months, bmi, status} = computeRow(s);
+    const {months, bmi, z, status} = computeRow(s);
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>${idx+1}</td>
-      <td class="name-cell"><input type="text" value="${s.name}" onchange="updateField(${s.id},'name',this.value)"></td>
-      <td><select onchange="updateField(${s.id},'sex',this.value)">
-            <option value="ស្រី" ${s.sex==='ស្រី'?'selected':''}>ស្រី</option>
-            <option value="ប្រុស" ${s.sex==='ប្រុស'?'selected':''}>ប្រុស</option>
+      <td class="name-cell"><input type="text" value="${esc(s.name)}" onchange="updateField(${s.id},'name',this.value)"></td>
+      <td><select class="sm" onchange="updateField(${s.id},'sex',this.value)">
+            <option value="ស្រី" ${s.sex==='ស្រី'?'selected':''}>ស</option>
+            <option value="ប្រុស" ${s.sex==='ប្រុស'?'selected':''}>ប</option>
           </select></td>
       <td><input type="date" value="${s.birth}" onchange="updateField(${s.id},'birth',this.value)"></td>
-      <td>${ageLabel(months)}</td>
-      <td><input type="number" step="0.1" value="${s.weight}" onchange="updateField(${s.id},'weight',this.value)"></td>
-      <td><input type="number" step="0.01" value="${s.height}" onchange="updateField(${s.id},'height',this.value)"></td>
-      <td>${bmi? bmi.toFixed(2) : '-'}</td>
-      <td>${status? `<span class="status-pill ${status.cls}">${status.label}</span>` : (months!==null && (months<61||months>228) ? '<span style="font-size:11px;color:#b42318">N/A (ក្រៅដែនអាយុ)</span>' : '-')}</td>
+      <td title="${ageLabel(months)}">${months===null?'-':ageYears(months)}</td>
+      <td><input type="number" step="0.1" value="${s.height}" placeholder="cm" onchange="updateField(${s.id},'height',this.value)"></td>
+      <td><input type="number" step="0.1" value="${s.weight}" placeholder="kg" onchange="updateField(${s.id},'weight',this.value)"></td>
+      <td>${bmi? bmi.toFixed(1) : '-'}</td>
+      <td title="${z===null?'':'Z = '+z.toFixed(2)}">${status? `<span class="status-pill ${status.cls}">${status.label}</span>` : (months!==null && bmi && (months<61||months>228) ? '<span style="font-size:11px;color:#b42318">ក្រៅដែនអាយុ</span>' : '-')}</td>
+      <td><select class="sm" onchange="updateField(${s.id},'eyeR',this.value)">${optHtml(EYE_OPTS, s.eyeR)}</select></td>
+      <td><select class="sm" onchange="updateField(${s.id},'eyeL',this.value)">${optHtml(EYE_OPTS, s.eyeL)}</select></td>
+      <td><select class="sm" onchange="updateField(${s.id},'eyeSt',this.value)">${optHtml(EYE_ST, s.eyeSt)}</select></td>
+      <td><select class="sm" onchange="updateField(${s.id},'earR',this.value)">${optHtml(EAR_OPTS, s.earR)}</select></td>
+      <td><select class="sm" onchange="updateField(${s.id},'earL',this.value)">${optHtml(EAR_OPTS, s.earL)}</select></td>
+      <td><select class="sm" onchange="updateField(${s.id},'earSt',this.value)">${optHtml(EAR_ST, s.earSt)}</select></td>
       <td><button class="del-btn" onclick="removeRow(${s.id})" title="លុប">✕</button></td>
     `;
     tbody.appendChild(tr);
   });
-  document.getElementById('countBadge').textContent = students.length + ' នាក់';
+  document.getElementById('countBadge').textContent = students.filter(s=>s.name).length + ' នាក់';
   renderSummary();
   saveState();
 }
@@ -607,26 +645,101 @@ function updateField(id, field, value){
   if(s){ s[field]=value; render(); }
 }
 
-function renderSummary(){
-  const cats = {'ខ្វះទម្ងន់':{t:0,m:0,f:0}, 'ទម្ងន់ធម្មតា':{t:0,m:0,f:0}, 'លើសទម្ងន់':{t:0,m:0,f:0}, 'លើសទម្ងន់ខ្លាំង':{t:0,m:0,f:0}};
-  let total=0, totalM=0, totalF=0;
+function tally(){
+  const t = { total:0, f:0, cats: CATS.map(()=>({t:0,f:0})) };
   students.forEach(s=>{
-    const {status} = computeRow(s);
     if(!s.name) return;
-    total++;
-    if(s.sex==='ប្រុស') totalM++; else totalF++;
-    if(status){
-      cats[status.label].t++;
-      if(s.sex==='ប្រុស') cats[status.label].m++; else cats[status.label].f++;
-    }
+    const {status} = computeRow(s);
+    t.total++; if(s.sex==='ស្រី') t.f++;
+    if(status){ t.cats[status.i].t++; if(s.sex==='ស្រី') t.cats[status.i].f++; }
   });
-  const pad2=n=>String(n).padStart(2,'0');
-  let html = `<p class="sum-line">-ចំនួនសិស្សសរុប <b>${pad2(total)}</b> នាក់ ស្រី <b>${pad2(totalF)}</b> នាក់</p>`;
-  html += `<p class="sum-line">-សិស្សខ្វះទម្ងន់ <b>${pad2(cats['ខ្វះទម្ងន់'].t)}</b> នាក់ ស្រី <b>${pad2(cats['ខ្វះទម្ងន់'].f)}</b> នាក់</p>`;
-  html += `<p class="sum-line">-សិស្សទម្ងន់ធម្មតា <b>${pad2(cats['ទម្ងន់ធម្មតា'].t)}</b> នាក់ ស្រី <b>${pad2(cats['ទម្ងន់ធម្មតា'].f)}</b> នាក់</p>`;
-  html += `<p class="sum-line">-សិស្សលើសទម្ងន់ <b>${pad2(cats['លើសទម្ងន់'].t)}</b> នាក់ ស្រី <b>${pad2(cats['លើសទម្ងន់'].f)}</b> នាក់</p>`;
-  html += `<p class="sum-line">-សិស្សលើសទម្ងន់ខ្លាំង <b>${pad2(cats['លើសទម្ងន់ខ្លាំង'].t)}</b> នាក់ ស្រី <b>${pad2(cats['លើសទម្ងន់ខ្លាំង'].f)}</b> នាក់</p>`;
-  document.getElementById('summaryText').innerHTML = html;
+  return t;
+}
+function summaryLines(){
+  const t = tally(); const pad2=n=>String(n).padStart(2,'0');
+  return [`-ចំនួនសិស្សសរុប ${pad2(t.total)} នាក់ ស្រី ${pad2(t.f)} នាក់`].concat(CATS.map((c,i)=>`-សិស្ស${c} ${pad2(t.cats[i].t)} នាក់ ស្រី ${pad2(t.cats[i].f)} នាក់`));
+}
+function renderSummary(){
+  document.getElementById('summaryText').innerHTML = summaryLines().map(l => `<p class="sum-line">${l.replace(/(\d+)/g,'<b>$1</b>')}</p>`).join('');
+}
+
+/* ===== Excel export in the "Students' Data" form ===== */
+async function exportForm(){
+  const list = students.filter(s=>s.name);
+  if(!list.length){ alert('មិនទាន់មានសិស្ស'); return; }
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Students' Data", { views:[{state:'frozen', xSplit:5, ySplit:7}],
+    pageSetup:{ paperSize:9, orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0, margins:{left:0.3,right:0.3,top:0.4,bottom:0.4,header:0.2,footer:0.2} } });
+  const F = {name:'Khmer OS Battambang', size:10}, FB = {name:'Khmer OS Battambang', size:10, bold:true};
+  const C = {horizontal:'center', vertical:'middle', wrapText:true};
+  const thin = {style:'thin', color:{argb:'FF808080'}}, B = {top:thin,left:thin,right:thin,bottom:thin};
+  const HEAD = {type:'pattern', pattern:'solid', fgColor:{argb:'FFDDEBF7'}};
+  ws.columns = [5,11,6,6,22,6,12,6,8,8,7, 6,8,8,6,7, 6,8,8, 6,8,8, 8,8,8,8, 6,6,6,6, 8,8,8,8].map(w=>({width:w}));
+  const cls = document.getElementById('hdrClass').value;          // ថ្នាក់ទី៥ក
+  const m = KH_NUM(cls).match(/(\d+)\s*(\S*)$/) || [];
+  const grade = m[1] ? +m[1] : '', room = (m[2] || '').replace(/^\d+/, '');
+  const ref = document.getElementById('hdrMeasureDate').value;
+  const utc = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)); }; // Excel dates without timezone shift
+  const refDate = ref ? utc(ref) : null;
+
+  const put = (r, c, v, font = F, al = C, fill) => { const x = ws.getCell(r, c); x.value = v; x.font = font; x.alignment = al; x.border = B; if(fill) x.fill = fill; return x; };
+  const mergeH = (r1, c1, r2, c2, v) => { ws.mergeCells(r1, c1, r2, c2); for(let r=r1;r<=r2;r++) for(let c=c1;c<=c2;c++){ const x=ws.getCell(r,c); x.border=B; x.fill=HEAD; } const x = ws.getCell(r1, c1); x.value = v; x.font = FB; x.alignment = C; };
+
+  ws.mergeCells(1,1,1,5); ws.getCell(1,1).value = 'ឈ្មោះសាលា ៖ ' + document.getElementById('hdrSchool').value; ws.getCell(1,1).font = {name:'Khmer OS Muol Light', size:11};
+  ws.getCell(2,1).value = 'Name of School :  '; ws.getCell(2,1).font = F;
+
+  // rows 3-5 headers (same layout as the Students' Data sheet)
+  const top = [['ល.រ','No'],['កាលបរិច្ឆេទ','Date         (dd/mm/yyyy)'],['ថ្នាក់ទី','Grade'],['បន្ទប់','Class'],['ឈ្មោះជាភាសាខ្មែរ','Name'],['ភេទ','Sex (0=M, 1=F)'],['ថ្ងៃខែឆ្នាំកំណើត','Date of Birth (dd/mm/yyyy)'],['អាយុ','Age'],['កម្ពស់','Height (cm)'],['ទម្ងន់','Weight (kg)'],['គណនា','BMI']];
+  top.forEach(([kh, en], i) => { mergeH(3, i+1, 4, i+1, kh); mergeH(5, i+1, 7, i+1, en); });
+  mergeH(3,12,3,16,'ចំណាត់ថ្នាក់អាហារូបត្ថម្ភ');
+  ['ធាត់','លើសទម្ងន់','ទម្ងន់ធម្មតា','ស្គម','ស្គមខ្លាំង'].forEach((t,i)=>mergeH(4,12+i,4,12+i,t));
+  ['3SD','2SD','1,-1SD','-2SD','-3SD'].forEach((t,i)=>mergeH(5,12+i,5,12+i,t));
+  mergeH(3,17,3,19,'ភ្នែកស្តាំ (Right Eye)'); mergeH(3,20,3,22,'ភ្នែកឆ្វេង (Left Eye)');
+  [17,20].forEach(c => { ['ធម្មតា','ថយចុះមធ្យម','ថយចុះធ្ងន់'].forEach((t,i)=>mergeH(4,c+i,4,c+i,t)); ['1.0','6/12 (0.7)','6/60 (0.3)'].forEach((t,i)=>mergeH(5,c+i,5,c+i,t)); });
+  mergeH(3,23,3,26,'ពិនិត្យស្ថានភាពភ្នែក (គិតជាចំនួន)'); mergeH(4,23,4,25,'បានជួបគ្រូពេទ្យផ្នែកភ្នែក'); mergeH(4,26,5,26,'មិនបានទៅ ជួបពេទ្យ');
+  ['គ្មានបញ្ហា','ទទួលវ៉ែនតា','ព្យាបាលជំងឺភ្នែក'].forEach((t,i)=>mergeH(5,23+i,5,23+i,t));
+  mergeH(3,27,3,28,'ត្រចៀកស្តាំ (Right Ear)'); mergeH(3,29,3,30,'ត្រចៀកឆ្វេង (Left Ear)');
+  [27,29].forEach(c => { mergeH(4,c,5,c,'ជាប់'); mergeH(4,c+1,5,c+1,'ធ្លាក់'); });
+  mergeH(3,31,3,34,'ការពិនិត្យតាមដានស្ថានភាពត្រចៀក(គិតជាចំនួន)'); mergeH(4,31,4,33,'បានជួបគ្រូពេទ្យផ្នែកត្រចៀក'); mergeH(4,34,5,34,'មិនបានទៅ ជួបពេទ្យ');
+  ['គ្មានបញ្ហា','ឧបករណ៍ជំនួយ','ព្យាបាលត្រចៀក'].forEach((t,i)=>mergeH(5,31+i,5,31+i,t));
+
+  // data rows from row 8
+  const first = 8, last = first + list.length - 1;
+  list.forEach((s, k) => {
+    const r = first + k; const {months, bmi, status} = computeRow(s);
+    const hcm = heightM(s.height) > 0 ? Math.round(heightM(s.height) * 1000) / 10 : '';
+    const row = [k+1, refDate, grade, room, s.name, s.sex==='ប្រុស'?'ប':'ស', s.birth ? utc(s.birth) : '', months===null?'':ageYears(months), hcm, s.weight?+s.weight:'', bmi?Math.round(bmi*100)/100:''];
+    row.forEach((v,i) => { const x = put(r, i+1, v); if(i===4) x.alignment = {horizontal:'left', vertical:'middle'}; if(i===1||i===6) x.numFmt = 'dd/mm/yyyy'; if(i===10) x.numFmt = '0.00'; });
+    for(let i=0;i<5;i++) put(r, 12+i, status && status.i===i ? 1 : null, F, C, status && status.i===i ? {type:'pattern',pattern:'solid',fgColor:{argb:status.fill}} : undefined);
+    const eye = v => EYE_OPTS.indexOf(v);
+    for(let i=0;i<3;i++){ put(r,17+i, eye(s.eyeR)===i?1:null); put(r,20+i, eye(s.eyeL)===i?1:null); }
+    const es = EYE_ST.indexOf(s.eyeSt); for(let i=0;i<4;i++) put(r,23+i, es===i+1?1:null);
+    put(r,27, s.earR==='ជាប់'?1:null); put(r,28, s.earR==='ធ្លាក់'?1:null);
+    put(r,29, s.earL==='ជាប់'?1:null); put(r,30, s.earL==='ធ្លាក់'?1:null);
+    const as = EAR_ST.indexOf(s.earSt); for(let i=0;i<4;i++) put(r,31+i, as===i+1?1:null);
+  });
+  // row 6 = girls, row 7 = total (formulas, so they update if the sheet is edited)
+  for(let c=12;c<=34;c++){
+    const L = ws.getColumn(c).letter; const cnt = (fn) => list.reduce((n, s, k) => n + (ws.getCell(first+k, c).value === 1 && fn(s) ? 1 : 0), 0);
+    put(6, c, {formula:`COUNTIFS($F$${first}:$F$${last},"ស",${L}${first}:${L}${last},1)`, result: cnt(s => s.sex==='ស្រី')}, FB);
+    put(7, c, {formula:`SUM(${L}${first}:${L}${last})`, result: cnt(() => true)}, FB);
+  }
+
+  // summary + signatures under the table
+  let r = last + 2;
+  summaryLines().forEach(l => { ws.mergeCells(r,2,r,7); ws.getCell(r,2).value = l; ws.getCell(r,2).font = F; r++; });
+  r++;
+  const dir = document.getElementById('hdrDirectorDate').value.split('\n'), tch = document.getElementById('hdrTeacherDate').value.split('\n');
+  const sig = (c1, c2, lines) => lines.forEach((t, i) => { ws.mergeCells(r+i, c1, r+i, c2); const x = ws.getCell(r+i, c1); x.value = t; x.font = (i===lines.length-1 || /នាយក|គ្រូ|បានឃើញ/.test(t)) ? FB : F; x.alignment = {horizontal:'center'}; });
+  sig(2, 8, ['បានឃើញ និងឯកភាព', dir[0]||'', dir[1]||'', 'នាយកសាលា', '', '', document.getElementById('hdrDirector').value]);
+  sig(20, 30, ['', tch[0]||'', tch[1]||'', 'គ្រូទទួលបន្ទុកថ្នាក់', '', '', document.getElementById('hdrTeacher').value]);
+  [3,4,5].forEach(n => ws.getRow(n).height = 34);
+
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download = `ទិន្នន័យសុខភាពសិស្ស-${cls}-${document.getElementById('hdrMonth').value}.xlsx`.replace(/\s+/g,'');
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
 }
 
 async function exportExcel(){
@@ -691,7 +804,7 @@ async function exportExcel(){
   const dataStartRow = r;
   students.filter(s=>s.name).forEach(s=>{
     const {months, bmi, status} = computeRow(s);
-    const rowVals = [idx, s.name, s.sex, ageLabel(months), s.weight?parseFloat(s.weight):'', s.height?parseFloat(s.height):'', bmi?Number(bmi.toFixed(2)):'', status?status.label:'N/A', '', ''];
+    const rowVals = [idx, s.name, s.sex, ageLabel(months), s.weight?parseFloat(s.weight):'', heightM(s.height)>0?Math.round(heightM(s.height)*100)/100:'', bmi?Number(bmi.toFixed(2)):'', status?status.label:'N/A', '', ''];
     rowVals.forEach((v,i)=>{
       const c = ws.getCell(r, i+1);
       c.value=v; c.font=KFONT; c.alignment=centerWrap; c.border=border;
@@ -705,24 +818,9 @@ async function exportExcel(){
   const dataEndRow = r-1;
   r++;
 
-  // summary
-  const cats = {'ខ្វះទម្ងន់':{t:0,f:0}, 'ទម្ងន់ធម្មតា':{t:0,f:0}, 'លើសទម្ងន់':{t:0,f:0}, 'លើសទម្ងន់ខ្លាំង':{t:0,f:0}};
-  let total=0, totalF=0;
-  students.filter(s=>s.name).forEach(s=>{
-    const {status} = computeRow(s);
-    total++; if(s.sex==='ស្រី') totalF++;
-    if(status){ cats[status.label].t++; if(s.sex==='ស្រី') cats[status.label].f++; }
-  });
-  const pad2=n=>String(n).padStart(2,'0');
-  const summaryLines = [
-    `-ចំនួនសិស្សសរុប ${pad2(total)} នាក់ ស្រី ${pad2(totalF)} នាក់`,
-    `-សិស្សខ្វះទម្ងន់ ${pad2(cats['ខ្វះទម្ងន់'].t)} នាក់ ស្រី ${pad2(cats['ខ្វះទម្ងន់'].f)} នាក់`,
-    `-សិស្សទម្ងន់ធម្មតា ${pad2(cats['ទម្ងន់ធម្មតា'].t)} នាក់ ស្រី ${pad2(cats['ទម្ងន់ធម្មតា'].f)} នាក់`,
-    `-សិស្សលើសទម្ងន់ ${pad2(cats['លើសទម្ងន់'].t)} នាក់ ស្រី ${pad2(cats['លើសទម្ងន់'].f)} នាក់`,
-    `-សិស្សលើសទម្ងន់ខ្លាំង ${pad2(cats['លើសទម្ងន់ខ្លាំង'].t)} នាក់ ស្រី ${pad2(cats['លើសទម្ងន់ខ្លាំង'].f)} នាក់`,
-  ];
+  const summaryLines_ = summaryLines();
   const summaryStartRow = r;
-  summaryLines.forEach(line=>{
+  summaryLines_.forEach(line=>{
     ws.mergeCells(r,1,r,4);
     const c = ws.getCell(r,1); c.value=line; c.font=KFONT; c.alignment={horizontal:'left', vertical:'middle'};
     r++;
@@ -730,7 +828,7 @@ async function exportExcel(){
 
   // legend box on the right, aligned with summary rows
   const legendData = [
-    ['កង្វះទម្ងន់','FFF8CBAD'], ['ទម្ងន់ធម្មតា','FF92D050'], ['លើសទម្ងន់','FFFFFF00'], ['លើសទម្ងន់ខ្លាំង','FFFF0000']
+    ['ធាត់','FFC00000'], ['លើសទម្ងន់','FFFFFF00'], ['ទម្ងន់ធម្មតា','FF92D050'], ['ស្គម','FFF8CBAD'], ['ស្គមខ្លាំង','FFF4B084']
   ];
   legendData.forEach((item,i)=>{
     const rowN = summaryStartRow+1+i;
@@ -739,7 +837,7 @@ async function exportExcel(){
     c.fill={type:'pattern',pattern:'solid',fgColor:{argb:item[1]}};
   });
 
-  r = summaryStartRow + summaryLines.length + 2;
+  r = summaryStartRow + summaryLines_.length + 2;
 
   // signature block
   const dirDateLines = document.getElementById('hdrDirectorDate').value.split('\n');
