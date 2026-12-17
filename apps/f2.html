@@ -71,6 +71,25 @@
         .hide-control-panel {
             display: none !important;
         }
+        .a4-page.landscape { width: 297mm; height: 210mm; }
+        /* per-photo / per-page edit tools (hidden when printing) */
+        .cell { position: relative; }
+        .cell-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; z-index: 5; }
+        .cell:hover .cell-tools, .cell:focus-within .cell-tools { opacity: 1; }
+        @media (hover: none) { .cell-tools { opacity: 1; } }
+        .cell-tools button, .page-tools button { background: rgba(15,23,42,.82); color: #fff; border: 0; border-radius: 6px; padding: 3px 7px; font-size: 13px; cursor: pointer; line-height: 1.4; }
+        .cell-tools button:hover, .page-tools button:hover { background: #0f172a; }
+        .cell-tools button.del, .page-tools button.del { background: rgba(225,29,72,.9); }
+        .page-tools { position: absolute; top: -34px; right: 0; display: flex; gap: 6px; }
+        .a4-page { margin-top: 44px !important; }
+        [contenteditable]:hover { outline: 1px dashed #94a3b8; outline-offset: 2px; }
+        [contenteditable]:focus { outline: 2px solid #3b82f6; outline-offset: 2px; }
+        @media print {
+            .cell-tools, .page-tools { display: none !important; }
+            [contenteditable] { outline: none !important; }
+            .a4-page { margin: 0 !important; height: 296.5mm; }
+            .a4-page.landscape { height: 209.5mm; }
+        }
     </style>
 </head>
 <body class="bg-slate-100 p-4 sm:p-6">
@@ -83,13 +102,31 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
                 <label class="block font-semibold text-slate-700 mb-1">📝 ចំណងជើងខាងលើ (Font Khmer OS Muol):</label>
-                <input type="text" id="pageHeader" value="សាលាបឋមសិក្សាព្រៃអា - កម្រងសកម្មភាពសិស្ស" class="w-full border border-slate-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="updateLayout()">
+                <input type="text" id="pageHeader" value="សាលាបឋមសិក្សាព្រៃអារ - កម្រងសកម្មភាពសិស្ស" class="w-full border border-slate-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="updateLayout()">
             </div>
             
             <div>
                 <label class="block font-semibold text-slate-700 mb-1">✍️ ចំណងជើងខាងក្រោម (Footer):</label>
                 <input type="text" id="pageFooter" value="របាយការណ៍សកម្មភាពប្រចាំខែ" class="w-full border border-slate-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="updateLayout()">
             </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">📄 ទិសក្រដាស:</label>
+                <div class="flex gap-2">
+                    <label class="flex-1 flex items-center justify-center gap-2 border border-slate-300 p-2 rounded cursor-pointer has-[:checked]:bg-blue-50 has-[:checked]:border-blue-500"><input type="radio" name="orient" value="portrait" checked onchange="updateLayout()"> ▯ បញ្ឈរ</label>
+                    <label class="flex-1 flex items-center justify-center gap-2 border border-slate-300 p-2 rounded cursor-pointer has-[:checked]:bg-blue-50 has-[:checked]:border-blue-500"><input type="radio" name="orient" value="landscape" onchange="updateLayout()"> ▭ ផ្ដេក</label>
+                </div>
+            </div>
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">👁️ បង្ហាញ:</label>
+                <div class="flex gap-2">
+                    <label class="flex-1 flex items-center gap-2 border border-slate-300 p-2 rounded cursor-pointer"><input type="checkbox" id="showHeader" checked onchange="updateLayout()"> ចំណងជើងលើ</label>
+                    <label class="flex-1 flex items-center gap-2 border border-slate-300 p-2 rounded cursor-pointer"><input type="checkbox" id="showFooter" checked onchange="updateLayout()"> ចំណងជើងក្រោម</label>
+                </div>
+            </div>
+            <div class="text-sm text-slate-500 flex items-end pb-1">✏️ ចុចលើចំណងជើងក្នុងទំព័រណាមួយ ដើម្បីកែតែទំព័រនោះ • ដាក់ម៉ៅលើរូប ដើម្បីលុប/ប្ដូរ/ផ្លាស់ទី</div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
@@ -148,37 +185,73 @@
 
     <script>
         let uploadedImages = [];
+        let pageHeaders = {};   // per-page header text (edited on the page)
+        let pageFooters = {};   // per-page footer text
+        let replaceIdx = -1;
 
-        // ទទួលយករូបភាពដែលបាន Upload
-        function handleImageUpload() {
-            const input = document.getElementById('imageInput');
-            const files = input.files;
-            
-            if (files.length === 0) return;
+        const $ = id => document.getElementById(id);
+        const orient = () => (document.querySelector('input[name=orient]:checked') || {}).value || 'portrait';
+        function escapeHtml(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-            let loadedCount = 0;
+        // page size for printing follows the chosen orientation
+        function setPrintPage() {
+            let st = $('pageSizeStyle');
+            if (!st) { st = document.createElement('style'); st.id = 'pageSizeStyle'; document.head.appendChild(st); }
+            const land = orient() === 'landscape';
+            st.textContent = `@page { size: A4 ${land ? 'landscape' : 'portrait'}; margin: 0; } @media print { #printArea { width: ${land ? '297mm' : '210mm'} !important; } }`;
+        }
+
+        function readFiles(files, cb) {
+            const arr = new Array(files.length); let n = 0;
             for (let i = 0; i < files.length; i++) {
                 const reader = new FileReader();
-                reader.onload = function(e) {
-                    uploadedImages.push(e.target.result);
-                    loadedCount++;
-                    if (loadedCount === files.length) {
-                        updateLayout();
-                    }
-                }
+                reader.onload = e => { arr[i] = e.target.result; if (++n === files.length) cb(arr); };
                 reader.readAsDataURL(files[i]);
             }
         }
 
+        // ទទួលយករូបភាពដែលបាន Upload
+        function handleImageUpload() {
+            const input = $('imageInput');
+            if (input.files.length === 0) return;
+            readFiles(input.files, arr => { uploadedImages.push(...arr); input.value = ''; updateLayout(); });
+        }
+
+        // grid columns × rows for each count and orientation
+        function gridShape(n, land) {
+            if (n === 1) return [1, 1];
+            if (n === 2) return land ? [2, 1] : [1, 2];
+            if (n === 4) return [2, 2];
+            return land ? [3, 2] : [2, 3];
+        }
+
+        // ---- edit tools ----
+        function removeImage(i) { uploadedImages.splice(i, 1); updateLayout(); }
+        function moveImage(i, d) { const j = i + d; if (j < 0 || j >= uploadedImages.length) return; [uploadedImages[i], uploadedImages[j]] = [uploadedImages[j], uploadedImages[i]]; updateLayout(); }
+        function replaceImage(i) { replaceIdx = i; $('replaceInput').click(); }
+        function onReplace(inp) { if (!inp.files[0] || replaceIdx < 0) return; readFiles([inp.files[0]], arr => { uploadedImages[replaceIdx] = arr[0]; replaceIdx = -1; inp.value = ''; updateLayout(); }); }
+        function deletePage(p) {
+            const per = parseInt($('gridOption').value);
+            if (!confirm(`លុបទំព័រទី ${p + 1} (រូបភាពក្នុងទំព័រនេះទាំងអស់)?`)) return;
+            uploadedImages.splice(p * per, per);
+            const shift = o => { const n = {}; for (const k in o) { const x = +k; if (x < p) n[x] = o[k]; else if (x > p) n[x - 1] = o[k]; } return n; };
+            pageHeaders = shift(pageHeaders); pageFooters = shift(pageFooters);
+            updateLayout();
+        }
+        function resetPageText(p) { delete pageHeaders[p]; delete pageFooters[p]; updateLayout(); }
+
         // មុខងាររៀបចំប្លង់ និងចែកចាយរូបភាពចូលទៅកាន់ទំព័រ A4
         function updateLayout() {
-            const printArea = document.getElementById('printArea');
-            printArea.innerHTML = ''; 
+            setPrintPage();
+            const printArea = $('printArea');
+            printArea.innerHTML = '';
 
-            const headerText = document.getElementById('pageHeader').value;
-            const footerText = document.getElementById('pageFooter').value;
-            const gridOption = parseInt(document.getElementById('gridOption').value);
-            const fitOption = document.getElementById('objectFit').value;
+            const headerText = $('pageHeader').value;
+            const footerText = $('pageFooter').value;
+            const gridOption = parseInt($('gridOption').value);
+            const fitOption = $('objectFit').value;
+            const land = orient() === 'landscape';
+            const showH = $('showHeader').checked, showF = $('showFooter').checked;
 
             if (uploadedImages.length === 0) {
                 printArea.innerHTML = `
@@ -191,39 +264,49 @@
 
             const imagesPerPage = gridOption;
             const totalPages = Math.ceil(uploadedImages.length / imagesPerPage);
-
-            let gridClass = 'grid-cols-1 grid-rows-2';
-            if (gridOption === 1) gridClass = 'grid-cols-1 grid-rows-1';
-            if (gridOption === 4) gridClass = 'grid-cols-2 grid-rows-2';
-            if (gridOption === 6) gridClass = 'grid-cols-2 grid-rows-3';
+            const [cols, rows] = gridShape(gridOption, land);
 
             for (let pageIndex = 0; pageIndex < totalPages; pageIndex++) {
                 const pageDiv = document.createElement('div');
-                pageDiv.className = 'a4-page page-break';
+                pageDiv.className = 'a4-page page-break' + (land ? ' landscape' : '');
 
-                // ១. ចំណងជើងខាងលើ (Header) - ពុម្ពអក្សរ khmer-mool
-                const header = document.createElement('div');
-                header.className = 'w-full text-center text-base border-b-2 border-slate-800 pb-2 mb-4 text-slate-800 uppercase tracking-wide khmer-mool';
-                header.innerText = headerText;
-                pageDiv.appendChild(header);
+                const tools = document.createElement('div');
+                tools.className = 'page-tools no-print';
+                tools.innerHTML = `${(pageIndex in pageHeaders || pageIndex in pageFooters) ? `<button onclick="resetPageText(${pageIndex})" title="យកចំណងជើងតាមការកំណត់ខាងលើវិញ">↺ ចំណងជើងដើម</button>` : ''}<button class="del" onclick="deletePage(${pageIndex})">🗑️ លុបទំព័រនេះ</button>`;
+                pageDiv.appendChild(tools);
+
+                // ១. ចំណងជើងខាងលើ (Header) — click to edit for this page only
+                if (showH) {
+                    const header = document.createElement('div');
+                    header.className = 'w-full text-center text-base border-b-2 border-slate-800 pb-2 mb-4 text-slate-800 uppercase tracking-wide khmer-mool';
+                    header.contentEditable = 'true';
+                    header.innerText = pageIndex in pageHeaders ? pageHeaders[pageIndex] : headerText;
+                    header.oninput = () => { pageHeaders[pageIndex] = header.innerText; };
+                    header.onblur = () => updateLayout();
+                    pageDiv.appendChild(header);
+                }
 
                 // ២. តំបន់ Grid សម្រាប់ដាក់រូបភាព
                 const gridDiv = document.createElement('div');
-                gridDiv.className = `grid ${gridClass} gap-4 flex-grow w-full`;
-                gridDiv.style.height = 'calc(100% - 75px)'; 
+                gridDiv.className = 'grid gap-4 flex-grow w-full';
+                gridDiv.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+                gridDiv.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+                gridDiv.style.minHeight = '0';
 
                 const startIndex = pageIndex * imagesPerPage;
                 const endIndex = Math.min(startIndex + imagesPerPage, uploadedImages.length);
 
                 for (let imgIndex = startIndex; imgIndex < endIndex; imgIndex++) {
                     const imgContainer = document.createElement('div');
-                    imgContainer.className = 'border-2 border-slate-400 rounded p-1.5 bg-slate-50 flex items-center justify-center overflow-hidden h-full w-full box-border';
-
+                    imgContainer.className = 'cell border-2 border-slate-400 rounded p-1.5 bg-slate-50 flex items-center justify-center overflow-hidden h-full w-full box-border';
                     const img = document.createElement('img');
                     img.src = uploadedImages[imgIndex];
                     img.className = fitOption === 'contain' ? 'w-full h-full object-contain' : 'w-full h-full object-cover';
-
                     imgContainer.appendChild(img);
+                    const ct = document.createElement('div');
+                    ct.className = 'cell-tools no-print';
+                    ct.innerHTML = `<button onclick="moveImage(${imgIndex},-1)" title="ផ្លាស់ទៅមុន">◀</button><button onclick="moveImage(${imgIndex},1)" title="ផ្លាស់ទៅក្រោយ">▶</button><button onclick="replaceImage(${imgIndex})" title="ប្ដូររូប">🔄</button><button class="del" onclick="removeImage(${imgIndex})" title="លុបរូបនេះ">✕</button>`;
+                    imgContainer.appendChild(ct);
                     gridDiv.appendChild(imgContainer);
                 }
 
@@ -237,18 +320,20 @@
                 pageDiv.appendChild(gridDiv);
 
                 // ៣. ចំណងជើងខាងក្រោម (Footer) + លេខទំព័រ
-                const footer = document.createElement('div');
-                footer.className = 'w-full flex justify-between items-center text-sm border-t border-slate-300 pt-2 mt-4 text-slate-600 font-medium';
-                
-                const footerTextSpan = document.createElement('span');
-                footerTextSpan.innerText = footerText;
-                
-                const pageNumSpan = document.createElement('span');
-                pageNumSpan.innerText = `ទំព័រទី ${pageIndex + 1} / ${totalPages}`;
-                
-                footer.appendChild(footerTextSpan);
-                footer.appendChild(pageNumSpan);
-                pageDiv.appendChild(footer);
+                if (showF) {
+                    const footer = document.createElement('div');
+                    footer.className = 'w-full flex justify-between items-center text-sm border-t border-slate-300 pt-2 mt-4 text-slate-600 font-medium';
+                    const footerTextSpan = document.createElement('span');
+                    footerTextSpan.contentEditable = 'true';
+                    footerTextSpan.innerText = pageIndex in pageFooters ? pageFooters[pageIndex] : footerText;
+                    footerTextSpan.oninput = () => { pageFooters[pageIndex] = footerTextSpan.innerText; };
+                    footerTextSpan.onblur = () => updateLayout();
+                    const pageNumSpan = document.createElement('span');
+                    pageNumSpan.innerText = `ទំព័រទី ${pageIndex + 1} / ${totalPages}`;
+                    footer.appendChild(footerTextSpan);
+                    footer.appendChild(pageNumSpan);
+                    pageDiv.appendChild(footer);
+                }
 
                 printArea.appendChild(pageDiv);
             }
@@ -256,114 +341,74 @@
 
         // មុខងារសម្រាប់បើក/បិទ របៀប Preview មើលប្លង់លើអេក្រង់
         function togglePreviewMode() {
-            const controlPanel = document.getElementById('controlPanel');
-            const backToControlBtn = document.getElementById('backToControl');
-            
-            // ផ្លាស់ប្តូរស្ថានភាពបង្ហាញផ្ទាំងបញ្ជា និងប៊ូតុងត្រឡប់ក្រោយ
-            controlPanel.classList.toggle('hide-control-panel');
-            backToControlBtn.classList.toggle('hidden');
+            $('controlPanel').classList.toggle('hide-control-panel');
+            $('backToControl').classList.toggle('hidden');
         }
 
         // សម្អាតរូបភាពទាំងអស់
         function clearAll() {
-            uploadedImages = [];
-            document.getElementById('imageInput').value = '';
+            uploadedImages = []; pageHeaders = {}; pageFooters = {};
+            $('imageInput').value = '';
             updateLayout();
         }
 
-        // មុខងារទាញយកជាឯកសារ Word (.doc) 
+        // មុខងារទាញយកជាឯកសារ Word (.doc)
         function exportToWord() {
             if (uploadedImages.length === 0) {
                 alert("សូមមេត្តា Upload រូបភាពមុននឹងទាញយកជា Word!");
                 return;
             }
-            
-            const headerText = document.getElementById('pageHeader').value;
-            const footerText = document.getElementById('pageFooter').value;
-            
+            const headerText = $('pageHeader').value;
+            const footerText = $('pageFooter').value;
+            const land = orient() === 'landscape';
+            const showH = $('showHeader').checked, showF = $('showFooter').checked;
+            const gridOption = parseInt($('gridOption').value);
+            const [cols, rows] = gridShape(gridOption, land);
+            // usable height (px at 96dpi) minus header/footer, split by rows
+            const usable = (land ? 650 : 960) - (showH ? 60 : 0) - (showF ? 45 : 0);
+            const cellH = Math.floor(usable / rows) - 14;
+
             let htmlContent = `
             <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
             <head>
+                <meta charset="UTF-8">
                 <title>Export Word</title>
                 <style>
-                    @page { size: A4; margin: 15mm 12mm; }
+                    @page Section1 { size: ${land ? '841.9pt 595.3pt' : '595.3pt 841.9pt'}; mso-page-orientation: ${land ? 'landscape' : 'portrait'}; margin: 15mm 12mm; }
+                    div.Section1 { page: Section1; }
                     body { font-family: 'Khmer OS Battambang', 'Arial', sans-serif; }
                     .header { text-align: center; font-size: 16px; font-family: 'Khmer OS Muol Light', 'Khmer OS Muol', sans-serif; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 5px; }
-                    .footer { margin-top: 20px; border-top: 1px solid #aaa; padding-top: 5px; font-size: 12px; }
                     .grid-table { width: 100%; border-collapse: collapse; }
-                    .grid-cell { border: 2px solid #666; padding: 5px; text-align: center; vertical-align: middle; height: 350px; }
-                    .img-word { max-width: 100%; max-height: 100%; object-fit: contain; }
-                    .page-break { page-break-after: always; }
+                    .grid-cell { border: 2px solid #666; padding: 5px; text-align: center; vertical-align: middle; }
+                    .img-word { max-width: 100%; object-fit: contain; }
                 </style>
             </head>
-            <body>`;
+            <body><div class="Section1">`;
 
-            const gridOption = parseInt(document.getElementById('gridOption').value);
-            const imagesPerPage = gridOption;
-            const totalPages = Math.ceil(uploadedImages.length / imagesPerPage);
-
+            const totalPages = Math.ceil(uploadedImages.length / gridOption);
             for (let pageIndex = 0; pageIndex < totalPages; pageIndex++) {
-                htmlContent += `<div class="${pageIndex > 0 ? 'page-break' : ''}">`;
-                htmlContent += `<div class="header">${headerText}</div>`;
+                if (pageIndex > 0) htmlContent += `<br clear="all" style="page-break-before:always">`;
+                const h = pageIndex in pageHeaders ? pageHeaders[pageIndex] : headerText;
+                const f = pageIndex in pageFooters ? pageFooters[pageIndex] : footerText;
+                if (showH) htmlContent += `<div class="header">${escapeHtml(h)}</div>`;
                 htmlContent += `<table class="grid-table">`;
-                
-                const startIndex = pageIndex * imagesPerPage;
-                
-                if (gridOption === 1) {
-                    const idx = startIndex;
-                    htmlContent += `<tr><td class="grid-cell" style="height: 800px;">`;
-                    if (idx < uploadedImages.length) {
-                        htmlContent += `<img class="img-word" src="${uploadedImages[idx]}" />`;
+                const startIndex = pageIndex * gridOption;
+                for (let r = 0; r < rows; r++) {
+                    htmlContent += `<tr>`;
+                    for (let c = 0; c < cols; c++) {
+                        const idx = startIndex + r * cols + c;
+                        htmlContent += `<td class="grid-cell" style="width:${Math.floor(100 / cols)}%; height:${cellH}px;">`;
+                        if (idx < uploadedImages.length && idx < startIndex + gridOption) htmlContent += `<img class="img-word" style="max-height:${cellH - 10}px" src="${uploadedImages[idx]}" />`;
+                        htmlContent += `</td>`;
                     }
-                    htmlContent += `</td></tr>`;
-                } else if (gridOption === 2) {
-                    for (let i = 0; i < 2; i++) {
-                        const idx = startIndex + i;
-                        htmlContent += `<tr><td class="grid-cell" style="height: 400px;">`;
-                        if (idx < uploadedImages.length) {
-                            htmlContent += `<img class="img-word" src="${uploadedImages[idx]}" />`;
-                        }
-                        htmlContent += `</td></tr>`;
-                    }
-                } else if (gridOption === 4) {
-                    for (let row = 0; row < 2; row++) {
-                        htmlContent += `<tr>`;
-                        for (let col = 0; col < 2; col++) {
-                            const idx = startIndex + (row * 2 + col);
-                            htmlContent += `<td class="grid-cell" style="width: 50%; height: 380px;">`;
-                            if (idx < uploadedImages.length) {
-                                htmlContent += `<img class="img-word" src="${uploadedImages[idx]}" />`;
-                            }
-                            htmlContent += `</td>`;
-                        }
-                        htmlContent += `</tr>`;
-                    }
-                } else if (gridOption === 6) {
-                    for (let row = 0; row < 3; row++) {
-                        htmlContent += `<tr>`;
-                        for (let col = 0; col < 2; col++) {
-                            const idx = startIndex + (row * 2 + col);
-                            htmlContent += `<td class="grid-cell" style="width: 50%; height: 260px;">`;
-                            if (idx < uploadedImages.length) {
-                                htmlContent += `<img class="img-word" src="${uploadedImages[idx]}" />`;
-                            }
-                            htmlContent += `</td>`;
-                        }
-                        htmlContent += `</tr>`;
-                    }
+                    htmlContent += `</tr>`;
                 }
-                
                 htmlContent += `</table>`;
-                htmlContent += `<table style="width:100%; margin-top:15px; border-top:1px solid #000; font-size:12px;">
-                                    <tr>
-                                        <td>${footerText}</td>
-                                        <td style="text-align:right;">ទំព័រទី ${pageIndex + 1} / ${totalPages}</td>
-                                    </tr>
+                if (showF) htmlContent += `<table style="width:100%; margin-top:15px; border-top:1px solid #000; font-size:12px;">
+                                    <tr><td>${escapeHtml(f)}</td><td style="text-align:right;">ទំព័រទី ${pageIndex + 1} / ${totalPages}</td></tr>
                                 </table>`;
-                htmlContent += `</div>`;
             }
-
-            htmlContent += `</body></html>`;
+            htmlContent += `</div></body></html>`;
 
             const blob = new Blob(['\ufeff' + htmlContent], { type: 'application/msword' });
             const url = URL.createObjectURL(blob);
@@ -375,6 +420,8 @@
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
         }
+        setPrintPage();
     </script>
+    <input type="file" id="replaceInput" accept="image/*" class="hidden" onchange="onReplace(this)">
 </body>
 </html>
