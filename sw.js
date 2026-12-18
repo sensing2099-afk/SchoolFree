@@ -1,5 +1,5 @@
 // Hub cache: page = network-first (always fresh when online); apps/assets/tools = stale-while-revalidate (instant)
-const C = 'hub-v7';
+const C = 'hub-v8';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['/', '/assets/logo-preyah.webp'])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -10,11 +10,11 @@ self.addEventListener('fetch', e => {
     return;
   }
   // tool pages (opened directly or inside the hub iframe): network-first, so an update shows at once; cache = offline fallback
-  if ((r.mode === 'navigate' || r.destination === 'iframe' || r.destination === 'document') && /^\/(apps|pdf-to-word|rup-pheap-chbas|ggth-ggs|id-card-komar|bos-chhnaot|class-admin)\//.test(u.pathname)) {
+  if ((r.mode === 'navigate' || r.destination === 'iframe' || r.destination === 'document') && /^\/(apps|pdf-to-word|rup-pheap-chbas|ggth-ggs|id-card-komar|bos-chhnaot|class-admin|jousjol-word)\//.test(u.pathname)) {
     e.respondWith(caches.open(C).then(c => fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => c.match(r, { ignoreSearch: true }))));
     return;
   }
-  if (/^\/(apps|assets|pdf-to-word|rup-pheap-chbas|ggth-ggs|id-card-komar|bos-chhnaot|class-admin)\//.test(u.pathname)) {
+  if (/^\/(apps|assets|pdf-to-word|rup-pheap-chbas|ggth-ggs|id-card-komar|bos-chhnaot|class-admin|jousjol-word)\//.test(u.pathname)) {
     e.respondWith(caches.open(C).then(c => c.match(r).then(hit => {
       const net = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit);
       return hit || net;
