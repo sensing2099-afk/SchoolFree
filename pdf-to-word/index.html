@@ -115,9 +115,14 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:4px}
   <div class="card">
     <h3><span class="step">2</span> របៀបបំប្លែង</h3>
     <div class="modes" id="modes">
-      <label class="mode on" data-m="exact">
-        <input type="radio" name="mode" value="exact" checked>
-        <div><div class="t">🎯 ចម្លងដូចដើម <span class="tag">ណែនាំ</span></div>
+      <label class="mode on" data-m="table">
+        <input type="radio" name="mode" value="table" checked>
+        <div><div class="t">📋 Word កែបាន + តារាងពិត <span class="tag">ណែនាំ</span></div>
+        <div class="d">តារាងក្លាយជាតារាង Word ពិត ដាក់អក្សរក្នុងក្រឡា • គ្មានប្រអប់អណ្តែត • គ្មានរូបផ្ទៃខាងក្រោយជាប់សោ — កែ និងលុបបានទាំងអស់។</div></div>
+      </label>
+      <label class="mode" data-m="exact">
+        <input type="radio" name="mode" value="exact">
+        <div><div class="t">🎯 ចម្លងដូចដើម</div>
         <div class="d">អត្ថបទកែបាន ដាក់ត្រង់ទីតាំងដើមរៀងៗខ្លួន + តារាង បន្ទាត់ រូបភាព ជាផ្ទៃខាងក្រោយ។ មើលទៅដូច PDF បំផុត។</div></div>
       </label>
       <label class="mode" data-m="flow">
@@ -134,22 +139,22 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:4px}
 
     <div style="margin-top:10px">
       <div class="opt"><span>ទំព័រ (ឧ. 1-3,5)</span><input type="text" id="range" placeholder="ទាំងអស់"></div>
-      <div class="opt" data-for="exact image"><span>គុណភាពរូបភាព</span>
+      <div class="opt" data-for="exact image table"><span>គុណភាពរូបភាព</span>
         <select id="quality">
           <option value="1.5">ធម្មតា (ឯកសារតូច)</option>
           <option value="2.2" selected>ល្អ</option>
           <option value="3">ខ្ពស់ (ឯកសារធំ)</option>
         </select></div>
-      <div class="opt" data-for="exact"><span>ដាក់ផ្ទៃខាងក្រោយ (តារាង/រូប)</span><input type="checkbox" id="withBg" checked></div>
+      <div class="opt" data-for="exact table"><span>ដាក់ផ្ទៃខាងក្រោយ (តារាង/រូប)</span><input type="checkbox" id="withBg" checked></div>
       <div class="opt"><span>បង្កប់ពុម្ពអក្សរខ្មែរក្នុង Word (កុំឲ្យចេញប្រអប់ ▯)</span><input type="checkbox" id="embedFonts" checked></div>
-      <div class="opt" data-for="exact"><span>កែតម្រូវបញ្ឈរ <b id="voffv">0</b>pt</span><input type="range" id="voff" min="-6" max="6" step="0.5" value="0"></div>
+      <div class="opt" data-for="exact table"><span>កែតម្រូវបញ្ឈរ <b id="voffv">0</b>pt</span><input type="range" id="voff" min="-6" max="6" step="0.5" value="0"></div>
       <div class="opt" data-for="flow"><span>គម្លាតបន្ទាត់</span>
         <select id="lineMode">
           <option value="exact">ដូច PDF (ពិតប្រាកដ)</option>
           <option value="auto">ស្វ័យប្រវត្តិ (សុវត្ថិភាព)</option>
         </select></div>
       <div class="opt" data-for="flow"><span>រក្សាការបំបែកទំព័រ</span><input type="checkbox" id="keepBreaks" checked></div>
-      <div class="opt" data-for="exact flow"><span>🔍 ប្រើ OCR (អានអក្សរពីរូបភាព)</span><input type="checkbox" id="useOCR"></div>
+      <div class="opt" data-for="exact flow table"><span>🔍 ប្រើ OCR (អានអក្សរពីរូបភាព)</span><input type="checkbox" id="useOCR"></div>
       <div class="opt hide" id="ocrFontOpt"><span>ពុម្ពសម្រាប់ OCR</span><input type="text" id="ocrFont" value="Khmer OS Siemreap"></div>
     </div>
   </div>
@@ -574,7 +579,7 @@ const $ = s => document.querySelector(s);
 const S = {
   pdf:null, name:'', pages:[], n:0, cur:1, zoom:0.8, view:'side',
   fonts:new Map(),   // raw font name -> info
-  mode:'exact', quality:2.2, busy:false
+  mode:'table', quality:2.2, busy:false
 };
 
 /* Capture glyph positions/colours while (optionally) hiding text in canvas renders */
@@ -1618,7 +1623,7 @@ async function buildDocx(){
   const rels = [];
   DOCPR = 1;
   let body = '';
-  const mode = S.mode;
+  const mode = S.mode === 'table' ? 'exact' : S.mode;
   let flowMargins = null;
   for (let k=0; k<pages.length; k++){
     const n = pages[k], P = S.pages[n];
@@ -1632,7 +1637,7 @@ async function buildDocx(){
       xml = `<w:p>${TINY}${pictureRun(rid,P,false,'Page '+n)}</w:p>`; m = {t:0,r:0,b:0,l:0};
     } else if (mode==='exact'){
       let rid = null;
-      if ($('#withBg').checked && bgFor(P)){
+      if (($('#withBg').checked || S.mode === 'table') && bgFor(P)){
         rid = 'rIdBg'+n; zip.file(`word/media/bg${n}.jpeg`, bgFor(P).split(',')[1], {base64:true});
         rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/bg${n}.jpeg"/>`);
       }
@@ -1704,6 +1709,31 @@ function fullPageImage(n){
   });
 }
 
+/* turn the exact-layout .docx into real Word tables with the site's «ជួសជុល Word» tool (same origin) */
+function realTables(blob){
+  return new Promise(resolve => {
+    setProg(0.5, 1, '📋 កំពុងបង្កើតតារាង Word ពិត ...');
+    const fr = document.createElement('iframe');
+    fr.style.cssText = 'position:fixed;left:-9999px;top:0;width:1200px;height:900px;border:0';
+    let done = false;
+    const finish = (b, msg) => { if (done) return; done = true; clearTimeout(tm); fr.remove(); if (msg) alertBox(msg); resolve(b || blob); };
+    const tm = setTimeout(() => finish(null, 'មិនអាចបង្កើតតារាងពិតបាន (យូរពេក) — បានរក្សាទុកជា «ចម្លងដូចដើម» វិញ'), 10*60*1000);
+    fr.onload = async () => {
+      try {
+        const w = fr.contentWindow;
+        for (let i=0; i<100 && !w.FIXBOX; i++) await new Promise(r=>setTimeout(r,100));
+        if (!w.FIXBOX) throw new Error('no FIXBOX');
+        const out = await w.FIXBOX(new File([blob], S.name + '.docx', {type: blob.type}));
+        finish(out, out ? null : 'PDF នេះគ្មានប្រអប់សម្រាប់បម្លែងជាតារាងទេ');
+      } catch(e){ console.error(e); finish(null, 'មិនអាចបង្កើតតារាងពិតបាន — បានរក្សាទុកជា «ចម្លងដូចដើម» វិញ (' + (e.message||e) + ')'); }
+    };
+    fr.onerror = () => finish(null, 'មិនអាចផ្ទុកឧបករណ៍ «ជួសជុល Word» — បានរក្សាទុកជា «ចម្លងដូចដើម» វិញ');
+    fr.src = new URL('../jousjol-word/', location.href).href;
+    document.body.appendChild(fr);
+  });
+}
+function alertBox(msg){ const b = $('#warnBox'); if (b) b.insertAdjacentHTML('afterbegin', `<div class="alert warn">⚠️ ${xmlEsc(msg)}</div>`); }
+
 $('#go').onclick = async () => {
   if (S.busy || !S.pdf) return;
   S.busy = true; $('#go').disabled = true; $('#dl').classList.add('hide');
@@ -1712,7 +1742,8 @@ $('#go').onclick = async () => {
       const pages = parseRange($('#range').value, S.n);
       for (let k=0;k<pages.length;k++){ setProg(k, pages.length, `🔍 OCR ទំព័រ ${pages[k]} (${k+1}/${pages.length}) ...`); await ocrPage(pages[k]); }
     }
-    const blob = await buildDocx();
+    let blob = await buildDocx();
+    if (S.mode === 'table') blob = await realTables(blob);
     const url = URL.createObjectURL(blob);
     const a = $('#dl'); a.href = url; a.download = S.name + '.docx'; a.classList.remove('hide');
     setProg(1,1, `✅ រួចរាល់! ${S.name}.docx (${(blob.size/1024).toFixed(0)} KB)`);

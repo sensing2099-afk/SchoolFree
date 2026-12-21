@@ -269,7 +269,27 @@ async function analysePage(P){
  let ink=0;for(let i=0,j=0;i<w*h;i++,j+=4){if((d[j]*299+d[j+1]*587+d[j+2]*114)/1000<200)ink++;}
  P.keepBg=ink>40;
  P.changedBg=tabIds.size>0;
- if(P.keepBg&&P.changedBg){ctx.putImageData(id,0,0);P.cleanJpeg=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));}
+ P.pics=[];
+ if(P.keepBg){if(P.changedBg)ctx.putImageData(id,0,0);
+  /* split what is left into separate pictures, cropped to size, so each one can be selected and deleted in Word.
+     Leftovers that are only a thin line (title underline, stray border) are dropped. */
+  const G=8,gw=Math.ceil(w/G),gh=Math.ceil(h/G),cell=new Uint16Array(gw*gh);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=(y*w+x)*4;if((d[j]*299+d[j+1]*587+d[j+2]*114)/1000<200)cell[((y/G)|0)*gw+((x/G)|0)]++;}
+  const seen=new Uint8Array(gw*gh),boxes=[];
+  for(let i=0;i<gw*gh;i++){if(!cell[i]||seen[i])continue;let x0=1e9,y0=1e9,x1=-1,y1=-1,n=0;const st=[i];seen[i]=1;
+   while(st.length){const k=st.pop(),cx=k%gw,cy=(k/gw)|0;n+=cell[k];x0=Math.min(x0,cx);x1=Math.max(x1,cx);y0=Math.min(y0,cy);y1=Math.max(y1,cy);
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const q=ny*gw+nx;if(cell[q]&&!seen[q]){seen[q]=1;st.push(q);}}}
+   boxes.push({x0:x0*G,y0:y0*G,x1:Math.min(w,(x1+1)*G),y1:Math.min(h,(y1+1)*G),n});}
+  const pics=[];
+  for(const B of boxes){const bw=B.x1-B.x0,bh=B.y1-B.y0;
+   if(B.n<60||bh<=2*G+2||bw<=2*G+2)continue;                    // specks and thin lines
+   const pad=4,x=Math.max(0,B.x0-pad),y=Math.max(0,B.y0-pad),cw=Math.min(w,B.x1+pad)-x,ch=Math.min(h,B.y1+pad)-y;
+   const cc=document.createElement('canvas');cc.width=cw;cc.height=ch;const cx2=cc.getContext('2d');cx2.drawImage(c,x,y,cw,ch,0,0,cw,ch);
+   // white -> transparent, so text lying over the picture (digits in a long division…) stays visible
+   const pd=cx2.getImageData(0,0,cw,ch),pq=pd.data;for(let j=0;j<pq.length;j+=4){const L=(pq[j]*299+pq[j+1]*587+pq[j+2]*114)/1000;if(L>=245)pq[j+3]=0;else if(L>200)pq[j+3]=Math.round(255*(245-L)/45);}cx2.putImageData(pd,0,0);
+   pics.push({x:x*sx,y:y*sy,w:cw*sx,h:ch*sy,blob:await new Promise(r=>cc.toBlob(r,'image/png'))});}
+  P.pics=pics;P.keepBg=pics.length>0;
+  if(P.keepBg&&P.changedBg)P.cleanJpeg=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));}
  P.imgW=w;P.imgH=h;P.preview=await makeThumb(c,P);
  im.bmp.close&&im.bmp.close();
 }
@@ -450,6 +470,11 @@ function buildTable(T,frames,leftMargin){
  return {xml,used,y:T.Y[0],bottom:T.Y[T.R]};
 }
 
+/* a cropped picture at its original place, in front of the text: easy to click, move or delete */
+function picAnchorXml(rid,pc,n){
+ const E=v=>Math.round(v*635);
+ return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${n}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${E(pc.x)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${E(pc.y)}</wp:posOffset></wp:positionV><wp:extent cx="${E(pc.w)}" cy="${E(pc.h)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${9000+n}" name="Picture ${n}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${9000+n}" name="Picture ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${E(pc.w)}" cy="${E(pc.h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
+}
 function bgAnchorXml(rid,P,n){
  const emuW=Math.round(P.W*635),emuH=Math.round(P.H*635);
  return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${n}" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="${emuW}" cy="${emuH}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${9000+n}" name="Picture ${n}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${9000+n}" name="Picture ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emuW}" cy="${emuH}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
@@ -500,7 +525,10 @@ async function buildDocx(){
   // background handling
   let bgRun='';
   if(P.bg){
-   if(keepPics&&(P.keepBg||!useTables||!P.tables.length)){
+   if(keepPics&&P.pics&&(useTables||!P.tables.length)){
+    P.pics.forEach((pc,k)=>{const name=`media/fixpic${pi+1}_${k+1}.png`;ZIPOUT.file('word/'+name,pc.blob);const rid=`rIdPic${pi+1}_${k+1}`;newRels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${name}"/>`);bgRun+=picAnchorXml(rid,pc,++n);});removeMedia.add(P.bgPath);   // cropped pictures only (none = page had only table lines)
+    if(!P.pics.length&&P.bgPath)removeMedia.add(P.bgPath);
+   }else if(keepPics&&(P.keepBg||!useTables||!P.tables.length)){
     if(useTables&&P.cleanJpeg){const name=`media/fixbg${pi+1}.jpeg`;ZIPOUT.file('word/'+name,P.cleanJpeg);const rid='rIdFix'+(pi+1);newRels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${name}"/>`);bgRun=bgAnchorXml(rid,P,++n);removeMedia.add(P.bgPath);}
     else bgRun=bgAnchorXml(P.bg,P,++n);
    }else if(P.bgPath)removeMedia.add(P.bgPath);
@@ -537,17 +565,24 @@ $('go').onclick=async()=>{
   rels=rels.replace(/<Relationship\b[^>]*\/>/g,m=>{const id=(m.match(/Id="([^"]+)"/)||[])[1];const t=(m.match(/Type="([^"]+)"/)||[])[1]||'';if(/\/image$/.test(t)&&!stillUsed.has(id)){const tg=(m.match(/Target="([^"]+)"/)||[])[1];if(tg)ZIPOUT.remove('word/'+tg.replace(/^\/?(word\/)?/,''));return '';}return m;});
   rels=rels.replace('</Relationships>',r.newRels.join('')+'</Relationships>');
   ZIPOUT.file('word/_rels/document.xml.rels',rels);ZIPOUT.file('word/document.xml',r.xml);
-  let ct=await ZIP.file('[Content_Types].xml').async('string');if(!/Extension="jpeg"/i.test(ct))ct=ct.replace('<Types ','<Types ').replace('</Types>','<Default Extension="jpeg" ContentType="image/jpeg"/></Types>');if(r.xml.includes('rIdHdrFix')&&!ct.includes('/word/header_fix1.xml'))ct=ct.replace('</Types>','<Override PartName="/word/header_fix1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>');
+  let ct=await ZIP.file('[Content_Types].xml').async('string');if(!/Extension="jpeg"/i.test(ct))ct=ct.replace('<Types ','<Types ').replace('</Types>','<Default Extension="jpeg" ContentType="image/jpeg"/></Types>');if(!/Extension="png"/i.test(ct))ct=ct.replace('</Types>','<Default Extension="png" ContentType="image/png"/></Types>');if(r.xml.includes('rIdHdrFix')&&!ct.includes('/word/header_fix1.xml'))ct=ct.replace('</Types>','<Override PartName="/word/header_fix1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>');
   if(r.xml.includes('rIdFtrFix')&&!ct.includes('/word/footer_fix1.xml'))ct=ct.replace('</Types>','<Override PartName="/word/footer_fix1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>');
   ZIPOUT.file('[Content_Types].xml',ct);
   busy(true,'កំពុងរក្សាទុក...',1);
   const blob=await ZIPOUT.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  if(window.__fixDone){const d=window.__fixDone;window.__fixDone=null;d.res(blob);busy(false);return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=FILE.replace(/\.docx$/i,'')+'_កែប្រអប់.docx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);
   toast('✔ រួចរាល់! បើកឯកសារថ្មីក្នុង Word ដើម្បីកែ');
- }catch(e){console.error(e);toast('មានបញ្ហា៖ '+e.message,6000);}
+ }catch(e){console.error(e);if(window.__fixDone){const d=window.__fixDone;window.__fixDone=null;d.rej(e);busy(false);return;}toast('មានបញ្ហា៖ '+e.message,6000);}
  busy(false);
 };
 
+/* API for other tools on this site (PDF → Word): FIXBOX(file) → Promise<Blob> of the fixed .docx */
+window.FIXBOX=async file=>{
+ await openDocx(file);
+ if(!PAGES.length||$('go').disabled)return null;          // nothing to fix
+ return new Promise((res,rej)=>{window.__fixDone={res,rej};$('go').onclick();});
+};
 /* file input */
 const drop=$('drop');drop.onclick=()=>$('file').click();$('file').onchange=()=>{const f=$('file').files[0];if(f)openDocx(f);$('file').value='';};
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('hov');};drop.ondragleave=()=>drop.classList.remove('hov');
