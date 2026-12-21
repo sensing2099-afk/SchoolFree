@@ -273,6 +273,16 @@ function monthIndex(name){
   for(let i=0;i<12;i++){const k=KH_MONTHS[i].replace(/ៈ/g,'');if(n.startsWith(k)||k.startsWith(n)&&n.length>=3)return i;}
   return -1;
 }
+/* strip bullets / Wingdings symbols / dashes at the start of a line («\uf0d8 មុខវិជ្ជា៖», «- មុខវិជ្ជា») */
+function stripLead(s){return String(s).replace(/^[\s\-\u2010-\u2015\u2022\u25A0-\u25FF\u2700-\u27BF\uF000-\uF8FF•●▪►➢✓\*\+]+/,'').trim();}
+/* PDF→Word files split «-មុខវិជ្ជា» and «: គណិតវិទ្យា» into separate paragraphs: join a bare label with the next line */
+const LABEL_ONLY=/^(មុខវិជ្ជា|មេរៀន(?:ទី\s*[០-៩0-9]+)?|ខ្លឹមសារ|ប្រធានបទ|រយៈពេល)\s*[ៈ:៖]?\s*$/;
+function joinedLines(texts){
+  const out=[];for(let i=0;i<texts.length;i++){let t=stripLead(texts[i]);
+    if(LABEL_ONLY.test(t)&&i+1<texts.length&&/^\s*[ៈ:៖]/.test(stripLead(texts[i+1])||texts[i+1].trim())){t=t.replace(/\s*[ៈ:៖]?\s*$/,'')+' '+texts[i+1].trim();i++;}
+    out.push(t);}
+  return out;
+}
 function normTitle(s){
   return String(s)
     .replace(/មេរៀនទី\s*[០-៩0-9]+/g,'')
@@ -327,23 +337,35 @@ function findLessons(doc){
   const body=doc.getElementsByTagNameNS(W,'body')[0];
   const kids=Array.from(body.children);
   let starts=[];
-  kids.forEach((k,i)=>{if(k.localName==='p'){const t=cleanText(textOf(k)).replace(/\s/g,'');if(t.startsWith('កិច្ចតែងការបង្រៀន')&&t.length<=40)starts.push(i);}});
+  // every lesson plan has exactly one «-មុខវិជ្ជា : …» line; page headers such as «កិច្ចតែងការបង្រៀនគណិតវិទ្យា» repeat on every page
+  const txt=kids.map(k=>k.localName==='p'?stripLead(cleanText(textOf(k))):'');
+  txt.forEach((t,i)=>{if(/^មុខវិជ្ជា\s*([ៈ:៖]|$)/.test(t)&&(/[ៈ:៖]\s*\S/.test(t)||/^\s*[ៈ:៖]/.test(txt[i+1]||''))){
+    let st=i;for(let j=i-1;j>=Math.max(0,i-3);j--){const u=txt[j].replace(/\s/g,'');if(/^(កិច្ច)?តែងការបង្រៀន$/.test(u)){st=j;break;}}
+    starts.push(st);}});
+  if(!starts.length)kids.forEach((k,i)=>{if(k.localName==='p'){const t=txt[i].replace(/\s/g,'');if(t.startsWith('កិច្ចតែងការបង្រៀន')&&t.length<=40)starts.push(i);}});
   if(!starts.length){kids.forEach((k,i)=>{if(k.localName==='p'&&/^-?\s*មេរៀន\s*[ៈ:៖]/.test(cleanText(textOf(k))))starts.push(i);});}
   const out=[];
   starts.forEach((s,n)=>{
     const end=n+1<starts.length?starts[n+1]:kids.length;
-    let title='',dur='',subject='';
-    for(let i=s;i<end&&!(title&&dur);i++){
+    let title='',unit='',content='',dur='',subject='';
+    const SEP='\\s*[ៈ:៖]\\s*';
+    const reContent=new RegExp('^-?\\s*(?:ខ្លឹមសារ|ខ្លឹមសារមេរៀន|ប្រធានបទ|ចំណងជើង)'+SEP+'(.+)$');
+    const reUnit=new RegExp('មេរៀន(?:ទី\\s*[០-៩0-9]+)?'+SEP+'(.+)$');
+    for(let i=s;i<end&&!(content&&dur&&subject);i++){
       const ps=kids[i].localName==='p'?[kids[i]]:Array.from(kids[i].getElementsByTagNameNS(W,'p'));
-      for(const p of ps){
-        const t=cleanText(textOf(p));
+      const raw=ps.map(p=>cleanText(textOf(p)));
+      if(kids[i].localName==='p'&&i+1<end&&kids[i+1].localName==='p')raw.push(cleanText(textOf(kids[i+1])));   // value may sit in the next frame
+      for(const t of joinedLines(raw)){
         let m;
-        if(!title&&(m=/មេរៀន\s*[ៈ:៖]\s*(.+)$/.exec(t))&&m[1].trim().length>1)title=m[1].trim();
+        if(!content&&(m=reContent.exec(t))&&m[1].trim().length>1)content=m[1].trim();
+        if(!unit&&(m=reUnit.exec(t))&&m[1].trim().length>1)unit=m[1].trim();
         if(!dur&&(m=/រយៈពេល\s*[ៈ:៖]?\s*(.+)$/.exec(t)))dur=m[1].trim();
         if(!subject&&(m=/មុខវិជ្ជា\s*[ៈ:៖]\s*(.+)$/.exec(t)))subject=m[1].trim();
       }
     }
-    out.push({idx:n,titleEl:kids[s],title:title||'(មិនស្គាល់ចំណងជើង)',dur,subject});
+    // the curriculum lists the lesson content (ខ្លឹមសារ); the unit name (មេរៀនទី…) is only a fallback
+    title=content||unit;
+    out.push({idx:n,titleEl:kids[s],title:title||'(មិនស្គាល់ចំណងជើង)',unit,dur,subject});
   });
   return out;
 }
@@ -389,7 +411,8 @@ function parseProgTable(tbl){
     if(!content||month<0||!week)continue;
     const hrs=cH>=0?parseFloat(fromKhDigits(get(cells,cH).text).replace(/[^\d.]/g,'')):NaN;
     const page=cP>=0?get(cells,cP).text:'';
-    items.push({month,week,content,page,hours:isNaN(hrs)?0:hrs,isUnit:/^មេរៀនទី\s*[០-៩0-9]+/.test(content)});
+    // unit / chapter headings and notes such as «(បង្រៀនតាមបែបស្រាវជ្រាវ)» are not lessons
+    items.push({month,week,content,page,hours:isNaN(hrs)?0:hrs,isUnit:/^(មេរៀនទី|ជំពូកទី|ផ្នែកទី|ជំពូក\s)/.test(content)||/^\(.*\)$/.test(content)});
   }
   return items;
 }
@@ -406,6 +429,7 @@ function holidaysSet(){
   });
   return set;
 }
+const effHours=it=>it.isUnit?0:(it.hours>0?Math.round(it.hours):1);
 function computeWeeks(){
   const items=S.items;const y0=+$('startYear').value||new Date().getFullYear();const rule=$('weekRule').value;
   const weeks=[];const map={};let year=y0,prevMonth=-1;
@@ -426,18 +450,19 @@ function computeWeeks(){
     wk.monday=parseYmd(S.weekOverride[wk.key])||wk.auto;
     const slots=days.map(d=>({date:addDays(wk.monday,d.dow-1),hours:d.hours})).filter(s=>!hol.has(ymd(s.date)));
     wk.noDays=!slots.length;
-    const tot=wk.items.reduce((a,b)=>a+(b.hours||0),0);
+    // every hour of a curriculum row is one teaching slot with its own day
+    const tot=wk.items.reduce((a,b)=>a+effHours(b),0);
+    const dayOf=c=>{
+      if(!slots.length)return wk.monday;
+      if(mode==='table'){let acc=0;for(let j=0;j<slots.length;j++){acc+=slots[j].hours||0;if(c<acc)return slots[j].date;}return slots[slots.length-1].date;}
+      return slots[Math.min(slots.length-1,Math.floor(c/(tot||1)*slots.length+1e-9))].date;
+    };
     let cum=0;
-    wk.items.forEach((it,i)=>{
-      if(!slots.length){it.date=wk.monday;}
-      else if(mode==='table'){
-        let acc=0,k=slots.length-1;for(let j=0;j<slots.length;j++){acc+=slots[j].hours||0;if(cum<acc){k=j;break;}}
-        it.date=slots[k].date;
-      }else{
-        const T=tot||wk.items.length;const c=tot?cum:i;
-        it.date=slots[Math.min(slots.length-1,Math.floor(c/T*slots.length+1e-9))].date;
-      }
-      cum+=it.hours||0;
+    wk.items.forEach(it=>{
+      const h=effHours(it);
+      it.slotDates=[];for(let u=0;u<Math.max(1,h);u++)it.slotDates.push(dayOf(Math.min(cum+u,Math.max(0,tot-1))));
+      it.date=it.slotDates[0];
+      cum+=h;
     });
   });
   S.weeks=weeks;
@@ -448,7 +473,7 @@ function autoMatch(){
   const L=S.lessons,C=S.items,n=L.length,m=C.length;
   const ln=L.map(l=>normTitle(l.title)),cn=C.map(c=>normTitle(c.content));
   const TH=0.38;
-  const sc=(i,j)=>{const s=sim(ln[i],cn[j]);return s>=TH?s:-1;};
+  const sc=(i,j)=>{if(C[j].isUnit)return -1;const s=sim(ln[i],cn[j]);return s>=TH?s:-1;};
   const f=Array.from({length:n+1},()=>new Float64Array(m+1));const bt=Array.from({length:n+1},()=>new Int8Array(m+1));
   for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
     let best=f[i-1][j],b=1;
@@ -460,13 +485,26 @@ function autoMatch(){
   while(i>0&&j>0){const b=bt[i][j];if(b===3){match[i-1]=j-1;i--;j--;}else if(b===1)i--;else j--;}
   // estimate unmatched lessons from neighbours
   L.forEach((l,k)=>{l.auto=match[k];l.estimated=false;});
-  for(let k=0;k<n;k++){
-    if(match[k]>=0)continue;
-    let p=-1;for(let q=k-1;q>=0;q--)if(match[q]>=0){p=match[q];break;}
-    let nx=m;for(let q=k+1;q<n;q++)if(match[q]>=0){nx=match[q];break;}
-    let est=Math.min(p+1,Math.max(nx,0));if(est>=m)est=m-1;if(est<0)est=0;
-    L[k].auto=est;L[k].estimated=true;
+  // hour slots of the curriculum: a row of 3 hours = 3 lessons on 3 teaching days
+  const SL=[],first=new Array(m).fill(-1);
+  C.forEach((c,j)=>{const h=effHours(c);if(!h)return;first[j]=SL.length;for(let u=0;u<h;u++)SL.push({j,u});});
+  if(!SL.length)C.forEach((c,j)=>{first[j]=SL.length;SL.push({j,u:0});});
+  const slotOfRow=j=>{if(first[j]>=0)return first[j];let q=j;while(q<m&&first[q]<0)q++;return q<m?first[q]:SL.length-1;};
+  const pos=new Array(n).fill(-1);
+  // matched lessons: next free hour of their row (several lesson plans for one row)
+  let last=-1;
+  for(let k=0;k<n;k++){if(match[k]<0)continue;let s=slotOfRow(match[k]);
+    if(s<=last){const end=first[match[k]]>=0?first[match[k]]+effHours(C[match[k]])-1:s;s=Math.min(last+1,end);if(s<last)s=last;}
+    pos[k]=s;last=s;}
+  // unmatched runs: fill the free hours between the matched lessons before and after them
+  for(let k=0;k<n;){
+    if(pos[k]>=0){k++;continue;}
+    let e=k;while(e<n&&pos[e]<0)e++;
+    const a=k>0?pos[k-1]:-1,b=e<n?pos[e]:SL.length,F=b-a-1,R=e-k;
+    for(let i=0;i<R;i++)pos[k+i]=F<=0?Math.max(0,a):a+1+(F>=R?i:Math.floor(i*F/R));
+    k=e;
   }
+  L.forEach((l,k)=>{const sl=SL[Math.min(Math.max(0,pos[k]),SL.length-1)];l.auto=sl.j;l.slotU=sl.u;l.estimated=match[k]<0;});
 }
 
 /* ---------- date text ---------- */
@@ -505,7 +543,8 @@ function sigRows(d,item){
   return rows;
 }
 function lessonItem(l){const j=S.manualItem[l.idx]!==undefined?S.manualItem[l.idx]:l.auto;return j>=0?S.items[j]:null;}
-function lessonDate(l){if(S.manualDate[l.idx])return parseYmd(S.manualDate[l.idx]);const it=lessonItem(l);return it?it.date:null;}
+function lessonDate(l){if(S.manualDate[l.idx])return parseYmd(S.manualDate[l.idx]);const it=lessonItem(l);if(!it)return null;
+  const u=S.manualItem[l.idx]!==undefined?0:(l.slotU||0);return (it.slotDates&&it.slotDates[Math.min(u,it.slotDates.length-1)])||it.date;}
 
 /* ---------- UI render ---------- */
 function currentSubjectName(){const t=S.progTables[+$('selSubject').value];return t?t.name.replace(/ថ្នាក់ទី.*$/,'').trim():'';}
